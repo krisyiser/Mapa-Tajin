@@ -29,6 +29,7 @@ function paint() {
   const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
   pins.forEach(pin=>{pin.hidden=true;});
   for(const site of order){
+    if(site.detailOnly && camera.zoom<2.45 && site!==active) continue;
     const pin=pins.get(site);
     const [x,y]=rendered.locate(site);
     const left=mobile?12:270;
@@ -69,6 +70,49 @@ function renderList() {
   }
   redraw();
 }
+function crossSection(site,data) {
+  const [x0,y0,step,columns,values,,width,rise]=data;
+  const poly=points(site.shapes[0]);
+  const edge=poly.map(([x,y],i)=>{
+    const [nx,ny]=poly[(i+1)%poly.length];
+    return [nx-x,ny-y];
+  }).sort((a,b)=>Math.hypot(...b)-Math.hypot(...a))[0];
+  const magnitude=Math.hypot(...edge);
+  const direction=[-edge[1]/magnitude,edge[0]/magnitude];
+  const [cx,cy]=site.center;
+  const samples=[];
+  for(let d=-width*.65;d<=width*.65;d+=step/2){
+    const col=Math.round((cx+d*direction[0]-x0)/step);
+    const row=Math.round((cy+d*direction[1]-y0)/step);
+    const value=col>=0 && col<columns && row>=0?values[row*columns+col]:-1;
+    samples.push([d,value>=0?value/4:null]);
+  }
+  const first=samples.findIndex(([,height])=>height!==null);
+  const last=samples.findLastIndex(([,height])=>height!==null);
+  if(last-first<3)return null;
+  const slice=samples.slice(first,last+1);
+  const box=document.createElement('figure');box.className='section';
+  const graph=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  graph.setAttribute('viewBox','0 0 300 64');
+  graph.setAttribute('aria-hidden','true');
+  const guide=document.createElementNS(graph.namespaceURI,'path');
+  guide.setAttribute('d','M8 48H292');
+  guide.setAttribute('class','section-baseline');
+  const profile=document.createElementNS(graph.namespaceURI,'path');
+  let joined=false;
+  const path=slice.map(([,height],index)=>{
+    if(height===null){joined=false;return '';}
+    const command=joined?'L':'M';joined=true;
+    return command+(8+284*index/(slice.length-1)).toFixed(1)+' '+(47-height*37/Math.max(4,rise+1)).toFixed(1);
+  }).join(' ');
+  profile.setAttribute('d',path);
+  profile.setAttribute('class','section-profile');
+  graph.append(guide,profile);
+  const caption=document.createElement('figcaption');
+  caption.textContent='Perfil transversal de la superficie visible · altura ampliada en la gráfica';
+  box.append(graph,caption);
+  return box;
+}
 function select(site, focus=false) {
   active=site;
   const detail=get('#details'), body=get('#detailBody');
@@ -83,9 +127,34 @@ function select(site, focus=false) {
       const dimensions=document.createElement('p');
       dimensions.className='dimensions';dimensions.textContent=site.dimensions;body.append(dimensions);
     }
+    const metrics=buildingSurfaces[site.surface];
+    if(metrics){
+      const [, , , , , length,width,rise]=metrics;
+      const measurements=document.createElement('p');measurements.className='dimensions';
+      measurements.textContent='Huella aprox. '+length+' × '+width+' m · desnivel visible aprox. '+rise+' m';
+      body.append(measurements);
+      const section=crossSection(site,metrics);
+      if(section)body.append(section);
+    } else if(site.limited || site.surface){
+      const evidence=document.createElement('p');evidence.className='dimensions';
+      evidence.textContent='Huella aproximada · alzado sin verificación suficiente';
+      body.append(evidence);
+    }
+    if(site.components){
+      const comparison=document.createElement('details');comparison.className='components';
+      const summary=document.createElement('summary');summary.textContent='Medidas por edificio';
+      const list=document.createElement('dl');
+      for(const [label,description] of site.components){
+        const title=document.createElement('dt');title.textContent=label;
+        const text=document.createElement('dd');text.textContent=description;
+        list.append(title,text);
+      }
+      comparison.append(summary,list);body.append(comparison);
+    }
     if(site.refs){
       const references=document.createElement('div');references.className='references';
-      site.refs.forEach(([label,url])=>{
+      const evidence=metrics?[...site.refs,mecateReference]:site.refs;
+      evidence.forEach(([label,url])=>{
         const link=document.createElement('a');link.textContent=label;link.href=url;
         link.target='_blank';link.rel='noopener';references.append(link);
       });
@@ -93,7 +162,7 @@ function select(site, focus=false) {
     }
     if(focus){
       [camera.cx,camera.cy]=site.center;
-      camera.zoom=Math.max(camera.zoom,complexes[site.name]?2.45:1.45);
+      camera.zoom=Math.max(camera.zoom,site.detailOnly || site.surface ? 2.8 : complexes[site.name]?2.45:1.45);
       if(compactScreen.matches) collapse(true);
     }
   }

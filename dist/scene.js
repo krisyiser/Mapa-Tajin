@@ -1,12 +1,9 @@
 'use strict';
 const art = {
   'Pirámide de los Nichos': { kind:'pyramid', rise:18, tiers:7 },
-  'Edificio 5': { kind:'pyramid', rise:20, tiers:4 },
   'Plaza del Arroyo': { kind:'plaza' },
-  'Juego de Pelota Sur': { kind:'court', rise:7 },
-  'Juego de Pelota Norte': { kind:'point' },
   'Tajín Chico': { kind:'complex' },
-  'Edificio de las Pinturas': { kind:'temple', rise:2.5 },
+  'Edificio de las Pinturas': { kind:'temple', rise:2.5, tiers:2 },
   'Conjunto de las Columnas': { kind:'point' },
   'Gran Xicalcoliuhqui': { kind:'wall', rise:5 }
 };
@@ -15,17 +12,6 @@ const categories = {
   'Conjunto':['#4c6648','◆','architecture'], 'Plaza':['#526a43','□','plaza'],
   'Juego de pelota':['#675680','◉','court']
 };
-const secondary = [
-  ['285,483 320,481 320,517 287,519',9,2], ['306,537 340,533 348,558 321,567',9,2],
-  ['328,509 357,512 353,527 324,523',4,2], ['436,477 475,480 469,514 433,509',13,3],
-  ['478,480 515,486 511,519 474,515',12,3], ['459,522 480,520 480,560 456,562',7,2],
-  ['374,566 421,564 423,582 376,596 366,588',7,2], ['422,579 436,581 434,618 420,617',5,1],
-  ['446,581 458,580 460,620 445,619',5,1], ['478,600 499,604 495,656 473,651',7,2],
-  ['408,636 464,641 465,673 404,679',17,4], ['356,675 394,679 396,738 361,743',12,3],
-  ['481,691 513,701 509,769 468,767',14,3], ['391,763 444,775 439,820 382,810',11,3],
-  ['420,424 453,432 444,468 400,453',7,2], ['387,379 419,356 429,371 398,398',7,2],
-  ['545,447 560,455 531,535 517,530',5,2]
-];
 const clearing = '269,471 318,454 381,449 395,409 373,387 392,363 431,344 452,325 436,306 445,279 424,253 416,224 428,201 467,205 507,223 521,256 494,306 502,333 538,348 573,376 609,391 632,347 655,306 712,244 739,259 719,296 685,330 649,376 640,401 584,418 570,443 555,490 539,523 531,580 545,615 528,653 522,696 529,749 522,792 489,838 466,862 442,849 382,835 367,805 385,764 355,752 340,708 359,665 375,621 353,592 328,579 299,554 273,535';
 function points(value) {
   return value.split(' ').map(pair => pair.split(',').map(Number));
@@ -38,6 +24,28 @@ function sample(x,y) {
 function centroid(poly) {
   return poly.reduce(([x,y],[px,py]) => [x+px/poly.length,y+py/poly.length],[0,0]);
 }
+function meshTriangles(data) {
+  const [x0,y0,step,width,values]=data;
+  const triangles=[];
+  const rows=values.length/width;
+  function vertex(i,j) {return [x0+i*step,y0+j*step,values[j*width+i]/4];}
+  function triangle(a,b,c) {
+    if(a[2]<0 || b[2]<0 || c[2]<0 || a[2]+b[2]+c[2]<.9) return;
+    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+    const vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+    const determinant=ux*vy-uy*vx;
+    const dx=(uz*vy-uy*vz)/determinant,dy=(ux*vz-uz*vx)/determinant;
+    const light=(-.50*dx+.63*dy)/Math.hypot(1,dx,dy);
+    triangles.push({points:[a,b,c],center:centroid([a,b,c]),light});
+  }
+  for(let y=0;y<rows-1;y++) for(let x=0;x<width-1;x++){
+    const a=vertex(x,y),b=vertex(x+1,y),c=vertex(x,y+1),d=vertex(x+1,y+1);
+    triangle(a,b,c);
+    triangle(d,c,b);
+  }
+  return triangles;
+}
+const meshes=new Map(Object.entries(buildingSurfaces).map(([id,data])=>[id,meshTriangles(data)]));
 const clearPolygon = points(clearing);
 const pathGeometry=mappedPaths.map(({line,width})=>({path:points(line),width}));
 function nearPath(x,y) {
@@ -117,10 +125,6 @@ function makeScene(canvas) {
       if(color){ctx.fillStyle=color;ctx.fill();}
       if(stroke){ctx.lineWidth=line;ctx.strokeStyle=stroke;ctx.stroke();}
     }
-    function linePath(poly,color,line) {
-      ctx.beginPath(); poly.forEach(([x,y],i)=>{const p=project(x,y);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);});
-      ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=color;ctx.lineWidth=line*scale;ctx.stroke();
-    }
     const [ox,oy]=project(0,0);
     ctx.save();
     ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
@@ -174,20 +178,35 @@ function makeScene(canvas) {
     }
     const hitAreas=[];
     const register=(site,poly,z=0)=>hitAreas.push([site,poly.map(([x,y,h])=>project(x,y,h??z))]);
-    const masses = model ? secondary.map(([str,rise,tiers])=>({poly:points(str),rise,tiers})) : [];
+    const masses=[];
+    function uncertainty(site,poly) {
+      ctx.setLineDash([4,3]);
+      shape(poly,site===active?'#b47b4333':null,0,site===active?'#935d39':'#8b7857',1.1);
+      ctx.setLineDash([]);
+      register(site,poly);
+    }
     matches.forEach(site=>{
       const spec=art[site.name];
+      const mesh=meshes.get(site.surface);
       const parts=complexes[site.name];
       if(parts){
-        for(const part of parts){
+        for(const [index,part] of parts.entries()){
           const {poly,kind,rise,tiers}=part;
+          const id=site.name==='Tajín Chico'?'chico-'+index:site.name==='Gran Xicalcoliuhqui'?'greca-'+index:null;
+          const measuredPart=meshes.get(id);
           if(!model){
             if(kind==='stone' || kind==='mound') {
               register(site,poly);
               shape(poly,site===active?'#e7ab6f66':'#f9ebba26',0,site===active?'#fbe3a7':'#fff6d8',1);
             }
           } else if(kind==='stone' || kind==='mound') {
-            masses.push({poly,rise,tiers,site,kind});
+            if(measuredPart && (site.name==='Tajín Chico' ? index>=3&&index<=8 : index===2)) {
+              masses.push({poly,site,mesh:measuredPart});
+            } else if(site.name==='Conjunto de las Columnas'){
+              masses.push({poly,rise,tiers,site,kind});
+            } else {
+              uncertainty(site,poly);
+            }
           } else {
             register(site,poly);
             shape(poly,kind==='terrace'?'#c1c499':'#dad6b0',0,site===active?'#9e5e40':'#978f6b',site===active?1.5:.7);
@@ -197,7 +216,14 @@ function makeScene(canvas) {
       }
       const polygons=site.measured?[site.measured]:site.shapes.map(points);
       polygons.forEach(poly=>{
+        if(site.limited || (!spec && !mesh && !site.court)) {uncertainty(site,poly);return;}
         if(!model) {register(site,poly);shape(poly,site===active?'#e7ab6f66':'#f9ebba26',0,site===active?'#fbe3a7':'#fff6d8',site===active?2.5:1.2);return;}
+        if(site.court) {
+          register(site,poly);
+          shape(poly,site===active?'#d7aa79':'#cab996',0,'#ab936a',1);
+          return;
+        }
+        if(mesh) {masses.push({poly,site,mesh});return;}
         if(spec.kind==='plaza' || spec.kind==='complex') {
           register(site,poly);
           shape(poly,spec.kind==='plaza'?'#9cab76':'#c2c99f',0,site===active?'#a45336':'#8c9a6f',site===active?2:1);
@@ -239,7 +265,20 @@ function makeScene(canvas) {
         register(site,tread,z);
       }
     }
-    function structure({poly,rise,tiers,site,spec,kind}) {
+    function structure({poly,rise,tiers,site,spec,kind,mesh}) {
+      if(mesh){
+        register(site,poly);
+        const highlighted=site===active;
+        const ordered=mesh.map(triangle=>[triangle,project(...triangle.center)[1]]);
+        ordered.sort((a,b)=>a[1]-b[1]);
+        for(const [{points,light}] of ordered){
+          const shade=Math.round(light*57);
+          const color=highlighted?[211,160,113]:[186,164,125];
+          const paint='rgb('+color.map(channel=>Math.max(0,Math.min(255,channel+shade))).join(',')+')';
+          shape(points,paint,0,paint,.65);
+        }
+        return;
+      }
       const highlight=site===active;
       const [midX,midY]=centroid(poly);
       const inset=k=>poly.map(([x,y])=>[midX+(x-midX)*k,midY+(y-midY)*k]);
@@ -247,15 +286,6 @@ function makeScene(canvas) {
       if(kind==='mound'){
         const slope=[1,.83,.64,.43];
         slope.slice(1).forEach((width,i)=>solid(inset(slope[i]),inset(width),rise*i/3,rise*(i+1)/3,highlight,site));
-        return;
-      }
-      if(spec?.kind==='court'){
-        const [a,b,c,d]=poly;
-        const lerp=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
-        register(site,poly);
-        shape(poly,'#d4c29b',0,'#a18a67',1);
-        linePath([lerp(a,d,.5),lerp(b,c,.5)],'#a6896270',.7);
-        for(const bank of [[a,b,lerp(b,c,.3),lerp(a,d,.3)],[lerp(a,d,.7),lerp(b,c,.7),c,d]]) solid(bank,bank,0,rise,highlight,site);
         return;
       }
       if(tiers===1) {solid(poly,inset(.93),0,rise,highlight,site);return;}
@@ -290,7 +320,7 @@ function makeScene(canvas) {
       }
     }
     return {
-      locate:site=>project(...site.center,model?(art[site.name].rise??0)+2:0),
+      locate:site=>project(...site.center,model?(buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2:0),
       hit:(x,y)=>hitAreas.findLast(([,poly])=>inside(x,y,poly))?.[0]??null
     };
   }
