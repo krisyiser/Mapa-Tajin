@@ -4,7 +4,7 @@ const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
 const home = {cx:458,cy:493,zoom:1,angle:-.48};
 let camera={...home}, mode='model', active=null, filter='', frame=null;
-let framePending=false, showContours=false, hitSite=()=>null;
+let framePending=false, showContours=false, showPaths=true, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
 const compactScreen=matchMedia('(max-width:680px)');
 function matches() {
@@ -23,7 +23,7 @@ function paint() {
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
     anchorX:width/2+(mobile?0:102),anchorY:height/2+(mobile?30:0)};
   const found=matches();
-  const rendered=scene.draw(frame,mode,found,active,showContours);
+  const rendered=scene.draw(frame,mode,found,active,showContours,showPaths);
   hitSite=rendered.hit;
   const occupied=[];
   const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
@@ -79,9 +79,21 @@ function select(site, focus=false) {
     const desc=document.createElement('p');desc.textContent=site.info;
     const meta=document.createElement('small');meta.textContent=site.type+' · Terreno ≈ '+sample(...site.center)+' m';
     body.append(meta,title,desc);
+    if(site.dimensions){
+      const dimensions=document.createElement('p');
+      dimensions.className='dimensions';dimensions.textContent=site.dimensions;body.append(dimensions);
+    }
+    if(site.refs){
+      const references=document.createElement('div');references.className='references';
+      site.refs.forEach(([label,url])=>{
+        const link=document.createElement('a');link.textContent=label;link.href=url;
+        link.target='_blank';link.rel='noopener';references.append(link);
+      });
+      body.append(references);
+    }
     if(focus){
       [camera.cx,camera.cy]=site.center;
-      camera.zoom=Math.max(camera.zoom,1.45);
+      camera.zoom=Math.max(camera.zoom,complexes[site.name]?2.45:1.45);
       if(compactScreen.matches) collapse(true);
     }
   }
@@ -145,6 +157,11 @@ get('#contours').onclick=()=>{
   showContours=!showContours;
   get('#contours').setAttribute('aria-pressed',String(showContours));
   get('#contourKey').hidden=!showContours;
+  redraw();
+};
+get('#paths').onclick=()=>{
+  showPaths=!showPaths;
+  get('#paths').setAttribute('aria-pressed',String(showPaths));
   redraw();
 };
 get('#home').onclick=()=>{camera={...home,angle:mode==='model'?home.angle:0};select(null);};

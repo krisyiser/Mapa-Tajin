@@ -1,0 +1,95 @@
+'use strict';
+
+// Coordinates are metres within the INEGI image crop. Named layouts use the
+// sources linked in the corresponding monument cards.
+function measuredRectangle(x,y,length,width,degrees) {
+  const angle=degrees*Math.PI/180;
+  const c=Math.cos(angle),s=Math.sin(angle);
+  return [[-length/2,-width/2],[length/2,-width/2],[length/2,width/2],[-length/2,width/2]]
+    .map(([u,v])=>[x+c*u-s*v,y+s*u+c*v]);
+}
+const stone=(poly,rise=1,tiers=1)=>({poly,rise,tiers,kind:'stone'});
+const surface=(poly,kind='patio')=>({poly,kind});
+const mound=(poly,rise)=>({poly,rise,kind:'mound'});
+function alignColumns(poly) {
+  // Santiago 2019 grid ticks. 669060 E / 2262300 N is (255.5,79.2)
+  // in the orthophoto crop. The plotted tick spacing is about 122 px per 20 m.
+  return poly.map(([x,y])=>[255.5+(x-116)/6.12,79.2+(y-56)/6.12]);
+}
+function alignGreca(poly) {
+  // Similarity fit to the two ends of the straight, visible wall.
+  const [ax,ay]=[243,844], [bx,by]=[415,996];
+  const [wx,wy]=[646,356], [vx,vy]=[720,269];
+  const u=bx-ax,v=by-ay, dx=vx-wx,dy=vy-wy;
+  const norm=u*u+v*v,c=(u*dx+v*dy)/norm,s=(u*dy-v*dx)/norm;
+  return poly.map(([x,y])=>[wx+c*(x-ax)-s*(y-ay),wy+s*(x-ax)+c*(y-ay)]);
+}
+function walls(poly,width,rise) {
+  return poly.slice(1).map(([x,y],index)=>{
+    const [a,b]=poly[index], length=Math.hypot(x-a,y-b);
+    const dx=(b-y)/length*width/2,dy=(x-a)/length*width/2;
+    return stone([[a+dx,b+dy],[x+dx,y+dy],[x-dx,y-dy],[a-dx,b-dy]],rise);
+  });
+}
+const chico=[
+  surface([[421,220],[439,208],[487,232],[509,253],[494,287],[487,308],[496,327],[465,343],[437,326],[431,302],[447,272],[431,253]],'terrace'),
+  surface([[442,242],[469,252],[455,273],[458,294],[448,307],[438,290],[443,267]]),
+  surface([[451,288],[482,297],[479,305],[466,319],[450,311]]),
+  stone([[439,219],[450,223],[455,229],[468,230],[478,239],[474,247],[459,241],[451,238],[434,231]],2.7),
+  stone([[480,235],[503,250],[487,272],[468,261]],4),
+  stone([[463,258],[486,271],[476,285],[456,292],[443,282]],3.8),
+  stone([[458,298],[483,304],[477,313],[452,308]],1.4),
+  stone([[436,309],[450,313],[441,328],[429,324]],1.3),
+  stone([[475,329],[491,321],[495,327],[480,336]],1.2),
+  ...walls([[421,220],[434,253],[445,273],[431,304],[437,326],[465,343],[493,328]],2.4,1.25)
+];
+const columns=[
+  surface(alignColumns([[115,866],[231,685],[355,351],[416,169],[596,188],[641,355],[618,524],[711,630],[673,803],[596,978],[411,933],[262,901]]),'terrace'),
+  surface(alignColumns([[267,862],[365,634],[423,414],[546,427],[585,592],[665,691],[606,796],[564,949]])),
+  mound(alignColumns([[651,356],[900,387],[994,473],[981,589],[909,615],[673,564],[606,518],[617,424]]),9.5),
+  stone(alignColumns([[754,624],[817,643],[786,772],[743,801],[713,766],[728,703]]),2.4,1),
+  mound(alignColumns([[710,809],[828,821],[871,896],[813,1028],[759,1072],[612,1023],[623,934],[659,851]]),8.5),
+  ...walls(alignColumns([[130,843],[180,754],[224,723],[272,591],[305,466],[309,419],[373,300],[412,181]]),3.2,1.4),
+  ...walls(alignColumns([[272,955],[388,985],[477,1028],[566,1060]]),3.5,1.6)
+];
+const greca=[
+  surface(alignGreca([[243,844],[291,782],[339,821],[425,758],[537,834],[415,996]]),'terrace'),
+  surface(alignGreca([[355,850],[437,780],[517,838],[412,975]])),
+  ...walls(alignGreca([[243,844],[415,996],[537,834],[425,758],[354,849],[337,834],[370,797]]),3.3,1.8),
+  ...walls(alignGreca([[243,844],[291,782],[333,818],[339,829],[323,851],[308,840]]),2.8,1.4),
+  stone(alignGreca([[435,794],[445,802],[428,825],[417,818]]),1.05),
+  stone(alignGreca([[455,810],[465,818],[449,840],[438,833]]),1.05),
+  stone(alignGreca([[427,837],[440,848],[417,874],[402,862]]),1.15),
+  stone(alignGreca([[441,882],[455,895],[441,912],[426,900]]),1.0),
+  stone(alignGreca([[386,899],[408,916],[392,938],[370,920]]),1.25)
+];
+const complexes = {
+  'Tajín Chico':chico,
+  'Conjunto de las Columnas':columns,
+  'Gran Xicalcoliuhqui':greca
+};
+const mappedPaths = [
+  {width:4.8,line:'398,1098 411,1073 421,1041 420,1019 411,1000 398,985 387,969 391,948 407,933 425,907 434,882 437,857 446,838 453,815 458,789 463,766 465,742 468,715 473,690 474,665 473,643 472,617 471,594 472,576'},
+  {width:4.1,line:'463,767 453,758 439,760 419,759 397,753 385,740 387,718 396,699 411,687 426,683 448,682 473,690'},
+  {width:3.8,line:'472,576 457,568 443,559 432,550 427,536 425,522 427,506 423,492 412,483 397,480'},
+  {width:2.7,line:'473,576 485,573 499,565 512,551 515,538 516,522 525,503 534,483 546,461 558,448 571,440 587,437 601,440'},
+  {width:2.4,line:'435,339 445,345 462,349 483,352 503,355 523,361 541,369 553,383'},
+  {width:2.1,line:'634,380 641,371 646,365'}
+];
+const partNames={
+  'Tajín Chico':[
+    {name:'Patio norte',point:[449,259]}, {name:'Patio sur',point:[457,303]},
+    {name:'Basamentos',point:[483,255],rise:4}
+  ],
+  'Conjunto de las Columnas':[
+    {name:'Plaza',point:alignColumns([[430,698]])[0]},
+    {name:'Edificio 42',point:alignColumns([[800,480]])[0],rise:9.5},
+    {name:'Edificio 40',point:alignColumns([[767,713]])[0],rise:2.4},
+    {name:'Edificio 41',point:alignColumns([[764,931]])[0],rise:8.5}
+  ],
+  'Gran Xicalcoliuhqui':[
+    {name:'Tramo visible',point:[682,313],rise:1.8},
+    {name:'Recinto',point:alignGreca([[459,902]])[0]},
+    {name:'Huellas interiores',point:alignGreca([[436,823]])[0],rise:1.1}
+  ]
+};
