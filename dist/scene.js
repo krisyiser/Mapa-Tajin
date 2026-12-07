@@ -121,7 +121,7 @@ function makeScene(canvas) {
     grainContext.fillRect(seed%128,(seed>>>12)%128,1+(i%7===0),1);
   }
   const grain=ctx.createPattern(grainTile,'repeat');
-  const renderArroyo=makeArroyoDepthRenderer();
+  const renderDepth=makeDepthRenderer();
   const arroyoModels=new Map();
   function draw(camera, mode, matches, active, showContours, showPaths, ink=false) {
     const illustrated=ink && mode==='model';
@@ -138,14 +138,25 @@ function makeScene(canvas) {
     function project(x,y,z=0) {
       return [anchorX+scale*(c*(x-cx)-s*(y-cy)),anchorY+scale*(tilt*(s*(x-cx)+c*(y-cy))-z*zScale)];
     }
+    const faces=[];
+    let collect=false,faceSite=null;
+    function lineInSpace(points,lineColor,width){
+      faces.push({points,lineColor,width,closed:false});
+    }
     function shape(poly, color, z=0, stroke=null, line=1) {
+      const fill=illustrated?(illustratedFills[color]??color):color;
+      if(collect){
+        faces.push({points:poly.map(([x,y,h])=>[x,y,h??z]),color:fill,
+          lineColor:stroke,width:line,dash:stroke?ctx.getLineDash():[],site:faceSite});
+        return;
+      }
       ctx.beginPath();
       poly.forEach(([x,y,h],i) => {
         const p=project(x,y,h??z);
         if(i) ctx.lineTo(...p); else ctx.moveTo(...p);
       });
       ctx.closePath();
-      if(color){ctx.fillStyle=illustrated?(illustratedFills[color]??color):color;ctx.fill();}
+      if(color){ctx.fillStyle=fill;ctx.fill();}
       if(stroke){ctx.lineWidth=line;ctx.strokeStyle=stroke;ctx.stroke();}
     }
     const [ox,oy]=project(0,0);
@@ -239,9 +250,11 @@ function makeScene(canvas) {
       }
     }
     const hitAreas=[];
-    const register=(site,poly,z=0)=>hitAreas.push([site,poly.map(([x,y,h])=>project(x,y,h??z))]);
+    const register=(site,poly,z=0)=>{
+      if(!collect)hitAreas.push([site,poly.map(([x,y,h])=>project(x,y,h??z))]);
+    };
     const masses=[];
-    const arroyoFaces=[];
+    const arroyoHits=[];
     const depth=([x,y,z])=>zScale*(s*(x-camera.cx)+c*(y-camera.cy))+tilt*z;
     function uncertainty(site,poly,shade=true) {
       ctx.setLineDash([4,3]);
@@ -345,7 +358,7 @@ function makeScene(canvas) {
             const {faces,footprint}=arroyoModels.get(key);
             const apron=footprint.map(([x,y])=>[x+(x-site.center[0])*.025,y+(y-site.center[1])*.025]);
             uncertainty(site,apron,false);
-            for(const face of faces)arroyoFaces.push({...face,site});
+            for(const face of faces)arroyoHits.push({...face,site});
           }else masses.push({poly,site,rise:buildingSurfaces[site.surface][7],kind:'architectural',profileKey:site.surface});
           return;
         }
@@ -367,28 +380,26 @@ function makeScene(canvas) {
           kind:painting?'architectural':null,profileKey:painting?'I':null});
       });
     });
-    masses.sort((a,b)=>project(...centroid(a.poly))[1]-project(...centroid(b.poly))[1]);
+
     function solid(bottom,top,lo,hi,highlight,site,cornice=false) {
       const faces=bottom.map((p,i)=>{
         const j=(i+1)%bottom.length;
-        return {quad:[[...p,lo],[...bottom[j],lo],[...top[j],hi],[...top[i],hi]],depth:(project(...p)[1]+project(...bottom[j])[1])/2,side:i%2,color:i%2?'#a78e6a':'#8c7458'};
+        return {quad:[[...p,lo],[...bottom[j],lo],[...top[j],hi],[...top[i],hi]],side:i%2,color:i%2?'#a78e6a':'#8c7458'};
       });
-      faces.sort((a,b)=>a.depth-b.depth).forEach(({quad,color,side})=>{
+      faces.forEach(({quad,color,side})=>{
         const painted=illustrated
           ? cornice?(side?'#c64b35':'#a9392d'):(side?'#df8056':'#b85b43')
           : color;
         shape(quad,highlight && !(illustrated && cornice)?(illustrated?'#db9160':'#996046'):painted,0,illustrated?'#64382e': '#67533c38',illustrated?.82:.7);
         if(illustrated && !cornice && scale>1.55 && hi-lo>1.2){
-          const [a,b,c,d]=quad.map(point=>project(...point));
-          const count=Math.min(11,Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/11));
-          ctx.strokeStyle='#67362742';ctx.lineWidth=.64;ctx.beginPath();
+          const [a,b,c,d]=quad;
+          const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+          const count=Math.min(11,Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/2.8));
           for(let i=1;i<count;i++){
-            const t=i/count, h=.15+(i%3)*.24;
-            const from=(p,q,r,s)=>p+(q-p)*t+(r+(s-r)*t-p-(q-p)*t)*h;
-            const x=from(a[0],b[0],d[0],c[0]), y=from(a[1],b[1],d[1],c[1]);
-            ctx.moveTo(x,y);ctx.lineTo(x+3,y-1.3);
+            const t=i/count,h=.15+(i%3)*.24;
+            const hatch=(u,v)=>mix(mix(a,b,u),mix(d,c,u),v);
+            lineInSpace([hatch(t,h),hatch(Math.min(.99,t+.035),h+.10)],'#67362742',.64);
           }
-          ctx.stroke();
         }
         if(site) register(site,quad);
       });
@@ -413,18 +424,35 @@ function makeScene(canvas) {
         const a=corners[edge],b=corners[(edge+1)%4];
         return local(a[0]+(b[0]-a[0])*along,a[1]+(b[1]-a[1])*along,z);
       };
-      const panel=(edge,r,z0,z1,t,span)=>{
-        const a=facePoint(edge,t-span,r,z0),b=facePoint(edge,t+span,r,z0);
-        const c=facePoint(edge,t+span,r,z1),d=facePoint(edge,t-span,r,z1);
-        const backA=facePoint(edge,t-span*.71,r-.40,z0+.11);
-        const backB=facePoint(edge,t+span*.71,r-.40,z0+.11);
-        const backC=facePoint(edge,t+span*.71,r-.40,z1-.11);
-        const backD=facePoint(edge,t-span*.71,r-.40,z1-.11);
-        shape([a,b,c,d],colors.well,0,outline,.55);
-        shape([a,backA,backD,d],colors.jamb);
-        shape([a,b,backB,backA],colors.sill);
-        shape([backA,backB,backC,backD],colors.well);
-      };
+      function nicheRow(edge,r,base,top,count){
+        if(!count){facade(0,1,base,top);return;}
+        const z0=base+.07,z1=top-.06;
+        function facade(start,end,lo,hi){
+          if(end<=start)return;
+          shape([facePoint(edge,start,r,lo),facePoint(edge,end,r,lo),
+            facePoint(edge,end,r,hi),facePoint(edge,start,r,hi)],colors.panel[(edge===1||edge===2)?1:0]);
+        }
+        facade(0,1,base,z0);facade(0,1,z1,top);
+        let cursor=0;
+        for(let n=0;n<count;n++){
+          const t=(n+.5)/count,span=.33/count;
+          if(edge===1 && Math.abs((t-.5)*r*2)<4.55)continue;
+          facade(cursor,t-span,z0,z1);
+          const a=facePoint(edge,t-span,r,z0),b=facePoint(edge,t+span,r,z0);
+          const c=facePoint(edge,t+span,r,z1),d=facePoint(edge,t-span,r,z1);
+          const inner=.36;
+          const p=facePoint(edge,t-span*.75,r-inner,z0+.10),q=facePoint(edge,t+span*.75,r-inner,z0+.10);
+          const v=facePoint(edge,t+span*.75,r-inner,z1-.10),u=facePoint(edge,t-span*.75,r-inner,z1-.10);
+          shape([p,q,v,u],colors.well);
+          shape([a,b,q,p],colors.sill);
+          shape([a,p,u,d],colors.jamb);
+          shape([b,c,v,q],colors.jamb);
+          shape([d,u,v,c],colors.well);
+          lineInSpace([a,b,c,d,a],outline,.47);
+          cursor=t+span;
+        }
+        facade(cursor,1,z0,z1);
+      }
       const band=(edge,inset,outset,low,high,color,width=.68)=>{
         const quad=[facePoint(edge,0,inset,low),facePoint(edge,1,inset,low),
           facePoint(edge,1,outset,high),facePoint(edge,0,outset,high)];
@@ -434,12 +462,17 @@ function makeScene(canvas) {
       const radii=[18,15.88,13.68,11.47,9.26,7.05,4.7,4.1];
       const nicheRows=[22,19,16,13,10,7,0];
       const levels=[0,.15,.30,.45,.60,.75,.90,1].map(fraction=>fraction*rise);
-      const edgeOrder=[0,1,2,3].sort((a,b)=>
-        project(...facePoint(a,.5,18,0))[1]-project(...facePoint(b,.5,18,0))[1]);
-      const visible=edge=>project(...facePoint(edge,.5,18,0))[1]>project(cx,cy)[1];
+      const edgeOrder=[0,1,2,3];
       function stair(){
-        const steps=57, bottom=20.15, top=4.35, height=rise*.965;
-        const stairPoint=(t,y,lift=0)=>local(bottom+(top-bottom)*t,y,height*t+lift);
+        const steps=57, height=rise;
+        const stairRadius=t=>{
+          const z=t*height;
+          const upper=levels.findIndex(v=>v>=z);
+          if(upper<1)return radii[0]+2.25;
+          const lo=upper-1,part=(z-levels[lo])/(levels[upper]-levels[lo]);
+          return radii[lo]+(radii[upper]-radii[lo])*part+2.25*(1-t)+.32*t;
+        };
+        const stairPoint=(t,y,lift=0)=>local(stairRadius(t),y,height*t+lift);
         for(let i=0;i<steps;i++){
           const lo=i/steps, hi=(i+1)/steps;
           const a=stairPoint(lo,-5),b=stairPoint(lo,5);
@@ -447,66 +480,57 @@ function makeScene(canvas) {
           const tread=[d,c,stairPoint(hi,5),stairPoint(hi,-5)];
           shape([a,b,c,d],colors.riser,0,outline,.34);
           shape(tread,colors.step,0,outline,.42);
+          for(const side of [-5,5]){
+            const bottom=t=>local(stairRadius(t),side,0);
+            shape([bottom(lo),stairPoint(lo,side,height/steps),stairPoint(hi,side),bottom(hi)],colors.riser);
+          }
           register(site,tread);
         }
         for(const side of [-1,1]){
           const inside=side*4.02,outside=side*5;
-          const rail=[stairPoint(0,inside,.30),stairPoint(0,outside,.30),
-            stairPoint(1,outside,.30),stairPoint(1,inside,.30)];
-          shape([stairPoint(0,outside),rail[1],rail[2],stairPoint(1,outside)],colors.railSide,0,outline,.6);
-          shape(rail,colors.rail,0,outline,.82);
-          register(site,rail);
-          if(scale>1.65){
-            ctx.strokeStyle=colors.greca;ctx.lineWidth=Math.min(1.35,scale*.26);
-            for(let i=0;i<12;i++){
-              const t=.035+i*.077;
-              const motif=[[0,.77],[.046,.77],[.046,.25],[.015,.25],[.015,.57],[.034,.57]];
-              ctx.beginPath();
-              motif.forEach(([u,v],index)=>{
-                const at=project(...stairPoint(t+u,inside+(outside-inside)*v,.324));
-                if(index)ctx.lineTo(...at);else ctx.moveTo(...at);
-              });
-              ctx.stroke();
+          const cuts=[0,...levels.slice(1,-1).map(h=>h/height),1];
+          for(let i=1;i<cuts.length;i++){
+            const lo=cuts[i-1],hi=cuts[i];
+            const rail=[stairPoint(lo,inside,.30),stairPoint(lo,outside,.30),
+              stairPoint(hi,outside,.30),stairPoint(hi,inside,.30)];
+            for(const edge of [inside,outside]){
+              shape([stairPoint(lo,edge),stairPoint(lo,edge,.30),
+                stairPoint(hi,edge,.30),stairPoint(hi,edge)],colors.railSide,0,outline,.50);
             }
+            shape(rail,colors.rail,0,outline,.72);
+            register(site,rail);
+          }
+          for(let i=0;i<12;i++){
+            const t=.035+i*.077;
+            const motif=[[0,.77],[.046,.77],[.046,.25],[.015,.25],[.015,.57],[.034,.57]];
+            lineInSpace(motif.map(([u,v])=>stairPoint(t+u,inside+(outside-inside)*v,.321)),
+              colors.greca,Math.min(1.35,scale*.26));
           }
         }
       }
-      if(!visible(1))stair();
       for(const [i,count] of nicheRows.entries()){
         const base=radii[i], terrace=radii[i+1];
         const z0=levels[i],z1=levels[i+1],height=z1-z0;
-        const face=base-(i===6?.19:.60);
-        const eave=Math.min(base,face+.55);
+        // The tableau sits behind the staircase envelope at its upper edge.
+        const face=base-(base-terrace)*.79;
+        const eave=Math.min(base-.10,face+.27);
         const dado=z0+height*.35, soffit=z1-height*.23;
         for(const edge of edgeOrder){
           const lit=edge===1||edge===2?1:0;
           band(edge,base,face,z0,dado,colors.talud[lit]);
-          band(edge,face,face,dado,soffit,colors.panel[lit]);
-          if(count && visible(edge)){
-            const span=.33/count;
-            for(let n=0;n<count;n++){
-              const t=(n+.5)/count;
-              if(edge===1 && Math.abs((t-.5)*face*2)<4.55)continue;
-              panel(edge,face,dado+.07,soffit-.06,t,span);
-            }
-          }
+          nicheRow(edge,face,dado,soffit,count);
           band(edge,face,eave,soffit,z1-.08,colors.red[lit],.92);
           band(edge,eave,eave,z1-.08,z1,colors.lip,.48);
         }
-        const ledge=edgeOrder.map((_,edge)=>facePoint(edge,0,eave,z1));
-        shape(ledge,colors.floor,0,outline,.72);
-        if(illustrated){
-          for(const edge of edgeOrder){
-            band(edge,eave,eave-.41,z1,z1,colors.red[edge===1||edge===2?1:0],.55);
-          }
+        for(const edge of edgeOrder){
+          const trim=Math.max(terrace,eave-.35);
+          if(illustrated)band(edge,eave,trim,z1,z1,colors.red[edge===1||edge===2?1:0],.55);
+          band(edge,illustrated?trim:eave,terrace,z1,z1,colors.floor,.54);
         }
-        register(site,ledge);
-        if(i===6){
-          const crown=edgeOrder.map((_,edge)=>facePoint(edge,0,terrace,z1));
-          shape(crown,colors.floor,0,outline,.72);
-        }
+        if(i===6)shape(edgeOrder.map(edge=>facePoint(edge,0,terrace,z1)),colors.floor,0,outline,.72);
       }
-      if(visible(1))stair();
+      stair();
+      uncertainty(site,poly.map(([x,y])=>[x+(x-cx)*.03,y+(y-cy)*.03]),false);
     }
     function architecture(poly,rise,site,highlight,key) {
       const profile=facadeDetails[key]??{};
@@ -517,79 +541,93 @@ function makeScene(canvas) {
       const graduated=profile.levels?[...Array(profile.levels+1)].map((_,i)=>i/profile.levels):[0,.26,.62,1];
       const [fractions,rings]=silhouette??[graduated,graduated.map(t=>inset(1-t*.43))];
       const footprint=rings[0];
+      const area=footprint.reduce((sum,[x,y],i)=>{
+        const [nx,ny]=footprint[(i+1)%footprint.length];
+        return sum+x*ny-nx*y;
+      },0);
+      const winding=Math.sign(area)||1;
       const wallEdges=footprint.map(([x,y],i)=>{
-        const next=footprint[(i+1)%footprint.length];
-        const middle=[(x+next[0])/2,(y+next[1])/2];
-        return {i,x:middle[0]-cx,y:middle[1]-cy,middle};
+        const [a,b]=footprint[(i+1)%footprint.length];
+        const length=Math.hypot(a-x,b-y);
+        return {i,length,normal:[winding*(b-y)/length,winding*(x-a)/length]};
       });
-      const vector=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+      const vector=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t);
+      const offset=(p,normal,d)=>[p[0]+normal[0]*d,p[1]+normal[1]*d];
       function edgeFor(direction){
         const [dx,dy]=cardinal[direction];
-        return wallEdges.reduce((a,b)=>b.x*dx+b.y*dy>a.x*dx+a.y*dy?b:a);
+        const score=({normal,length})=>Math.max(0,normal[0]*dx+normal[1]*dy)**2*length;
+        return wallEdges.reduce((a,b)=>score(b)>score(a)?b:a);
       }
-      function panel(a,b,bottom,top,along,span,lower,upper) {
-        const [p,q,r,t]=[vector(a,b,along-span),vector(a,b,along+span),
-          vector(bottom,top,along+span),vector(bottom,top,along-span)];
-        const low=along=>vector(along[0],along[1],.48);
-        const high=along=>vector(along[0],along[1],.88);
-        shape([[...low([p,t]),lower],[...low([q,r]),lower],[...high([q,r]),upper],[...high([p,t]),upper]],
-          highlight?'#774c36':'#6f5941',0,'#d1b48b',.38);
+      function panel(surface,along,span){
+        const a=surface(along-span,.48,.11),b=surface(along+span,.48,.11);
+        const c=surface(along+span,.88,.11),d=surface(along-span,.88,.11);
+        const p=surface(along-span*.74,.53,.027),q=surface(along+span*.74,.53,.027);
+        const v=surface(along+span*.74,.83,.027),u=surface(along-span*.74,.83,.027);
+        const shadow=illustrated?'#49302b':'#584737';
+        shape([p,q,v,u],shadow);
+        shape([a,b,q,p],'#d1b48b');
+        shape([a,p,u,d],illustrated?'#9a5641':'#8b7253');
+        shape([b,c,v,q],illustrated?'#854332':'#725d46');
+        shape([d,u,v,c],shadow);
       }
-      function stair(direction,count,totalWidth,falseStair,front){
-        const edge=edgeFor(direction);
-        if((project(...edge.middle)[1]>project(cx,cy)[1])!==front)return;
-        const a=footprint[edge.i],b=footprint[(edge.i+1)%footprint.length];
-        const length=Math.hypot(a[0]-b[0],a[1]-b[1]);
-        const width=Math.min(.88,totalWidth/length);
+      function stair(direction,count,totalWidth,falseStair){
+        const {i,normal,length}=edgeFor(direction);
+        const j=(i+1)%footprint.length;
+        const width=Math.min(.87,totalWidth/length);
         const gap=count>1?width*.13:0;
         const half=(width-(count-1)*gap)/count/2;
-        const stepCount=Math.min(40,Math.max(4,Math.round(rise/.4)));
+        const stepCount=Math.min(68,Math.max(4,Math.round(rise/.32)));
+        const stairSteps=falseStair?Math.ceil(stepCount*.67):stepCount;
+        const end=stairSteps/stepCount;
         for(let k=0;k<count;k++){
-          const offset=(k-(count-1)/2)*(2*half+gap);
-          function line(t,offsetSide){
-            const j=(edge.i+1)%footprint.length;
+          const position=(k-(count-1)/2)*(2*half+gap);
+          const line=(t,side,z=t*rise)=>{
             const upper=Math.max(1,fractions.findIndex(f=>f>=t));
             const local=(t-fractions[upper-1])/(fractions[upper]-fractions[upper-1]);
-            const pointAt=(ring)=>vector(ring[edge.i],ring[j],.5);
-            const center=vector(pointAt(rings[upper-1]),pointAt(rings[upper]),local);
-            const front=Math.max(1,Math.hypot(edge.x,edge.y));
-            const apron=1.7*(1-t)+.25;
-            return [center[0]+edge.x/front*apron+(b[0]-a[0])*(offset+offsetSide),
-              center[1]+edge.y/front*apron+(b[1]-a[1])*(offset+offsetSide)];
-          }
-          const stairSteps=falseStair?Math.ceil(stepCount*.67):stepCount;
+            const edgeA=vector(rings[upper-1][i],rings[upper][i],local);
+            const edgeB=vector(rings[upper-1][j],rings[upper][j],local);
+            const out=2.45*(1-t)+.37*t;
+            return [...offset(vector(edgeA,edgeB,.5+position+side),normal,out),z];
+          };
           for(let i=0;i<stairSteps;i++){
-            const lo=i/stepCount,hi=(i+1)/stepCount;
-            const z0=lo*rise,z1=hi*rise;
-            const l=line(lo,-half),r=line(lo,half);
-            shape([[...l,z0],[...r,z0],[...r,z1],[...l,z1]],'#aa8d66');
-            const tread=[l,r,line(hi,half),line(hi,-half)];
-            shape(tread,highlight?'#ebba91':'#e0c899',z1,'#f8e9c688',.45);
-            if(front)register(site,tread,z1);
+            const lo=i/stepCount,hi=(i+1)/stepCount,z1=hi*rise;
+            const frontLeft=line(lo,-half,z1),frontRight=line(lo,half,z1);
+            const backLeft=line(hi,-half),backRight=line(hi,half);
+            const tread=[frontLeft,frontRight,backRight,backLeft];
+            shape([line(lo,-half),line(lo,half),frontRight,frontLeft],'#aa8d66');
+            shape(tread,highlight?'#ebba91':'#e0c899',0,illustrated?'#984d39':'#796950',.36);
+            for(const side of [-half,half]){
+              shape([line(lo,side,0),line(lo,side,z1),line(hi,side),line(hi,side,0)],
+                illustrated?'#aa644c':'#927b60');
+            }
+            register(site,tread);
           }
+          const cuts=[0,...fractions.slice(1,-1).filter(t=>t<end),end];
           for(const side of [-1,1]){
-            const o=half*side;
-            const stop=stairSteps/stepCount;
-            const outer=o+side*.9/length;
-            const cap=[[...line(0,o),.22],[...line(0,outer),.22],
-              [...line(stop,outer),rise*stop+.22],[...line(stop,o),rise*stop+.22]];
-            shape(cap,highlight?'#d99f71':'#c7ab7d',0,illustrated?'#3e5b62':'#f2dfb9',.62);
-            if(illustrated && falseStair && scale>2){
-              ctx.strokeStyle='#324e57';ctx.lineWidth=.8;
-              for(let i=0;i<5;i++){
-                const t=.04+i*.106;
-                ctx.beginPath();
-                [[t,.2],[t+.065,.2],[t+.065,.8],[t+.02,.8],[t+.02,.47],[t+.047,.47]].forEach(([u,v],n)=>{
-                  const p=project(...line(u,o+(outer-o)*v),u*rise+.23);
-                  if(n)ctx.lineTo(...p);else ctx.moveTo(...p);
-                });
-                ctx.stroke();
+            const inner=half*side,outer=inner+side*Math.min(.048,.9/length);
+            const rail=(t,u)=>line(t,u,t*rise+.34);
+            for(let k=1;k<cuts.length;k++){
+              const lo=cuts[k-1],hi=cuts[k];
+              const cap=[rail(lo,inner),rail(lo,outer),rail(hi,outer),rail(hi,inner)];
+              shape(cap,highlight?'#d99f71':'#c7ab7d',0,illustrated?'#3e5b62':'#826f55',.52);
+              for(const f of [inner,outer]){
+                shape([line(lo,f),rail(lo,f),rail(hi,f),line(hi,f)],illustrated?'#4c6770':'#907953');
+              }
+              register(site,cap);
+            }
+            if(illustrated && falseStair){
+              for(let k=0;k<5;k++){
+                const t=.04+k*.106;
+                const motif=[[t,.2],[t+.065,.2],[t+.065,.8],[t+.02,.8],[t+.02,.47],[t+.047,.47]];
+                lineInSpace(motif.map(([u,v])=>line(u,inner+(outer-inner)*v,u*rise+.362)),'#324e57',.8);
               }
             }
           }
           if(profile.niches==='stair'){
-            const header=[line(.64,-half),line(.64,half),line(.7,half),line(.7,-half)];
-            shape(header,'#8b6b4c',rise*.71);
+            const r=.65,h=.34;
+            const head=[line(r,-half,r*rise+h),line(r,half,r*rise+h),
+              line(r+.057,half,(r+.057)*rise+h),line(r+.057,-half,(r+.057)*rise+h)];
+            shape(head,'#8b6b4c',0,'#74563d',.55);
           }
         }
       }
@@ -656,7 +694,6 @@ function makeScene(canvas) {
               row=[.05,.19,.33,.67,.81,.95].map(t=>[x,north+(south-north)*t]);
               break;
             }
-            row.sort((a,b)=>project(...a)[1]-project(...b)[1]);
             for(const [x,y] of row){
               const ring=Array.from({length:10},(_,i)=>[x+.55*Math.cos(i*Math.PI/5),y+.55*Math.sin(i*Math.PI/5)]);
               for(let drum=0;drum<3;drum++){
@@ -690,7 +727,6 @@ function makeScene(canvas) {
         }
       }
       const accesses=profile.access??[];
-      accesses.forEach(([direction,count,width,fake=false])=>stair(direction,count,width,fake,false));
       if(profile.platform){
         const terrace=footprint.map(([x,y])=>vector([cx,cy],[x,y],.93));
         solid(footprint,terrace,0,rise*.23,highlight,site);
@@ -699,56 +735,45 @@ function makeScene(canvas) {
         const bottom=rings[i-1],top=rings[i];
         const z0=rise*fractions[i-1],z1=rise*fractions[i];
         const bands=profile.levels || profile.trim || profile.niches==='all' || profile.bank;
-        const wallTop=bands?bottom.map((point,index)=>vector(point,top[index],.30)):top;
-        const cap=bands?z0+(z1-z0)*.82:z1;
+        const wallTop=bands?bottom.map((point,index)=>vector(point,top[index],.91)):top;
+        const cap=bands?z0+(z1-z0)*.81:z1;
         solid(bottom,wallTop,z0,cap,highlight,site);
         if(bands){
-          const cornice=bottom.map((point,index)=>vector(point,wallTop[index],.83));
+          const cornice=bottom.map((point,index)=>vector(point,top[index],.88));
           solid(wallTop,cornice,cap,z1,highlight,site,true);
         }
+        const surface=(j,u,v,lift=0)=>{
+          const edge=wallEdges[j],k=(j+1)%bottom.length;
+          const p=vector(vector(bottom[j],bottom[k],u),vector(wallTop[j],wallTop[k],u),v);
+          return [...offset(p,edge.normal,lift),z0+(cap-z0)*v];
+        };
         if(profile.relief && z1-z0>.6){
           const [direction,motif]=profile.relief;
-          const {i:j,middle}=edgeFor(direction);
-          const k=(j+1)%bottom.length;
-          if(project(...middle)[1]>project(cx,cy)[1]){
-            const count=Math.max(3,Math.round(Math.hypot(bottom[j][0]-bottom[k][0],bottom[j][1]-bottom[k][1])/(motif==='fret'?3.2:2.55)));
-            const onFace=(u,v)=>{
-              const p=vector(vector(bottom[j],bottom[k],u),vector(wallTop[j],wallTop[k],u),v);
-              return [...p,z0+(cap-z0)*v];
-            };
-            for(let n=0;n<count;n++){
-              const start=(n+.19)/count, end=(n+.81)/count;
-              if(profile.access && Math.abs(n+.5-count/2)<1.25)continue;
-              if(motif==='recess'){
-                panel(bottom[j],bottom[k],wallTop[j],wallTop[k],(start+end)/2,(end-start)*.5,
-                  z0+(cap-z0)*.48,z0+(cap-z0)*.88);
-              }else{
-                shape([onFace(start,.39),onFace(end,.39),onFace(end,.86),onFace(start,.86)],
-                  illustrated?'#52777c':'#928068',0,illustrated?'#434d43':'#7c6956',.68);
-                ctx.beginPath();
-                ctx.lineWidth=Math.min(1.25,scale*.26);
-                ctx.strokeStyle=illustrated?'#d0ded6':'#d2bc97';
-                [[.14,.49],[.85,.49],[.85,.77],[.28,.77],[.28,.59],[.64,.59]].forEach(([u,v],i)=>{
-                  const p=project(...onFace(start+(end-start)*u,v));
-                  if(i)ctx.lineTo(...p);else ctx.moveTo(...p);
-                });
-                ctx.stroke();
-              }
+          const j=edgeFor(direction).i,k=(j+1)%bottom.length;
+          const count=Math.max(3,Math.round(Math.hypot(bottom[j][0]-bottom[k][0],bottom[j][1]-bottom[k][1])/(motif==='fret'?3.2:2.55)));
+          for(let n=0;n<count;n++){
+            const start=(n+.19)/count,end=(n+.81)/count;
+            if(profile.access && Math.abs(n+.5-count/2)<1.25)continue;
+            const onFace=(u,v,lift)=>surface(j,u,v,lift);
+            if(motif==='recess'){
+              panel(onFace,(start+end)/2,(end-start)*.5);
+            }else{
+              shape([onFace(start,.39,.04),onFace(end,.39,.04),onFace(end,.86,.04),onFace(start,.86,.04)],
+                illustrated?'#52777c':'#928068',0,illustrated?'#434d43':'#7c6956',.68);
+              const fret=[[.14,.49],[.85,.49],[.85,.77],[.28,.77],[.28,.59],[.64,.59]];
+              lineInSpace(fret.map(([u,v])=>onFace(start+(end-start)*u,v,.062)),
+                illustrated?'#d0ded6':'#d2bc97',Math.min(1.25,scale*.26));
             }
           }
         }
         if(z1-z0<.6 || !profile.niches || profile.niches==='stair')continue;
         for(const edge of wallEdges){
-          if(project(...edge.middle)[1]<=project(cx,cy)[1])continue;
           if(profile.niches==='lower-upper' && i!==1 && i!==rings.length-1)continue;
           if(cardinal[profile.niches] && edge.i!==edgeFor(profile.niches).i)continue;
           const next=(edge.i+1)%bottom.length;
           const length=Math.hypot(bottom[edge.i][0]-bottom[next][0],bottom[edge.i][1]-bottom[next][1]);
           const spacing=Math.max(2,Math.round(length/3.8));
-          for(let n=1;n<spacing;n++){
-            panel(bottom[edge.i],bottom[next],wallTop[edge.i],wallTop[next],n/spacing,
-              Math.min(.21/spacing,.065),z0+(cap-z0)*.48,z0+(cap-z0)*.88);
-          }
+          for(let n=1;n<spacing;n++)panel((u,v,lift)=>surface(edge.i,u,v,lift),n/spacing,Math.min(.21/spacing,.065));
         }
       }
       if(profile.bank){
@@ -762,27 +787,24 @@ function makeScene(canvas) {
         }
       }
       summit();
-      accesses.forEach(([direction,count,width,fake=false])=>stair(direction,count,width,fake,true));
-      if(profile.approximate)uncertainty(site,footprint,false);
+      accesses.forEach(args=>stair(...args));
+      if(key)uncertainty(site,footprint.map(p=>vector([cx,cy],p,1.027)),false);
     }
     function structure({poly,rise,tiers,site,spec,kind,mesh,profileKey}) {
       if(mesh){
         register(site,poly);
         const highlighted=site===active;
-        const ordered=mesh.map(triangle=>[triangle,project(...triangle.center)[1]]);
-        ordered.sort((a,b)=>a[1]-b[1]);
-        for(const [{points,light}] of ordered){
+        for(const {points,light} of mesh){
           const shade=Math.round(light*57);
           const color=highlighted?[211,160,113]:[186,164,125];
           const paint='rgb('+color.map(channel=>Math.max(0,Math.min(255,channel+shade))).join(',')+')';
-          shape(points,paint,0,paint,.65);
+          shape(points,paint);
         }
         return;
       }
       const highlight=site===active;
       const [midX,midY]=centroid(poly);
       const inset=k=>poly.map(([x,y])=>[midX+(x-midX)*k,midY+(y-midY)*k]);
-      shape(poly.map(([x,y])=>[x+rise*.38,y+rise*.4]),'#4c46363b');
       if(kind==='architectural' || (kind==='mound' && !survey)){
         architecture(poly,rise,site,highlight,profileKey);
         return;
@@ -818,10 +840,6 @@ function makeScene(canvas) {
         face:[...bands[i],...edge.slice().reverse()],color:colors[i]
       }));
       for(const side of [0,1])facets.push({face:bands.map(line=>line[side]),color:'#ad936e'});
-      facets.sort((a,b)=>{
-        const depth=({face})=>face.reduce((sum,p)=>sum+project(...p)[1],0)/face.length;
-        return depth(a)-depth(b);
-      });
       for(const {face,color} of facets){
         shape(face,site===active?'#bc875e':color,0,'#84674c',.55);
         register(site,face);
@@ -845,7 +863,6 @@ function makeScene(canvas) {
           const j=(i+1)%ring.length;
           return [p,ring[j],next[j],next[i]];
         });
-        skirts.sort((a,b)=>project(...centroid(a))[1]-project(...centroid(b))[1]);
         for(const facet of skirts)shape(facet,level===0?'#99936f':'#ada37b',0,'#82775838',.6);
       }
       uncertainty(site,poly);
@@ -884,8 +901,6 @@ function makeScene(canvas) {
           faces.push({quad:[lo[i],lo[j],hi[j],hi[i]],level,edge:i});
         }
       }
-      const depth=({quad})=>quad.reduce((sum,p)=>sum+project(...p)[1]/4,0);
-      faces.sort((a,b)=>depth(a)-depth(b));
       for(const {quad,level,edge} of faces){
         shape(quad,stone[level],0,ink,.72);
         register(site,quad);
@@ -907,19 +922,21 @@ function makeScene(canvas) {
       register(site,cap);
       if(!anchored)uncertainty(site,poly,false);
     }
-    masses.forEach(mass=>{
-      if(mass.grecaPart)showGreca(mass);
-      else if(mass.bank)showBank(mass);
-      else if(mass.trace)showTerrainTrace(mass);
-      else structure(mass);
-    });
-    if(arroyoFaces.length){
-      // One depth buffer for all four buildings, including stair and niche faces.
-      const layer=renderArroyo(arroyoFaces,width,height,dpr,project,depth);
-      const average=face=>face.points.reduce((sum,point)=>sum+depth(point),0)/face.points.length;
-      arroyoFaces.sort((a,b)=>average(a)-average(b));
-      ctx.drawImage(layer,0,0,width,height);
-      for(const {site,points} of arroyoFaces)register(site,points);
+    if(model){
+      for(const {poly,rise} of masses){
+        if(rise>=3)shape(poly.map(([x,y])=>[x+rise*.34,y+rise*.4]),'#4c463629');
+      }
+      collect=true;
+      for(const mass of masses){
+        faceSite=mass.site;
+        if(mass.grecaPart)showGreca(mass);
+        else if(mass.bank)showBank(mass);
+        else if(mass.trace)showTerrainTrace(mass);
+        else structure(mass);
+      }
+      collect=false;
+      for(const face of arroyoHits)faces.push(face);
+      if(faces.length)ctx.drawImage(renderDepth(faces,width,height,dpr,project,depth),0,0,width,height);
     }
     if(illustrated){
       ctx.save();
@@ -937,9 +954,30 @@ function makeScene(canvas) {
         ctx.fillStyle='#394333';ctx.fillText(name,x,y-3);
       }
     }
+    function pick(x,y){
+      let nearest=null;
+      let best=-Infinity;
+      const orient=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+      const target=[x,y];
+      for(const {site,points,color} of faces){
+        if(!site || !color || color.length===9)continue;
+        const polygon=points.map(p=>[...project(...p),depth(p)]);
+        if(!inside(x,y,polygon))continue;
+        const a=polygon[0];
+        for(let i=1;i<polygon.length-1;i++){
+          const b=polygon[i],c=polygon[i+1],total=orient(a,b,c);
+          if(Math.abs(total)<.001)continue;
+          const u=orient(b,c,target)/total,v=orient(c,a,target)/total,t=1-u-v;
+          if(Math.min(u,v,t)<-.00001)continue;
+          const z=u*a[2]+v*b[2]+t*c[2];
+          if(z>best){best=z;nearest=site;}
+        }
+      }
+      return nearest??hitAreas.findLast(([,poly])=>inside(x,y,poly))?.[0]??null;
+    }
     return {
       locate:site=>project(...site.center,model?(buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2:0),
-      hit:(x,y)=>hitAreas.findLast(([,poly])=>inside(x,y,poly))?.[0]??null
+      hit:pick
     };
   }
   return {draw,images:[image,relief]};

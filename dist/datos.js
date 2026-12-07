@@ -6,7 +6,7 @@ const sources = {
 const sites = [
   {name:'Pirámide de los Nichos', type:'Pirámide', center:[367,481],
     shapes:[], measured:measuredRectangle(365.5,481,36,36,10.5), dimensions:'Base 36 × 36 m · altura de referencia 18 m · siete cuerpos', refs:[['Registro de fachadas y nichos · CNCPC–INAH','https://revistas.inah.gob.mx/index.php/cr/article/view/12175'],pinaReference,['Altura de referencia · Secretaría de Cultura','https://www.gob.mx/cultura/prensa/se-inaugura-la-version-15-de-cumbre-tajin']],
-    info:'El Edificio 1 domina la plaza del conjunto de los Nichos. Sus cuerpos escalonados se distinguen por los nichos bajo cornisas voladas. La escalinata oriental de 10 m lleva dos alfardas con grecas. La maqueta usa una paleta interpretativa y simplifica el ritmo de los nichos.'},
+    info:'El Edificio 1 domina la plaza del conjunto de los Nichos. Sus cuerpos escalonados se distinguen por los nichos bajo cornisas voladas. La escalinata oriental de 10 m lleva dos alfardas con grecas. Los nichos tienen jambas y fondo modelados. Su profundidad, número por hilera y las dimensiones finas de los peldaños y alfardas son aproximados. La paleta es interpretativa.'},
   {name:'Plaza del Arroyo', type:'Plaza', center:[435,729],
     shapes:['401,678 466,680 476,741 463,762 399,756 391,720'],
     dimensions:'Pavimento ilustrado · huella aproximada del espacio abierto',

@@ -170,6 +170,9 @@ function select(site, focus=false) {
       if(arroyoProfiles[site.surface]){
         note.append(' El ancho y el número de peldaños, la inclinación de los taludes y el volumen de las cornisas se dibujan de forma aproximada.');
       }
+      if(detailsKey && !arroyoProfiles[site.surface]){
+        note.append(' El número de peldaños y las dimensiones finas de los rasgos dibujados son aproximados.');
+      }
       body.append(note);
     }
     if(site.components){
