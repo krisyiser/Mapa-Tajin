@@ -43,6 +43,13 @@ const chico=[
   stone([[475,329],[491,321],[495,327],[480,336]],1.2),
   ...walls([[421,220],[434,253],[445,273],[431,304],[437,326],[465,343],[493,328]],2.4,1.25)
 ];
+// The measured model uses monograph dimensions where available. Survey overlays
+// retain the unmodified polygons used to extract the point clouds.
+const chicoMeasured={
+  'chico-3':{poly:measuredRectangle(455,231,35,22,29),rise:5.5},
+  'chico-4':{poly:measuredRectangle(486,252,30,16,-54),rise:5},
+  'chico-5':{poly:measuredRectangle(465,275,28,23,-54),rise:4.8}
+};
 const columns=[
   surface(alignColumns([[115,866],[231,685],[355,351],[416,169],[596,188],[641,355],[618,524],[711,630],[673,803],[596,978],[411,933],[262,901]]),'terrace'),
   surface(alignColumns([[267,862],[365,634],[423,414],[546,427],[585,592],[665,691],[606,796],[564,949]])),
@@ -79,13 +86,16 @@ const mappedPaths = [
 const partNames={
   'Tajín Chico':[
     {name:'Patio norte',point:[449,259]}, {name:'Patio sur',point:[457,303]},
-    {name:'Basamentos',point:[483,255],rise:4}
+    {name:'Edificio A',point:[455,231],rise:5.5},
+    {name:'Edificio B',point:[486,252],rise:5},
+    {name:'Edificio C',point:[465,275],rise:4.8},
+    {name:'Edificio I',point:[474,317],rise:2.5}
   ],
   'Conjunto de las Columnas':[
     {name:'Plaza',point:alignColumns([[430,698]])[0]},
-    {name:'Edificio 42',point:alignColumns([[800,480]])[0],rise:9.5},
-    {name:'Edificio 40',point:alignColumns([[767,713]])[0],rise:2.4},
-    {name:'Edificio 41',point:alignColumns([[764,931]])[0],rise:8.5}
+    {name:'42 · Pórtico',point:alignColumns([[800,480]])[0],rise:9.5},
+    {name:'40 · Basamento',point:alignColumns([[767,713]])[0],rise:2.4},
+    {name:'41 · Templos gemelos',point:alignColumns([[764,931]])[0],rise:8.5}
   ],
   'Gran Xicalcoliuhqui':[
     {name:'Tramo visible',point:[682,313],rise:1.8},

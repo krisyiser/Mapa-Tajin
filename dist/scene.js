@@ -239,9 +239,9 @@ function makeScene(canvas) {
     const hitAreas=[];
     const register=(site,poly,z=0)=>hitAreas.push([site,poly.map(([x,y,h])=>project(x,y,h??z))]);
     const masses=[];
-    function uncertainty(site,poly) {
+    function uncertainty(site,poly,shade=true) {
       ctx.setLineDash([4,3]);
-      shape(poly,site===active?'#b47b435c':site.trace?'#b47b432d':null,0,site===active?'#935d39':'#8b7857',1.1);
+      shape(poly,shade?(site===active?'#b47b435c':site.trace?'#b47b432d':null):null,0,site===active?'#935d39':'#8b7857',1.1);
       ctx.setLineDash([]);
       register(site,poly);
     }
@@ -266,15 +266,33 @@ function makeScene(canvas) {
             } else if(!usable && ((id?.startsWith('greca-') && index>=2) || (id?.startsWith('chico-') && index>=9))) {
               uncertainty(site,poly);
             } else if(site.name==='Conjunto de las Columnas' || !survey) {
-              const measuredRise=usable?buildingSurfaces[id][7]:rise;
-              masses.push({poly,rise:measuredRise,tiers,site,kind:usable&&site.name==='Tajín Chico'?'architectural':kind,
-                profileKey:site.name==='Conjunto de las Columnas'?'columnas-'+index:id});
+              const measured=id?chicoMeasured[id]:null;
+              const isColumns=site.name==='Conjunto de las Columnas';
+              const profileKey=isColumns?'columnas-'+index:id;
+              const architectural=(usable && site.name==='Tajín Chico') || (isColumns && index>=2 && index<=4);
+              masses.push({poly:measured?.poly??poly,rise:measured?.rise??(usable?buildingSurfaces[id][7]:rise),tiers,site,
+                kind:architectural?'architectural':kind,profileKey});
             } else {
               uncertainty(site,poly);
             }
           } else {
             register(site,poly);
             shape(poly,kind==='terrace'?'#c1c499':'#dad6b0',0,site===active?'#9e5e40':'#978f6b',site===active?1.5:.7);
+            if(illustrated && kind==='patio' && scale>2 && site.name!=='Gran Xicalcoliuhqui'){
+              ctx.save();
+              ctx.clip();
+              ctx.strokeStyle='#9c6a4338';ctx.lineWidth=.6;
+              const x=poly.map(point=>point[0]),y=poly.map(point=>point[1]);
+              for(let row=Math.floor(Math.min(...y)/4);row*4<Math.max(...y);row++){
+                for(let col=Math.floor(Math.min(...x)/6);col*6<Math.max(...x);col++){
+                  const a=col*6+(row%2)*3,b=row*4;
+                  ctx.beginPath();
+                  ctx.moveTo(...project(a,b));ctx.lineTo(...project(a+5.6,b+.14));
+                  ctx.lineTo(...project(a+5.5,b+2.5));ctx.stroke();
+                }
+              }
+              ctx.restore();
+            }
           }
         }
         return;
@@ -326,7 +344,7 @@ function makeScene(canvas) {
         const painted=illustrated
           ? cornice?(side?'#c64b35':'#a9392d'):(side?'#df8056':'#b85b43')
           : color;
-        shape(quad,highlight?(illustrated?'#db9160':'#996046'):painted,0,illustrated?'#64382e': '#67533c38',illustrated?.82:.7);
+        shape(quad,highlight && !(illustrated && cornice)?(illustrated?'#db9160':'#996046'):painted,0,illustrated?'#64382e': '#67533c38',illustrated?.82:.7);
         if(illustrated && !cornice && scale>1.55 && hi-lo>1.2){
           const [a,b,c,d]=quad.map(point=>project(...point));
           const count=Math.min(11,Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/11));
@@ -342,7 +360,7 @@ function makeScene(canvas) {
         if(site) register(site,quad);
       });
       if(site) register(site,top,hi);
-      shape(top,illustrated?(highlight?'#ffdc98':cornice?'#eb9a75':'#f2d3a5'):highlight?'#e0a475':'#d4c19a',hi,illustrated?'#794837':'#f4e5c3a0',.8);
+      shape(top,illustrated?(cornice?'#e49166':highlight?'#ffdc98':'#f2d3a5'):highlight?'#e0a475':'#d4c19a',hi,illustrated?'#794837':'#f4e5c3a0',.8);
     }
     function drawNichos(poly,rise,site,highlight) {
       const [cx,cy]=centroid(poly);
@@ -462,7 +480,7 @@ function makeScene(canvas) {
       const [cx,cy]=centroid(poly);
       const inset=k=>poly.map(([x,y])=>[cx+(x-cx)*k,cy+(y-cy)*k]);
       const cardinal={north:[0,-1],south:[0,1],east:[1,0],west:[-1,0]};
-      const silhouette=individualSilhouettes[key];
+      const silhouette=profile.measuredPlan?null:individualSilhouettes[key];
       const graduated=profile.levels?[...Array(profile.levels+1)].map((_,i)=>i/profile.levels):[0,.26,.62,1];
       const [fractions,rings]=silhouette??[graduated,graduated.map(t=>inset(1-t*.43))];
       const footprint=rings[0];
@@ -484,7 +502,7 @@ function makeScene(canvas) {
         shape([[...low([p,t]),lower],[...low([q,r]),lower],[...high([q,r]),upper],[...high([p,t]),upper]],
           highlight?'#774c36':'#6f5941',0,'#d1b48b',.38);
       }
-      function stair(direction,count,totalWidth,front){
+      function stair(direction,count,totalWidth,falseStair,front){
         const edge=edgeFor(direction);
         if((project(...edge.middle)[1]>project(cx,cy)[1])!==front)return;
         const a=footprint[edge.i],b=footprint[(edge.i+1)%footprint.length];
@@ -506,7 +524,8 @@ function makeScene(canvas) {
             return [center[0]+edge.x/front*apron+(b[0]-a[0])*(offset+offsetSide),
               center[1]+edge.y/front*apron+(b[1]-a[1])*(offset+offsetSide)];
           }
-          for(let i=0;i<stepCount;i++){
+          const stairSteps=falseStair?Math.ceil(stepCount*.67):stepCount;
+          for(let i=0;i<stairSteps;i++){
             const lo=i/stepCount,hi=(i+1)/stepCount;
             const z0=lo*rise,z1=hi*rise;
             const l=line(lo,-half),r=line(lo,half);
@@ -517,9 +536,23 @@ function makeScene(canvas) {
           }
           for(const side of [-1,1]){
             const o=half*side;
-            const cap=[[...line(0,o),.65],[...line(0,o+side*.9/length),.65],
-              [...line(1,o+side*.9/length),rise+.55],[...line(1,o),rise+.55]];
-            shape(cap,highlight?'#d99f71':'#c7ab7d',0,'#f2dfb9',.62);
+            const stop=stairSteps/stepCount;
+            const outer=o+side*.9/length;
+            const cap=[[...line(0,o),.22],[...line(0,outer),.22],
+              [...line(stop,outer),rise*stop+.22],[...line(stop,o),rise*stop+.22]];
+            shape(cap,highlight?'#d99f71':'#c7ab7d',0,illustrated?'#3e5b62':'#f2dfb9',.62);
+            if(illustrated && falseStair && scale>2){
+              ctx.strokeStyle='#324e57';ctx.lineWidth=.8;
+              for(let i=0;i<5;i++){
+                const t=.04+i*.106;
+                ctx.beginPath();
+                [[t,.2],[t+.065,.2],[t+.065,.8],[t+.02,.8],[t+.02,.47],[t+.047,.47]].forEach(([u,v],n)=>{
+                  const p=project(...line(u,o+(outer-o)*v),u*rise+.23);
+                  if(n)ctx.lineTo(...p);else ctx.moveTo(...p);
+                });
+                ctx.stroke();
+              }
+            }
           }
           if(profile.niches==='stair'){
             const header=[line(.64,-half),line(.64,half),line(.7,half),line(.7,-half)];
@@ -528,7 +561,7 @@ function makeScene(canvas) {
         }
       }
       function summit() {
-        if(!profile.summit)return;
+        if(!profile.summit && !profile.crown)return;
         const top=rings.at(-1);
         const [mx,my]=centroid(top);
         const long=top.map((a,i)=>{
@@ -541,15 +574,68 @@ function makeScene(canvas) {
         const length=Math.max(...longitudinal)-Math.min(...longitudinal);
         const breadth=Math.max(...transversal)-Math.min(...transversal);
         const place=(u,v)=>[mx+ux*u*length-uy*v*breadth,my+uy*u*length+ux*v*breadth];
-        if(profile.summit==='platform') {
-          shape(top.map(([x,y])=>[mx+.79*(x-mx),my+.79*(y-my)]),'#bdac87',rise+.05,'#88745066',.7);
+        if(profile.crown){
+          const detail=illustrated?'#734133':'#877157';
+          function room(u,v,wide,deep,height,open){
+            const outline=[place(u-wide/2,v-deep/2),place(u+wide/2,v-deep/2),
+              place(u+wide/2,v+deep/2),place(u-wide/2,v+deep/2)];
+            if(!outline.every(point=>inside(...point,top)))return;
+            shape(outline,illustrated?'#f2cf9d':'#ddd3b8',rise,detail,.7);
+            const [mx,my]=centroid(outline);
+            for(const i of [0,1,2,3]){
+              if(i===open)continue;
+              const a=outline[i],b=outline[(i+1)%4];
+              const strip=[a,b,vector(b,[mx,my],.14),vector(a,[mx,my],.14)];
+              solid(strip,strip,rise,rise+height,false,site,true);
+            }
+            ctx.setLineDash([2.5,2]);
+            shape(outline,null,rise+height,detail,.75);
+            ctx.setLineDash([]);
+          }
+          if(profile.crown==='openA')room(0,0,19.5/length,8.2/breadth,.9,2);
+          if(profile.crown==='openB')room(0,0,9/length,.32,.64,2);
+          if(profile.crown==='paintings'){
+            room(-.19,0,.33,.48,.72,2);
+            room(.16,0,.30,.48,.62,2);
+          }
+          if(profile.crown==='twins'){
+            const [x,y]=centroid(top);
+            const centerOf=(u)=>place(u,0)[1];
+            const north=centerOf(-1)<y?-1:1;
+            room(north*.23,0,.25,.50,.77,2);
+            room(-north*.20,0,.34,.55,.9,2);
+          }
+          if(profile.crown==='columns'){
+            room(-.10,0,.50,.51,.60,1);
+            const xs=top.map(([x])=>x);
+            const xmin=Math.min(...xs),xmax=Math.max(...xs);
+            let row=[];
+            for(const fraction of [.77,.70,.63,.56]){
+              const x=xmin+(xmax-xmin)*fraction;
+              const crossings=top.flatMap(([a,b],i)=>{
+                const [c,d]=top[(i+1)%top.length];
+                return (a<=x && x<c)||(c<=x && x<a)?[b+(d-b)*(x-a)/(c-a)]:[];
+              }).sort((a,b)=>a-b);
+              if(crossings.length<2)continue;
+              const north=crossings[0]+1;
+              const south=crossings.at(-1)-1;
+              if(south-north<10)continue;
+              row=[.05,.19,.33,.67,.81,.95].map(t=>[x,north+(south-north)*t]);
+              break;
+            }
+            row.sort((a,b)=>project(...a)[1]-project(...b)[1]);
+            for(const [x,y] of row){
+              const ring=Array.from({length:10},(_,i)=>[x+.55*Math.cos(i*Math.PI/5),y+.55*Math.sin(i*Math.PI/5)]);
+              for(let drum=0;drum<3;drum++){
+                const level=rise+drum*.32;
+                solid(ring,ring,level,level+.32,false,site,drum===2);
+              }
+            }
+          }
           return;
         }
-        if(profile.summit==='portico') {
-          for(const u of [-.26,-.17,-.08,.08,.17,.26]){
-            const [x,y]=place(u,.17),ring=Array.from({length:8},(_,i)=>[x+.55*Math.cos(i*Math.PI/4),y+.55*Math.sin(i*Math.PI/4)]);
-            solid(ring,ring,rise,rise+1.15,highlight,site);
-          }
+        if(profile.summit==='platform') {
+          shape(top.map(([x,y])=>[mx+.79*(x-mx),my+.79*(y-my)]),'#bdac87',rise+.05,'#88745066',.7);
           return;
         }
         const rooms={
@@ -571,7 +657,7 @@ function makeScene(canvas) {
         }
       }
       const accesses=profile.access??[];
-      accesses.forEach(spec=>stair(...spec,false));
+      accesses.forEach(([direction,count,width,fake=false])=>stair(direction,count,width,fake,false));
       if(profile.platform){
         const terrace=footprint.map(([x,y])=>vector([cx,cy],[x,y],.93));
         solid(footprint,terrace,0,rise*.23,highlight,site);
@@ -579,13 +665,44 @@ function makeScene(canvas) {
       for(let i=1;i<rings.length;i++){
         const bottom=rings[i-1],top=rings[i];
         const z0=rise*fractions[i-1],z1=rise*fractions[i];
-        const bands=profile.levels || profile.niches==='all' || profile.bank;
+        const bands=profile.levels || profile.trim || profile.niches==='all' || profile.bank;
         const wallTop=bands?bottom.map((point,index)=>vector(point,top[index],.30)):top;
         const cap=bands?z0+(z1-z0)*.82:z1;
         solid(bottom,wallTop,z0,cap,highlight,site);
         if(bands){
           const cornice=bottom.map((point,index)=>vector(point,wallTop[index],.83));
           solid(wallTop,cornice,cap,z1,highlight,site,true);
+        }
+        if(profile.relief && z1-z0>.6){
+          const [direction,motif]=profile.relief;
+          const {i:j,middle}=edgeFor(direction);
+          const k=(j+1)%bottom.length;
+          if(project(...middle)[1]>project(cx,cy)[1]){
+            const count=Math.max(3,Math.round(Math.hypot(bottom[j][0]-bottom[k][0],bottom[j][1]-bottom[k][1])/(motif==='fret'?3.2:2.55)));
+            const onFace=(u,v)=>{
+              const p=vector(vector(bottom[j],bottom[k],u),vector(wallTop[j],wallTop[k],u),v);
+              return [...p,z0+(cap-z0)*v];
+            };
+            for(let n=0;n<count;n++){
+              const start=(n+.19)/count, end=(n+.81)/count;
+              if(profile.access && Math.abs(n+.5-count/2)<1.25)continue;
+              if(motif==='recess'){
+                panel(bottom[j],bottom[k],wallTop[j],wallTop[k],(start+end)/2,(end-start)*.5,
+                  z0+(cap-z0)*.48,z0+(cap-z0)*.88);
+              }else{
+                shape([onFace(start,.39),onFace(end,.39),onFace(end,.86),onFace(start,.86)],
+                  illustrated?'#52777c':'#928068',0,illustrated?'#434d43':'#7c6956',.68);
+                ctx.beginPath();
+                ctx.lineWidth=Math.min(1.25,scale*.26);
+                ctx.strokeStyle=illustrated?'#d0ded6':'#d2bc97';
+                [[.14,.49],[.85,.49],[.85,.77],[.28,.77],[.28,.59],[.64,.59]].forEach(([u,v],i)=>{
+                  const p=project(...onFace(start+(end-start)*u,v));
+                  if(i)ctx.lineTo(...p);else ctx.moveTo(...p);
+                });
+                ctx.stroke();
+              }
+            }
+          }
         }
         if(z1-z0<.6 || !profile.niches || profile.niches==='stair')continue;
         for(const edge of wallEdges){
@@ -612,7 +729,8 @@ function makeScene(canvas) {
         }
       }
       summit();
-      accesses.forEach(spec=>stair(...spec,true));
+      accesses.forEach(([direction,count,width,fake=false])=>stair(direction,count,width,fake,true));
+      if(profile.approximate)uncertainty(site,footprint,false);
     }
     function structure({poly,rise,tiers,site,spec,kind,mesh,profileKey}) {
       if(mesh){

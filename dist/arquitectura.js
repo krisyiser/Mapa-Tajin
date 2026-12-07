@@ -26,8 +26,14 @@ const facadeDetails = {
   'I': {levels:2,access:[['north',1,5]], summit:'rooms',detail:'Basamento de dos cuerpos bajos, con la planta publicada por el INAH. Los muros se muestran abiertos.'}
 };
 Object.assign(facadeDetails,{
-  'chico-3':{summit:'rooms'}, 'chico-4':{summit:'platform'},
-  'chico-5':{summit:'platform'}, 'chico-6':{}, 'chico-7':{}, 'chico-8':{},
-  'columnas-2':{platform:true, access:[['east',1,10],['west',1,7]], summit:'portico'},
-  'columnas-4':{platform:true}
+  'chico-3':{measuredPlan:true,levels:1, trim:true, relief:['south','recess'],
+    access:[['south',1,7,true]], crown:'openA'},
+  'chico-4':{measuredPlan:true,levels:1,trim:true,relief:['west','recess'],crown:'openB'},
+  'chico-5':{measuredPlan:true,levels:2,trim:true,relief:['west','fret'],access:[['west',1,5.5]]},
+  'chico-6':{approximate:true}, 'chico-7':{approximate:true}, 'chico-8':{approximate:true},
+  'columnas-2':{trim:true,access:[['east',1,10],['west',1,7]], crown:'columns',approximate:true},
+  'columnas-3':{measuredPlan:true,levels:1,trim:true,approximate:true},
+  'columnas-4':{trim:true,crown:'twins',approximate:true}
 });
+Object.assign(facadeDetails.I,{trim:true,relief:['south','recess'],summit:null,crown:'paintings',approximate:true,
+  detail:'Planta publicada de 20 × 12,5 m. Cornisa biselada y nichos esquemáticos. Los muros bajos indican la distribución de los espacios; su altura es aproximada.'});

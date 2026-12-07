@@ -38,6 +38,7 @@ function paint() {
   const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
   pins.forEach(pin=>{pin.hidden=true;});
   for(const site of order){
+    if(site===active && mode==='model' && ['Tajín Chico','Conjunto de las Columnas'].includes(site.name))continue;
     if(site.detailOnly && camera.zoom<2.45 && site!==active) continue;
     const pin=pins.get(site);
     const [x,y]=rendered.locate(site);
@@ -188,6 +189,10 @@ function select(site, focus=false) {
     if(focus){
       [camera.cx,camera.cy]=site.center;
       camera.zoom=Math.max(camera.zoom,site.detailOnly || site.surface ? 2.8 : complexes[site.name]?2.45:1.45);
+      if(['Tajín Chico','Conjunto de las Columnas','Edificio de las Pinturas'].includes(site.name) && (mode==='model' || mode==='survey')){
+        camera.angle=site.name==='Conjunto de las Columnas'?.46:-.94;
+        camera.zoom=site.type==='Conjunto'?(compactScreen.matches?2.6:3.75):4.6;
+      }
       if(site.type==='Pirámide' && (mode==='model' || mode==='survey')){
         camera.angle=.47;
         camera.zoom=Math.max(camera.zoom,compactScreen.matches?4.5:5.2);
