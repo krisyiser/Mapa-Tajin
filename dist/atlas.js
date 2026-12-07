@@ -4,6 +4,7 @@ const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
 const home = {cx:458,cy:493,zoom:1,angle:-.48};
 let camera={...home}, mode='model', active=null, filter='', frame=null;
+let illustrated=true;
 let framePending=false, showContours=false, showPaths=true, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
 const compactScreen=matchMedia('(max-width:680px)');
@@ -31,7 +32,7 @@ function paint() {
       banks.forEach(site=>visible.add(site));
     }
   }
-  const rendered=scene.draw(frame,mode,[...visible],active,showContours,showPaths);
+  const rendered=scene.draw(frame,mode,[...visible],active,showContours,showPaths,illustrated);
   hitSite=rendered.hit;
   const occupied=[];
   const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
@@ -231,14 +232,14 @@ function local(clientX,clientY){
   return {x:clientX-rect.left,y:clientY-rect.top};
 }
 function setMode(next){
-  if(next===mode) return;
   const previousWasOblique=['model','survey'].includes(mode);
   mode=next;
   const oblique=['model','survey'].includes(next);
   if(oblique!==previousWasOblique) camera.angle=oblique?home.angle:0;
   get('#survey').setAttribute('aria-pressed',String(mode==='survey'));
   document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
-  get('#credit').textContent={model:'Maqueta interpretativa · INEGI / INAH', survey:'Superficie visible · UNAM · 2023', photo:sources.photoLabel, relief:'INEGI · Modelo de terreno de 5 m'}[mode];
+  get('#finish').hidden=mode!=='model';
+  get('#credit').textContent={model:illustrated?'Acabado ilustrado · color interpretativo':'Maqueta interpretativa · INEGI / INAH', survey:'Superficie visible · UNAM · 2023', photo:sources.photoLabel, relief:'INEGI · Modelo de terreno de 5 m'}[mode];
   redraw();
 }
 get('#query').addEventListener('input',renderList);
@@ -254,6 +255,12 @@ get('#contours').onclick=()=>{
   get('#contours').setAttribute('aria-pressed',String(showContours));
   get('#contourKey').hidden=!showContours;
   redraw();
+};
+get('#finish').onclick=()=>{
+  illustrated=!illustrated;
+  get('#finish').textContent=illustrated?'Ilustrado':'Piedra';
+  get('#finish').setAttribute('aria-pressed',String(illustrated));
+  setMode('model');
 };
 get('#survey').onclick=()=>setMode(mode==='survey'?'model':'survey');
 get('#paths').onclick=()=>{
