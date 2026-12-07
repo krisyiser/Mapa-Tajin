@@ -17,7 +17,7 @@ function normalize(value) {
 function paint() {
   framePending=false;
   const width=canvas.clientWidth, height=canvas.clientHeight, mobile=compactScreen.matches;
-  const base = mode==='model'
+  const base = ['model','survey'].includes(mode)
     ? Math.min((width-(mobile?18:270))/550,(height-(mobile?125:100))/630)
     : Math.min((width-(mobile?18:270))/650,(height-(mobile?105:80))/840);
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
@@ -183,7 +183,7 @@ for(const site of sites){
 }
 function worldDelta(dx,dy) {
   const {angle,scale}=frame;
-  const v=dx/scale,w=dy/scale/(mode==='model'?.67:1),c=Math.cos(angle),s=Math.sin(angle);
+  const v=dx/scale,w=dy/scale/(['model','survey'].includes(mode)?.67:1),c=Math.cos(angle),s=Math.sin(angle);
   return [c*v+s*w,-s*v+c*w];
 }
 function pan(dx,dy) {
@@ -208,10 +208,13 @@ function local(clientX,clientY){
 }
 function setMode(next){
   if(next===mode) return;
+  const previousWasOblique=['model','survey'].includes(mode);
   mode=next;
-  camera.angle=next==='model'?home.angle:0;
+  const oblique=['model','survey'].includes(next);
+  if(oblique!==previousWasOblique) camera.angle=oblique?home.angle:0;
+  get('#survey').setAttribute('aria-pressed',String(mode==='survey'));
   document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
-  get('#credit').textContent={model:'Maqueta interpretativa · INEGI / INAH', photo:sources.photoLabel, relief:'INEGI · Modelo de terreno de 5 m'}[mode];
+  get('#credit').textContent={model:'Maqueta interpretativa · INEGI / INAH', survey:'Superficie visible · UNAM · 2023', photo:sources.photoLabel, relief:'INEGI · Modelo de terreno de 5 m'}[mode];
   redraw();
 }
 get('#query').addEventListener('input',renderList);
@@ -228,12 +231,13 @@ get('#contours').onclick=()=>{
   get('#contourKey').hidden=!showContours;
   redraw();
 };
+get('#survey').onclick=()=>setMode(mode==='survey'?'model':'survey');
 get('#paths').onclick=()=>{
   showPaths=!showPaths;
   get('#paths').setAttribute('aria-pressed',String(showPaths));
   redraw();
 };
-get('#home').onclick=()=>{camera={...home,angle:mode==='model'?home.angle:0};select(null);};
+get('#home').onclick=()=>{camera={...home,angle:['model','survey'].includes(mode)?home.angle:0};select(null);};
 document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>setMode(button.dataset.mode));
 document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
   filter=button.dataset.filter;
