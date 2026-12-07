@@ -63,12 +63,29 @@ const studiedCourts=courtStudies.map(({numbers,center,angle,lengths,widths,depth
     info:'La planta combina las medidas publicadas del pasillo con su ubicación aproximada en el plano de Lira López.',
     refs:[courtReference,liraReference,sectionReference]};
 });
-const planOnly={
-  21:{outline:'327.4,613.6 340.8,612.5 345.5,728.7 329.1,728.8',dimensions:'Huella aproximada de 115 × 16 m'},
-  36:{outline:'339.3,816.2 437.8,845.4 434.1,859.8 335.6,830.6',dimensions:'Huella aproximada de 100 × 15 m'}
+const krotserTopo=['Levantamiento INAH 1969–1970 · plano de los Krotser','https://www.latinamericanstudies.org/tajin/el-tajin.pdf#page=2'];
+const projectArchive=['Proyecto Tajín · referencia a los informes del Archivo Técnico del INAH','https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=179'];
+const restorationIndex=['Informe de restauración de 1992 · referencia bibliográfica, p. 279','https://www.academia.edu/14266902'];
+// Simplified contour rings registered within the footprints, in local fractions.
+// Heights are relative to the selected outer contour, not to the monument floor.
+const terrainTraces={
+  21:{outline:'327.4,613.6 340.8,612.5 345.5,728.7 329.1,728.8',dimensions:'Huella aproximada de 115 × 16 m',
+    contours:[
+      [[.25,.03],[.70,.02],[.91,.11],[.89,.82],[.77,.96],[.56,.99],[.22,.94],[.12,.83],[.11,.12],[.16,.06]],
+      [[.28,.08],[.63,.07],[.79,.16],[.76,.79],[.68,.92],[.54,.95],[.33,.89],[.25,.76],[.23,.17],[.24,.10]],
+      [[.36,.12],[.57,.11],[.67,.21],[.64,.82],[.59,.88],[.51,.90],[.43,.85],[.35,.71],[.34,.23],[.35,.15]]
+    ],
+    note:'Las curvas marcan un lomo estrecho y continuo. En el material público consultado queda sin verificar el alzado arquitectónico del Edificio 21.'},
+  36:{outline:'339.3,816.2 437.8,845.4 434.1,859.8 335.6,830.6',dimensions:'Huella aproximada de 100 × 15 m',
+    contours:[
+      [[.03,.25],[.13,.03],[.35,.08],[.50,.20],[.62,.11],[.83,.12],[.97,.32],[.99,.69],[.87,.86],[.62,.93],[.48,.81],[.33,.97],[.13,.98],[.03,.75]],
+      [[.09,.31],[.17,.16],[.34,.20],[.51,.37],[.64,.24],[.80,.24],[.92,.39],[.94,.65],[.84,.74],[.63,.78],[.48,.67],[.33,.83],[.17,.85],[.09,.66]],
+      [[.14,.47],[.21,.28],[.34,.33],[.51,.49],[.65,.36],[.78,.35],[.87,.43],[.88,.58],[.80,.66],[.65,.67],[.49,.58],[.34,.70],[.21,.70],[.15,.59]]
+    ],
+    note:'Piña Chan y Castillo Peña usan el número 36 para la barrera que delimita Tajín Chico. La referencia de restauración de 1992 menciona esa barrera. Su correspondencia con esta huella del Arroyo queda sin comprobar.'}
 };
 const buildingSites=mappedBuildings.map(([number,outline,info])=>{
-  const bank=studiedBanks.get(number), trace=planOnly[number];
+  const bank=studiedBanks.get(number), trace=terrainTraces[number];
   const limited=Boolean(bank || trace);
   outline=trace?.outline??outline;
   const poly=bank?.poly??outline.split(' ').map(pair=>pair.split(',').map(Number));
@@ -82,10 +99,12 @@ const buildingSites=mappedBuildings.map(([number,outline,info])=>{
     refs.push(courtReference,sectionReference,pinaReference);
     info='Flanco '+bank.side+' de la cancha '+(bank.short?'7–8. El perfil publicado distingue dos cuerpos bajos.':'34–35. El corte publicado muestra una banqueta interior y un talud exterior.');
   }
+  if(trace)refs.push(krotserTopo,projectArchive);
+  if(number===36)refs.push(pinaReference,restorationIndex);
   if(trace)info=number===21?'Franja alargada al poniente del Grupo del Arroyo. El croquis documenta su forma en planta. La vegetación oculta buena parte de sus bordes.':'Franja al sur del Grupo del Arroyo, numerada 36 en los planos de Lira López y Reséndiz. La vegetación dificulta precisar sus límites.';
   return {name,type:'Edificio',center,shapes:[outline],surface:limited && number!==7?null:String(number),measured:bank?.poly,bank,trace,
     dimensions:trace?.dimensions,
-    evidence:bank?'Perfil aproximado · el ancho del flanco se estimó del plano y la altura del dibujo es ilustrativa.':trace?'Solo planta · altura y detalles de fachada sin verificar.':null,
+    evidence:bank?'Perfil aproximado · el ancho del flanco se estimó del plano y la altura del dibujo es ilustrativa.':trace?'Relieve aproximado · la altura constructiva y los taludes arquitectónicos siguen sin verificar.':null,
     detailOnly:number!==5, limited, info, refs};
 });
 const buildingFive=buildingSites.find(site=>site.name==='Edificio 5');

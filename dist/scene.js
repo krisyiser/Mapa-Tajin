@@ -231,6 +231,10 @@ function makeScene(canvas) {
           masses.push({poly,site,mesh});
           return;
         }
+        if(site.trace && model && !survey){
+          masses.push({poly,site,trace:site.trace});
+          return;
+        }
         if(site.limited || (!spec && !mesh && !site.court)) {uncertainty(site,poly);return;}
         if(!model) {register(site,poly);shape(poly,site===active?'#e7ab6f66':'#f9ebba26',0,site===active?'#fbe3a7':'#fff6d8',site===active?2.5:1.2);return;}
         if(site.court) {
@@ -516,7 +520,34 @@ function makeScene(canvas) {
       }
       uncertainty(site,poly);
     }
-    masses.forEach(mass=>mass.bank?showBank(mass):structure(mass));
+    function showTerrainTrace({poly,site,trace}) {
+      const [a,b,c,d]=poly;
+      const rings=trace.contours.map((ring,z)=>ring.map(([u,v])=>[
+        (1-v)*(a[0]*(1-u)+b[0]*u)+v*(d[0]*(1-u)+c[0]*u),
+        (1-v)*(a[1]*(1-u)+b[1]*u)+v*(d[1]*(1-u)+c[1]*u),
+        z
+      ]));
+      for(const [level,ring] of rings.entries()){
+        const next=rings[level+1];
+        if(!next){
+          shape(ring,site===active?'#b7a16c':'#a8a17a',0,'#777150',.8);
+          continue;
+        }
+        const skirts=ring.map((p,i)=>{
+          const j=(i+1)%ring.length;
+          return [p,ring[j],next[j],next[i]];
+        });
+        skirts.sort((a,b)=>project(...centroid(a))[1]-project(...centroid(b))[1]);
+        for(const facet of skirts)shape(facet,level===0?'#99936f':'#ada37b',0,'#82775838',.6);
+      }
+      uncertainty(site,poly);
+      for(const ring of rings)register(site,ring);
+    }
+    masses.forEach(mass=>{
+      if(mass.bank)showBank(mass);
+      else if(mass.trace)showTerrainTrace(mass);
+      else structure(mass);
+    });
     if(active && camera.zoom>=1.9){
       ctx.font='650 11px system-ui';
       ctx.textAlign='center';ctx.textBaseline='middle';

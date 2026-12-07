@@ -147,6 +147,11 @@ function select(site, focus=false) {
     if(site.evidence){
       const evidence=document.createElement('p');evidence.className='architectural-note';
       evidence.textContent=site.evidence;body.append(evidence);
+      if(site.trace){
+        const note=document.createElement('p');
+        note.textContent=site.trace.note;
+        body.append(note);
+      }
     } else if(!metrics && (site.limited || site.surface)){
       const evidence=document.createElement('p');evidence.className='dimensions';
       evidence.textContent='Huella aproximada · alzado sin verificación suficiente';
