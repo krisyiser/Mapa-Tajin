@@ -58,7 +58,7 @@ const studiedCourts=courtStudies.map(({numbers,center,angle,lengths,widths,depth
     return inner;
   });
   const label=numbers.slice().sort((a,b)=>a-b).join('–');
-  return {name:'Juego de Pelota '+label,type:'Juego de pelota',center,court:true,
+  return {name:'Juego de Pelota '+label,type:'Juego de pelota',center,court:true,bankNumbers:numbers,
     measured:[...edges[0],...edges[1].slice().reverse()],dimensions,
     info:'La planta combina las medidas publicadas del pasillo con su ubicación aproximada en el plano de Lira López.',
     refs:[courtReference,liraReference,sectionReference]};

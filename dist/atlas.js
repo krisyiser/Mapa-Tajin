@@ -23,7 +23,15 @@ function paint() {
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
     anchorX:width/2+(mobile?0:102),anchorY:height/2+(mobile?30:0)};
   const found=matches();
-  const rendered=scene.draw(frame,mode,found,active,showContours,showPaths);
+  const visible=new Set(found);
+  for(const court of studiedCourts){
+    const banks=court.bankNumbers.map(number=>buildingSites.find(site=>site.name==='Edificio '+number));
+    if(visible.has(court) || banks.includes(active)){
+      visible.add(court);
+      banks.forEach(site=>visible.add(site));
+    }
+  }
+  const rendered=scene.draw(frame,mode,[...visible],active,showContours,showPaths);
   hitSite=rendered.hit;
   const occupied=[];
   const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
