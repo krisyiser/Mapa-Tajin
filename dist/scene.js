@@ -59,13 +59,43 @@ for(let row=0;row<22;row++) for(let col=0;col<19;col++) {
   const x=32+col*45+seed*15, y=30+row*48+Math.sin(col*71+row)*18;
   if(seed>-.54 && !inside(x,y,clearPolygon) && (x<345 || x>520 || y<160)) trees.push([x,y,4+Math.abs(seed)*6]);
 }
+function makeContours() {
+  const rows=elevation.length, cols=elevation[0].length;
+  const dx=900/(cols-1), dy=1100/(rows-1);
+  const contours=new Map();
+  function crossings(corners, level) {
+    return corners.flatMap(([x,y,z],i)=>{
+      const [nx,ny,nz]=corners[(i+1)%4];
+      if((z>=level)===(nz>=level)) return [];
+      const fraction=(level-z)/(nz-z);
+      return [[x+(nx-x)*fraction,y+(ny-y)*fraction]];
+    });
+  }
+  for(let row=0;row<rows-1;row++) for(let col=0;col<cols-1;col++){
+    const x=col*dx,y=row*dy;
+    const corners=[[x,y,elevation[row][col]],[x+dx,y,elevation[row][col+1]],
+      [x+dx,y+dy,elevation[row+1][col+1]],[x,y+dy,elevation[row+1][col]]];
+    const heights=corners.map(point=>point[2]);
+    for(let level=Math.ceil((Math.min(...heights)+.001)/5)*5;level<=Math.max(...heights);level+=5){
+      const edges=crossings(corners,level-.001);
+      if(!edges.length) continue;
+      const paths=contours.get(level)??[];
+      const midpoint=heights.reduce((sum,z)=>sum+z,0)/4;
+      if(edges.length===4 && (heights[0]>=level)===(midpoint>=level)) edges.push(edges.shift());
+      for(let i=0;i<edges.length;i+=2) paths.push([edges[i],edges[i+1]]);
+      contours.set(level,paths);
+    }
+  }
+  return contours;
+}
 function makeScene(canvas) {
   const ctx=canvas.getContext('2d');
   const image=new Image(), relief=new Image();
   image.src='inegi.webp'; relief.src='relieve.webp';
-  function draw(camera, mode, matches, active) {
+  let contourLines;
+  function draw(camera, mode, matches, active, showContours) {
     const {width,height,cx,cy,anchorX,anchorY,scale,angle}=camera;
-    if(!width || !height) return () => [0,0];
+    if(!width || !height) return {locate:()=>[0,0],hit:()=>null};
     const dpr=Math.min(window.devicePixelRatio || 1,2);
     if(canvas.width!==Math.round(width*dpr) || canvas.height!==Math.round(height*dpr)) {
       canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
@@ -114,13 +144,27 @@ function makeScene(canvas) {
         ctx.fillStyle='#a5b983aa';ctx.beginPath();ctx.ellipse(px-r*scale*.19,py-r*scale*1.27,r*scale*.54,r*scale*.55,-.25,0,Math.PI*2);ctx.fill();
       });
     }
+    if(showContours){
+      contourLines ??= makeContours();
+      for(const [level,segments] of contourLines){
+        ctx.beginPath();
+        segments.forEach(([a,b])=>{ctx.moveTo(...project(...a));ctx.lineTo(...project(...b));});
+        const major=level%20===0;
+        ctx.strokeStyle=mode==='photo'?(major?'#fff8dca9':'#fff8dc62'):(major?'#6c6949a3':'#756c4b63');
+        ctx.lineWidth=major?1.15:.65;
+        ctx.stroke();
+      }
+    }
+    const hitAreas=[];
+    const register=(site,poly,z=0)=>hitAreas.push([site,poly.map(([x,y,h])=>project(x,y,h??z))]);
     const masses = model ? secondary.map(([str,rise,tiers])=>({poly:points(str),rise,tiers})) : [];
     matches.forEach(site=>{
       const spec=art[site.name];
       site.shapes.forEach(str=>{
         const poly=points(str);
-        if(!model) {shape(poly,site===active?'#e7ab6f66':'#f9ebba26',0,site===active?'#fbe3a7':'#fff6d8',site===active?2.5:1.2);return;}
+        if(!model) {register(site,poly);shape(poly,site===active?'#e7ab6f66':'#f9ebba26',0,site===active?'#fbe3a7':'#fff6d8',site===active?2.5:1.2);return;}
         if(spec.kind==='plaza' || spec.kind==='complex') {
+          register(site,poly);
           shape(poly,spec.kind==='plaza'?'#9cab76':'#c2c99f',0,site===active?'#a45336':'#8c9a6f',site===active?2:1);
           return;
         }
@@ -128,13 +172,37 @@ function makeScene(canvas) {
       });
     });
     masses.sort((a,b)=>project(...centroid(a.poly))[1]-project(...centroid(b.poly))[1]);
-    function solid(bottom,top,lo,hi,highlight) {
+    function solid(bottom,top,lo,hi,highlight,site) {
       const faces=bottom.map((p,i)=>{
         const j=(i+1)%bottom.length;
         return {quad:[[...p,lo],[...bottom[j],lo],[...top[j],hi],[...top[i],hi]],depth:(project(...p)[1]+project(...bottom[j])[1])/2,color:i%2?'#a78e6a':'#8c7458'};
       });
-      faces.sort((a,b)=>a.depth-b.depth).forEach(({quad,color})=>shape(quad,highlight?'#996046':color,0,'#67533c38',.7));
+      faces.sort((a,b)=>a.depth-b.depth).forEach(({quad,color})=>{
+        shape(quad,highlight?'#996046':color,0,'#67533c38',.7);
+        if(site) register(site,quad);
+      });
+      if(site) register(site,top,hi);
       shape(top,highlight?'#e0a475':'#d4c19a',hi,'#f4e5c3a0',.8);
+    }
+    function staircase(poly, rise, tiers, edge, highlight, site) {
+      const [a,b]=[poly[edge],poly[(edge+1)%4]], [mx,my]=centroid(poly);
+      const [x,y]=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      const span=[(b[0]-a[0])*.20,(b[1]-a[1])*.20];
+      const vector=[x-mx,y-my];
+      const stairs=tiers*3;
+      for(let step=0;step<stairs;step++){
+        const low=step/stairs, high=(step+1)/stairs;
+        function section(fraction,spread){
+          const position=1.23-.77*fraction;
+          return [mx+vector[0]*position+span[0]*spread,my+vector[1]*position+span[1]*spread];
+        }
+        const tread=[section(low,-1),section(low,1),section(high,1),section(high,-1)];
+        const z=rise*high;
+        const riser=[[...tread[0],rise*low],[...tread[1],rise*low],[...tread[1],z],[...tread[0],z]];
+        shape(riser,highlight?'#a26a4a':'#a18a67');
+        shape(tread,highlight?'#e1ae81':'#e0cda6',z,'#f5e5c9aa',.5);
+        register(site,tread,z);
+      }
     }
     function structure({poly,rise,tiers,site,spec}) {
       const highlight=site===active;
@@ -144,15 +212,21 @@ function makeScene(canvas) {
       if(spec?.kind==='court'){
         const [a,b,c,d]=poly;
         const lerp=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
+        register(site,poly);
         shape(poly,'#d4c29b',0,'#a18a67',1);
-        for(const bank of [[a,b,lerp(b,c,.3),lerp(a,d,.3)],[lerp(a,d,.7),lerp(b,c,.7),c,d]]) solid(bank,bank,0,rise,highlight);
+        linePath([lerp(a,d,.5),lerp(b,c,.5)],'#a6896270',.7);
+        for(const bank of [[a,b,lerp(b,c,.3),lerp(a,d,.3)],[lerp(a,d,.7),lerp(b,c,.7),c,d]]) solid(bank,bank,0,rise,highlight,site);
         return;
       }
-      if(tiers===1) {solid(poly,inset(.93),0,rise,highlight);return;}
+      if(tiers===1) {solid(poly,inset(.93),0,rise,highlight,site);return;}
       const step=rise/tiers;
+      const hasStairs=site?.name==='Pirámide de los Nichos';
+      const eastEdge=[poly[1],poly[2]];
+      const stairsInFront=project(...centroid(eastEdge))[1]>project(midX,midY)[1];
+      if(hasStairs && !stairsInFront) staircase(poly,rise,tiers,1,highlight,site);
       for(let tier=0;tier<tiers;tier++){
         const footprint=1-tier*(.62/tiers);
-        solid(inset(footprint),inset(footprint-.03),tier*step,(tier+1)*step,highlight);
+        solid(inset(footprint),inset(footprint-.03),tier*step,(tier+1)*step,highlight,site);
         if(spec?.kind==='pyramid'){
           const face=inset(footprint);
           const front=face.map((p,i)=>[p,face[(i+1)%4]]).sort((a,b)=>(project(...b[0])[1]+project(...b[1])[1])-(project(...a[0])[1]+project(...a[1])[1]))[0];
@@ -163,9 +237,13 @@ function makeScene(canvas) {
           }
         }
       }
+      if(hasStairs && stairsInFront) staircase(poly,rise,tiers,1,highlight,site);
     }
     masses.forEach(structure);
-    return (site)=>project(...site.center,model?(art[site.name].rise??0)+2:0);
+    return {
+      locate:site=>project(...site.center,model?(art[site.name].rise??0)+2:0),
+      hit:(x,y)=>hitAreas.findLast(([,poly])=>inside(x,y,poly))?.[0]??null
+    };
   }
   return {draw,images:[image,relief]};
 }

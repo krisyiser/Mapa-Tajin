@@ -4,7 +4,7 @@ const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
 const home = {cx:458,cy:493,zoom:1,angle:-.48};
 let camera={...home}, mode='model', active=null, filter='', frame=null;
-let framePending=false;
+let framePending=false, showContours=false, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
 const compactScreen=matchMedia('(max-width:680px)');
 function matches() {
@@ -23,13 +23,14 @@ function paint() {
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
     anchorX:width/2+(mobile?0:102),anchorY:height/2+(mobile?30:0)};
   const found=matches();
-  const project=scene.draw(frame,mode,found,active);
+  const rendered=scene.draw(frame,mode,found,active,showContours);
+  hitSite=rendered.hit;
   const occupied=[];
   const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
   pins.forEach(pin=>{pin.hidden=true;});
   for(const site of order){
     const pin=pins.get(site);
-    const [x,y]=project(site);
+    const [x,y]=rendered.locate(site);
     const left=mobile?12:270;
     if(x<14 || y<40 || x>(width-22) || y>(height-28)) continue;
     pin.hidden=false;
@@ -140,6 +141,12 @@ get('#plus').onclick=()=>zoom(1.25);get('#minus').onclick=()=>zoom(.8);
 get('#left').onclick=()=>{camera.angle-=Math.PI/9;redraw();};
 get('#right').onclick=()=>{camera.angle+=Math.PI/9;redraw();};
 get('#north').onclick=()=>{camera.angle=0;redraw();};
+get('#contours').onclick=()=>{
+  showContours=!showContours;
+  get('#contours').setAttribute('aria-pressed',String(showContours));
+  get('#contourKey').hidden=!showContours;
+  redraw();
+};
 get('#home').onclick=()=>{camera={...home,angle:mode==='model'?home.angle:0};select(null);};
 document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>setMode(button.dataset.mode));
 document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
@@ -151,12 +158,17 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.14:.877
 canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0&&e.button!==2) return;
   const point=local(e.clientX,e.clientY);
-  pointers.set(e.pointerId,{...point,rotate:e.shiftKey||e.button===2});
+  pointers.set(e.pointerId,{...point,start:point,moved:pointers.size>0,rotate:e.shiftKey||e.button===2});
+  if(pointers.size>1) pointers.forEach(pointer=>{pointer.moved=true;});
   canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
 });
 canvas.addEventListener('pointermove',e=>{
   const before=pointers.get(e.pointerId);
-  if(!before)return;
+  if(!before){
+    const point=local(e.clientX,e.clientY);
+    canvas.classList.toggle('over-site',Boolean(hitSite(point.x,point.y)));
+    return;
+  }
   const after=local(e.clientX,e.clientY);
   const other=[...pointers].find(([key])=>key!==e.pointerId)?.[1];
   if(other){
@@ -166,9 +178,15 @@ canvas.addEventListener('pointermove',e=>{
   }else if(before.rotate){
     camera.angle+=(after.x-before.x)*.009;redraw();
   }else pan(after.x-before.x,after.y-before.y);
-  pointers.set(e.pointerId,{...after,rotate:before.rotate});
+  pointers.set(e.pointerId,{...before,...after,moved:before.moved||Math.hypot(after.x-before.start.x,after.y-before.start.y)>5});
 });
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(eventName,e=>{
+  const pointer=pointers.get(e.pointerId);
+  if(eventName==='pointerup' && pointer && !pointer.moved && !pointer.rotate){
+    const point=local(e.clientX,e.clientY);
+    const site=hitSite(point.x,point.y);
+    if(site) select(site);
+  }
   pointers.delete(e.pointerId);
   if(!pointers.size)canvas.classList.remove('dragging');
 });
