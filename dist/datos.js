@@ -5,8 +5,8 @@ const sources = {
 };
 const sites = [
   {name:'Pirámide de los Nichos', type:'Pirámide', center:[367,481],
-    shapes:[], measured:measuredRectangle(365.5,481,36,36,10.5), dimensions:'Base 36 × 36 m · altura de referencia 18 m · siete cuerpos', refs:[['Registro CNCPC–INAH','https://revistas.inah.gob.mx/index.php/cr/article/download/12175/12960/23954#page=2'],['Altura de referencia · Secretaría de Cultura','https://www.gob.mx/cultura/prensa/se-inaugura-la-version-15-de-cumbre-tajin']],
-    info:'El Edificio 1 domina la plaza del conjunto de los Nichos. Sus cuerpos escalonados se distinguen por las hileras de nichos.'},
+    shapes:[], measured:measuredRectangle(365.5,481,36,36,10.5), dimensions:'Base 36 × 36 m · altura de referencia 18 m · siete cuerpos', refs:[['Registro de fachadas y nichos · CNCPC–INAH','https://revistas.inah.gob.mx/index.php/cr/article/view/12175'],pinaReference,['Altura de referencia · Secretaría de Cultura','https://www.gob.mx/cultura/prensa/se-inaugura-la-version-15-de-cumbre-tajin']],
+    info:'El Edificio 1 domina la plaza del conjunto de los Nichos. Sus cuerpos escalonados se distinguen por los nichos bajo cornisas voladas. La escalinata oriental de 10 m lleva dos alfardas con grecas. La maqueta usa una paleta interpretativa y simplifica el ritmo de los nichos.'},
   {name:'Plaza del Arroyo', type:'Plaza', center:[435,729],
     shapes:['417,690 445,698 463,724 457,767 412,753 404,725'],
     info:'La plaza del sector sur está rodeada por cuatro grandes basamentos. El trazo señala el espacio abierto central.'},

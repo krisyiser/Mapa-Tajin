@@ -188,6 +188,10 @@ function select(site, focus=false) {
     if(focus){
       [camera.cx,camera.cy]=site.center;
       camera.zoom=Math.max(camera.zoom,site.detailOnly || site.surface ? 2.8 : complexes[site.name]?2.45:1.45);
+      if(site.type==='Pirámide' && (mode==='model' || mode==='survey')){
+        camera.angle=.47;
+        camera.zoom=Math.max(camera.zoom,compactScreen.matches?4.5:5.2);
+      }
       if(compactScreen.matches) collapse(true);
     }
   }

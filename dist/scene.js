@@ -344,25 +344,118 @@ function makeScene(canvas) {
       if(site) register(site,top,hi);
       shape(top,illustrated?(highlight?'#ffdc98':cornice?'#eb9a75':'#f2d3a5'):highlight?'#e0a475':'#d4c19a',hi,illustrated?'#794837':'#f4e5c3a0',.8);
     }
-    function staircase(poly, rise, edge, highlight, site) {
-      const [a,b]=[poly[edge],poly[(edge+1)%4]], [mx,my]=centroid(poly);
-      const [x,y]=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      const span=[(b[0]-a[0])*.17,(b[1]-a[1])*.17];
-      const vector=[x-mx,y-my];
-      const stairs=57;
-      for(let step=0;step<stairs;step++){
-        const low=step/stairs, high=(step+1)/stairs;
-        function section(fraction,spread){
-          const position=1.23-.77*fraction;
-          return [mx+vector[0]*position+span[0]*spread,my+vector[1]*position+span[1]*spread];
+    function drawNichos(poly,rise,site,highlight) {
+      const [cx,cy]=centroid(poly);
+      const angle=Math.atan2(poly[1][1]-poly[0][1],poly[1][0]-poly[0][0]);
+      const c=Math.cos(angle),s=Math.sin(angle);
+      const local=(x,y,z)=>[cx+x*c-y*s,cy+x*s+y*c,z];
+      const colors=illustrated
+        ? {talud:['#d77c57','#ed9c70'],panel:['#aa4939','#cf674b'],red:['#9f2f26','#cf3829'],
+          lip:'#ef8258',floor:'#f8d6a4',ink:'#632f29',well:'#352023',jamb:'#8b4835',
+          sill:'#e89868',step:'#e7a479',riser:'#a35a46',rail:'#92b1bf',railSide:'#4b7085',greca:'#2f5265'}
+        : {talud:['#9d8565','#b8a280'],panel:['#957b5c','#b19a76'],red:['#9f8967','#bba583'],
+          lip:'#d7c1a0',floor:'#decbab',ink:'#6b5945',well:'#513d32',jamb:'#806b51',
+          sill:'#bca17d',step:'#d2b999',riser:'#a48968',rail:'#b2a18a',railSide:'#88765d',greca:'#665640'};
+      const outline=highlight?(illustrated?'#552722':'#5c4630'):colors.ink;
+      const facePoint=(edge,along,radius,z)=>{
+        const corners=[[-radius,-radius],[radius,-radius],[radius,radius],[-radius,radius]];
+        const a=corners[edge],b=corners[(edge+1)%4];
+        return local(a[0]+(b[0]-a[0])*along,a[1]+(b[1]-a[1])*along,z);
+      };
+      const panel=(edge,r,z0,z1,t,span)=>{
+        const a=facePoint(edge,t-span,r,z0),b=facePoint(edge,t+span,r,z0);
+        const c=facePoint(edge,t+span,r,z1),d=facePoint(edge,t-span,r,z1);
+        const backA=facePoint(edge,t-span*.71,r-.40,z0+.11);
+        const backB=facePoint(edge,t+span*.71,r-.40,z0+.11);
+        const backC=facePoint(edge,t+span*.71,r-.40,z1-.11);
+        const backD=facePoint(edge,t-span*.71,r-.40,z1-.11);
+        shape([a,b,c,d],colors.well,0,outline,.55);
+        shape([a,backA,backD,d],colors.jamb);
+        shape([a,b,backB,backA],colors.sill);
+        shape([backA,backB,backC,backD],colors.well);
+      };
+      const band=(edge,inset,outset,low,high,color,width=.68)=>{
+        const quad=[facePoint(edge,0,inset,low),facePoint(edge,1,inset,low),
+          facePoint(edge,1,outset,high),facePoint(edge,0,outset,high)];
+        shape(quad,color,0,outline,width);
+        register(site,quad);
+      };
+      const radii=[18,15.88,13.68,11.47,9.26,7.05,4.7,4.1];
+      const nicheRows=[22,19,16,13,10,7,0];
+      const levels=[0,.15,.30,.45,.60,.75,.90,1].map(fraction=>fraction*rise);
+      const edgeOrder=[0,1,2,3].sort((a,b)=>
+        project(...facePoint(a,.5,18,0))[1]-project(...facePoint(b,.5,18,0))[1]);
+      const visible=edge=>project(...facePoint(edge,.5,18,0))[1]>project(cx,cy)[1];
+      function stair(){
+        const steps=57, bottom=20.15, top=4.35, height=rise*.965;
+        const stairPoint=(t,y,lift=0)=>local(bottom+(top-bottom)*t,y,height*t+lift);
+        for(let i=0;i<steps;i++){
+          const lo=i/steps, hi=(i+1)/steps;
+          const a=stairPoint(lo,-5),b=stairPoint(lo,5);
+          const c=stairPoint(lo,5,height/steps),d=stairPoint(lo,-5,height/steps);
+          const tread=[d,c,stairPoint(hi,5),stairPoint(hi,-5)];
+          shape([a,b,c,d],colors.riser,0,outline,.34);
+          shape(tread,colors.step,0,outline,.42);
+          register(site,tread);
         }
-        const tread=[section(low,-1),section(low,1),section(high,1),section(high,-1)];
-        const z=rise*high;
-        const riser=[[...tread[0],rise*low],[...tread[1],rise*low],[...tread[1],z],[...tread[0],z]];
-        shape(riser,highlight?'#a26a4a':'#a18a67');
-        shape(tread,highlight?'#e1ae81':'#e0cda6',z,'#f5e5c9aa',.5);
-        register(site,tread,z);
+        for(const side of [-1,1]){
+          const inside=side*4.02,outside=side*5;
+          const rail=[stairPoint(0,inside,.30),stairPoint(0,outside,.30),
+            stairPoint(1,outside,.30),stairPoint(1,inside,.30)];
+          shape([stairPoint(0,outside),rail[1],rail[2],stairPoint(1,outside)],colors.railSide,0,outline,.6);
+          shape(rail,colors.rail,0,outline,.82);
+          register(site,rail);
+          if(scale>1.65){
+            ctx.strokeStyle=colors.greca;ctx.lineWidth=Math.min(1.35,scale*.26);
+            for(let i=0;i<12;i++){
+              const t=.035+i*.077;
+              const motif=[[0,.77],[.046,.77],[.046,.25],[.015,.25],[.015,.57],[.034,.57]];
+              ctx.beginPath();
+              motif.forEach(([u,v],index)=>{
+                const at=project(...stairPoint(t+u,inside+(outside-inside)*v,.324));
+                if(index)ctx.lineTo(...at);else ctx.moveTo(...at);
+              });
+              ctx.stroke();
+            }
+          }
+        }
       }
+      if(!visible(1))stair();
+      for(const [i,count] of nicheRows.entries()){
+        const base=radii[i], terrace=radii[i+1];
+        const z0=levels[i],z1=levels[i+1],height=z1-z0;
+        const face=base-(i===6?.19:.60);
+        const eave=Math.min(base,face+.55);
+        const dado=z0+height*.35, soffit=z1-height*.23;
+        for(const edge of edgeOrder){
+          const lit=edge===1||edge===2?1:0;
+          band(edge,base,face,z0,dado,colors.talud[lit]);
+          band(edge,face,face,dado,soffit,colors.panel[lit]);
+          if(count && visible(edge)){
+            const span=.33/count;
+            for(let n=0;n<count;n++){
+              const t=(n+.5)/count;
+              if(edge===1 && Math.abs((t-.5)*face*2)<4.55)continue;
+              panel(edge,face,dado+.07,soffit-.06,t,span);
+            }
+          }
+          band(edge,face,eave,soffit,z1-.08,colors.red[lit],.92);
+          band(edge,eave,eave,z1-.08,z1,colors.lip,.48);
+        }
+        const ledge=edgeOrder.map((_,edge)=>facePoint(edge,0,eave,z1));
+        shape(ledge,colors.floor,0,outline,.72);
+        if(illustrated){
+          for(const edge of edgeOrder){
+            band(edge,eave,eave-.41,z1,z1,colors.red[edge===1||edge===2?1:0],.55);
+          }
+        }
+        register(site,ledge);
+        if(i===6){
+          const crown=edgeOrder.map((_,edge)=>facePoint(edge,0,terrace,z1));
+          shape(crown,colors.floor,0,outline,.72);
+        }
+      }
+      if(visible(1))stair();
     }
     function architecture(poly,rise,site,highlight,key) {
       const profile=facadeDetails[key]??{};
@@ -549,25 +642,15 @@ function makeScene(canvas) {
         return;
       }
       if(tiers===1) {solid(poly,inset(.93),0,rise,highlight,site);return;}
+      if(spec?.kind==='pyramid'){
+        drawNichos(poly,rise,site,highlight);
+        return;
+      }
       const step=rise/tiers;
-      const hasStairs=site?.name==='Pirámide de los Nichos';
-      const eastEdge=[poly[1],poly[2]];
-      const stairsInFront=project(...centroid(eastEdge))[1]>project(midX,midY)[1];
-      if(hasStairs && !stairsInFront) staircase(poly,rise,1,highlight,site);
       for(let tier=0;tier<tiers;tier++){
         const footprint=1-tier*(.62/tiers);
-        solid(inset(footprint),inset(footprint-.03),tier*step,(tier+1)*step,highlight,site,spec?.kind==='pyramid');
-        if(spec?.kind==='pyramid'){
-          const face=inset(footprint);
-          const front=face.map((p,i)=>[p,face[(i+1)%4]]).sort((a,b)=>(project(...b[0])[1]+project(...b[1])[1])-(project(...a[0])[1]+project(...a[1])[1]))[0];
-          for(let n=1;n<7;n++){
-            const t=n/7, x=front[0][0]*(1-t)+front[1][0]*t, y=front[0][1]*(1-t)+front[1][1]*t;
-            const [px,py]=project(x,y,tier*step+step*.54);
-            ctx.fillStyle=illustrated?'#482822':'#5b453a9f';ctx.fillRect(px-scale*.55,py-scale*.55,scale*1.1,scale*1.1);
-          }
-        }
+        solid(inset(footprint),inset(footprint-.03),tier*step,(tier+1)*step,highlight,site);
       }
-      if(hasStairs && stairsInFront) staircase(poly,rise,1,highlight,site);
     }
     function showBank({poly,site,bank}) {
       const [a,b,d,c]=poly;
