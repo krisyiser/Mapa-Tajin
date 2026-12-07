@@ -121,6 +121,8 @@ function makeScene(canvas) {
     grainContext.fillRect(seed%128,(seed>>>12)%128,1+(i%7===0),1);
   }
   const grain=ctx.createPattern(grainTile,'repeat');
+  const renderArroyo=makeArroyoDepthRenderer();
+  const arroyoModels=new Map();
   function draw(camera, mode, matches, active, showContours, showPaths, ink=false) {
     const illustrated=ink && mode==='model';
     const {width,height,cx,cy,anchorX,anchorY,scale,angle}=camera;
@@ -239,6 +241,8 @@ function makeScene(canvas) {
     const hitAreas=[];
     const register=(site,poly,z=0)=>hitAreas.push([site,poly.map(([x,y,h])=>project(x,y,h??z))]);
     const masses=[];
+    const arroyoFaces=[];
+    const depth=([x,y,z])=>zScale*(s*(x-camera.cx)+c*(y-camera.cy))+tilt*z;
     function uncertainty(site,poly,shade=true) {
       ctx.setLineDash([4,3]);
       shape(poly,shade?(site===active?'#b47b435c':site.trace?'#b47b432d':null):null,0,site===active?'#935d39':'#8b7857',1.1);
@@ -333,12 +337,29 @@ function makeScene(canvas) {
         }
         if(mesh) {
           if(survey) masses.push({poly,site,mesh});
-          else masses.push({poly,site,rise:buildingSurfaces[site.surface][7],kind:'architectural',profileKey:site.surface});
+          else if(arroyoProfiles[site.surface]){
+            const key=site.surface+(illustrated?'-ink':'-stone');
+            if(!arroyoModels.has(key)){
+              arroyoModels.set(key,buildArroyo(site.center,buildingSurfaces[site.surface],arroyoProfiles[site.surface],illustrated));
+            }
+            const {faces,footprint}=arroyoModels.get(key);
+            const apron=footprint.map(([x,y])=>[x+(x-site.center[0])*.025,y+(y-site.center[1])*.025]);
+            uncertainty(site,apron,false);
+            for(const face of faces)arroyoFaces.push({...face,site});
+          }else masses.push({poly,site,rise:buildingSurfaces[site.surface][7],kind:'architectural',profileKey:site.surface});
           return;
         }
         if(spec.kind==='plaza' || spec.kind==='complex') {
           register(site,poly);
           shape(poly,spec.kind==='plaza'?'#9cab76':'#c2c99f',0,site===active?'#a45336':'#8c9a6f',site===active?2:1);
+          if(illustrated && spec.kind==='plaza' && scale>2){
+            ctx.save();ctx.clip();
+            ctx.beginPath();ctx.strokeStyle='#986b4b43';ctx.lineWidth=.62;
+            for(let y=675;y<768;y+=4)for(let x=390+(y%8===3?3:0);x<480;x+=6){
+              ctx.moveTo(...project(x,y));ctx.lineTo(...project(x+5.7,y+.25));ctx.lineTo(...project(x+5.3,y+2.8));
+            }
+            ctx.stroke();ctx.restore();
+          }
           return;
         }
         const painting=site.name==='Edificio de las Pinturas';
@@ -892,6 +913,14 @@ function makeScene(canvas) {
       else if(mass.trace)showTerrainTrace(mass);
       else structure(mass);
     });
+    if(arroyoFaces.length){
+      // One depth buffer for all four buildings, including stair and niche faces.
+      const layer=renderArroyo(arroyoFaces,width,height,dpr,project,depth);
+      const average=face=>face.points.reduce((sum,point)=>sum+depth(point),0)/face.points.length;
+      arroyoFaces.sort((a,b)=>average(a)-average(b));
+      ctx.drawImage(layer,0,0,width,height);
+      for(const {site,points} of arroyoFaces)register(site,points);
+    }
     if(illustrated){
       ctx.save();
       ctx.globalAlpha=.32;

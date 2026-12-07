@@ -166,7 +166,11 @@ function select(site, focus=false) {
     if(architecturalNote){
       const note=document.createElement('p');note.className='architectural-note';
       const title=document.createElement('strong');title.textContent='En la maqueta. ';
-      note.append(title,architecturalNote);body.append(note);
+      note.append(title,architecturalNote);
+      if(arroyoProfiles[site.surface]){
+        note.append(' El ancho y el número de peldaños, la inclinación de los taludes y el volumen de las cornisas se dibujan de forma aproximada.');
+      }
+      body.append(note);
     }
     if(site.components){
       const comparison=document.createElement('details');comparison.className='components';
@@ -194,6 +198,10 @@ function select(site, focus=false) {
       if(['Tajín Chico','Conjunto de las Columnas','Edificio de las Pinturas','Gran Xicalcoliuhqui'].includes(site.name) && (mode==='model' || mode==='survey')){
         camera.angle=site.name==='Conjunto de las Columnas'?.46:site.name==='Gran Xicalcoliuhqui'?-.30:-.94;
         camera.zoom=site.type==='Conjunto'?(compactScreen.matches?2.6:3.75):4.6;
+      }
+      if((arroyoProfiles[site.surface] || site.name==='Plaza del Arroyo') && (mode==='model' || mode==='survey')){
+        camera.angle=arroyoProfiles[site.surface]?.view??-.35;
+        camera.zoom=site.surface?(compactScreen.matches?3.9:4.9):(compactScreen.matches?2.35:3.45);
       }
       if(site.type==='Pirámide' && (mode==='model' || mode==='survey')){
         camera.angle=.47;
