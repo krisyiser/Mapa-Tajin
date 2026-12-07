@@ -97,16 +97,6 @@ function makeContours() {
   }
   return contours;
 }
-const architecturalProfiles={
-  '2':{tiers:2,front:'west'}, '3':{front:'west'}, '4':{front:'south'},
-  '5':{tiers:3,front:'west',platform:true}, '6':{front:'north',terraces:true},
-  '11':{front:'south'}, '12':{front:'east'},
-  '16':{tiers:5,front:'south',opposite:true},
-  '18':{tiers:7,front:'west',multiple:true},
-  '19':{front:'north',all:true,terraces:true},
-  '20':{tiers:7,front:'east',multiple:true},
-  '23':{front:'west'}
-};
 function makeScene(canvas) {
   const ctx=canvas.getContext('2d');
   const image=new Image(), relief=new Image();
@@ -217,7 +207,7 @@ function makeScene(canvas) {
             } else if(site.name==='Conjunto de las Columnas' || !survey) {
               const measuredRise=usable?buildingSurfaces[id][7]:rise;
               masses.push({poly,rise:measuredRise,tiers,site,kind:usable&&site.name==='Tajín Chico'?'architectural':kind,
-                profile:site.name==='Conjunto de las Columnas'&&kind==='mound'?{platform:true}:null});
+                profileKey:site.name==='Conjunto de las Columnas'?'columnas-'+index:id});
             } else {
               uncertainty(site,poly);
             }
@@ -239,7 +229,7 @@ function makeScene(canvas) {
         }
         if(mesh) {
           if(survey) masses.push({poly,site,mesh});
-          else masses.push({poly,site,rise:buildingSurfaces[site.surface][7],kind:'architectural',profile:architecturalProfiles[site.surface]});
+          else masses.push({poly,site,rise:buildingSurfaces[site.surface][7],kind:'architectural',profileKey:site.surface});
           return;
         }
         if(spec.kind==='plaza' || spec.kind==='complex') {
@@ -247,7 +237,9 @@ function makeScene(canvas) {
           shape(poly,spec.kind==='plaza'?'#9cab76':'#c2c99f',0,site===active?'#a45336':'#8c9a6f',site===active?2:1);
           return;
         }
-        masses.push({poly,rise:spec.rise,tiers:spec.tiers??1,site,spec});
+        const painting=site.name==='Edificio de las Pinturas';
+        masses.push({poly,rise:spec.rise,tiers:spec.tiers??1,site,spec,
+          kind:painting?'architectural':null,profileKey:painting?'I':null});
       });
     });
     masses.sort((a,b)=>project(...centroid(a.poly))[1]-project(...centroid(b.poly))[1]);
@@ -283,71 +275,164 @@ function makeScene(canvas) {
         register(site,tread,z);
       }
     }
-    function architecture(poly,rise,site,highlight,profile={}) {
+    function architecture(poly,rise,site,highlight,key) {
+      const profile=facadeDetails[key]??{};
       const [cx,cy]=centroid(poly);
       const inset=k=>poly.map(([x,y])=>[cx+(x-cx)*k,cy+(y-cy)*k]);
-      const facade=poly.map((p,i)=>{
-        const next=poly[(i+1)%poly.length];
-        return {edge:i,x:(p[0]+next[0])/2-cx,y:(p[1]+next[1])/2-cy};
-      });
       const cardinal={north:[0,-1],south:[0,1],east:[1,0],west:[-1,0]};
-      const directions=profile.all?Object.keys(cardinal):(profile.opposite?[profile.front,'north']:profile.front?[profile.front]:[]);
-      const visibleStairs=[];
-      function flights(wantFront) {
-        directions.forEach(direction=>{
-          const [dx,dy]=cardinal[direction];
-          const best=facade.reduce((a,b)=>b.x*dx+b.y*dy>a.x*dx+a.y*dy?b:a);
-          if((project(cx+best.x,cy+best.y)[1]>project(cx,cy)[1])!==wantFront) return;
-          const [a,b]=[poly[best.edge],poly[(best.edge+1)%poly.length]];
-          const width=Math.hypot(b[0]-a[0],b[1]-a[1]);
-          const multiplicity=profile.multiple&&width>=45?3:1;
-          for(let f=0;f<multiplicity;f++){
-            const shift=multiplicity===1?0:(f-1)*.26;
-            const span=Math.min(.19,(multiplicity===1?9:5)/width)/2;
-            const vector=[b[0]-a[0],b[1]-a[1]];
-            function flight(t,side){
-              const inset=1.12-.59*t;
-              return [cx+best.x*inset+vector[0]*(shift+span*side),cy+best.y*inset+vector[1]*(shift+span*side)];
-            }
-            const steps=Math.max(5,Math.round(rise/.48));
-            for(let step=0;step<steps;step++){
-              const lo=step/steps,hi=(step+1)/steps;
-              const floor=rise*lo*.93,cap=rise*hi*.93;
-              const near=[flight(lo,-1),flight(lo,1)],far=[flight(hi,1),flight(hi,-1)];
-              const front=[[...near[0],floor],[...near[1],floor],[...near[1],cap],[...near[0],cap]];
-              shape(front,highlight?'#a77756':'#a89472');
-              shape([...near,...far],highlight?'#ebba91':'#e2cc9e',cap,'#f7e7c39d',.38);
-              if(wantFront) visibleStairs.push([...near,...far].map(([x,y])=>[x,y,cap]));
-            }
+      const silhouette=individualSilhouettes[key];
+      const graduated=profile.levels?[...Array(profile.levels+1)].map((_,i)=>i/profile.levels):[0,.26,.62,1];
+      const [fractions,rings]=silhouette??[graduated,graduated.map(t=>inset(1-t*.43))];
+      const footprint=rings[0];
+      const wallEdges=footprint.map(([x,y],i)=>{
+        const next=footprint[(i+1)%footprint.length];
+        const middle=[(x+next[0])/2,(y+next[1])/2];
+        return {i,x:middle[0]-cx,y:middle[1]-cy,middle};
+      });
+      const vector=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+      function edgeFor(direction){
+        const [dx,dy]=cardinal[direction];
+        return wallEdges.reduce((a,b)=>b.x*dx+b.y*dy>a.x*dx+a.y*dy?b:a);
+      }
+      function panel(a,b,bottom,top,along,span,lower,upper) {
+        const [p,q,r,t]=[vector(a,b,along-span),vector(a,b,along+span),
+          vector(bottom,top,along+span),vector(bottom,top,along-span)];
+        const low=along=>vector(along[0],along[1],.48);
+        const high=along=>vector(along[0],along[1],.88);
+        shape([[...low([p,t]),lower],[...low([q,r]),lower],[...high([q,r]),upper],[...high([p,t]),upper]],
+          highlight?'#774c36':'#6f5941',0,'#d1b48b',.38);
+      }
+      function stair(direction,count,totalWidth,front){
+        const edge=edgeFor(direction);
+        if((project(...edge.middle)[1]>project(cx,cy)[1])!==front)return;
+        const a=footprint[edge.i],b=footprint[(edge.i+1)%footprint.length];
+        const length=Math.hypot(a[0]-b[0],a[1]-b[1]);
+        const width=Math.min(.88,totalWidth/length);
+        const gap=count>1?width*.13:0;
+        const half=(width-(count-1)*gap)/count/2;
+        const stepCount=Math.min(40,Math.max(4,Math.round(rise/.4)));
+        for(let k=0;k<count;k++){
+          const offset=(k-(count-1)/2)*(2*half+gap);
+          function line(t,offsetSide){
+            const j=(edge.i+1)%footprint.length;
+            const upper=Math.max(1,fractions.findIndex(f=>f>=t));
+            const local=(t-fractions[upper-1])/(fractions[upper]-fractions[upper-1]);
+            const pointAt=(ring)=>vector(ring[edge.i],ring[j],.5);
+            const center=vector(pointAt(rings[upper-1]),pointAt(rings[upper]),local);
+            const front=Math.max(1,Math.hypot(edge.x,edge.y));
+            const apron=1.7*(1-t)+.25;
+            return [center[0]+edge.x/front*apron+(b[0]-a[0])*(offset+offsetSide),
+              center[1]+edge.y/front*apron+(b[1]-a[1])*(offset+offsetSide)];
           }
-        });
-      }
-      flights(false);
-      const levels=profile.tiers ?? (profile.terraces?3:0);
-      if(profile.platform){
-        const platformRise=rise*.23;
-        solid(poly,inset(.94),0,platformRise,highlight,site);
-      }
-      const base=profile.platform?rise*.23:0;
-      const width=profile.platform?.83:1;
-      if(levels) {
-        for(let i=0;i<levels;i++){
-          const fraction=i/levels, next=(i+1)/levels;
-          const lower=width*(1-.44*fraction), upper=lower-.019;
-          const a=base+(rise-base)*fraction,b=base+(rise-base)*next;
-          solid(inset(lower),inset(upper),a,a+(b-a)*.83,highlight,site);
-          solid(inset(upper+.012),inset(upper+.012),a+(b-a)*.83,b,highlight,site);
+          for(let i=0;i<stepCount;i++){
+            const lo=i/stepCount,hi=(i+1)/stepCount;
+            const z0=lo*rise,z1=hi*rise;
+            const l=line(lo,-half),r=line(lo,half);
+            shape([[...l,z0],[...r,z0],[...r,z1],[...l,z1]],'#aa8d66');
+            const tread=[l,r,line(hi,half),line(hi,-half)];
+            shape(tread,highlight?'#ebba91':'#e0c899',z1,'#f8e9c688',.45);
+            if(front)register(site,tread,z1);
+          }
+          for(const side of [-1,1]){
+            const o=half*side;
+            const cap=[[...line(0,o),.65],[...line(0,o+side*.9/length),.65],
+              [...line(1,o+side*.9/length),rise+.55],[...line(1,o),rise+.55]];
+            shape(cap,highlight?'#d99f71':'#c7ab7d',0,'#f2dfb9',.62);
+          }
+          if(profile.niches==='stair'){
+            const header=[line(.64,-half),line(.64,half),line(.7,half),line(.7,-half)];
+            shape(header,'#8b6b4c',rise*.71);
+          }
         }
-      } else {
-        const lower=width*.97,upper=width*.66;
-        solid(inset(width),inset(lower),base,base+(rise-base)*.24,highlight,site);
-        solid(inset(lower),inset(upper),base+(rise-base)*.24,rise*.91,highlight,site);
-        solid(inset(upper+.022),inset(upper+.022),rise*.91,rise,highlight,site);
       }
-      flights(true);
-      visibleStairs.forEach(tread=>register(site,tread));
+      function summit() {
+        if(!profile.summit)return;
+        const top=rings.at(-1);
+        const [mx,my]=centroid(top);
+        const long=top.map((a,i)=>{
+          const b=top[(i+1)%top.length];
+          return [b[0]-a[0],b[1]-a[1]];
+        }).sort((a,b)=>Math.hypot(...b)-Math.hypot(...a))[0];
+        const norm=Math.hypot(...long), ux=long[0]/norm,uy=long[1]/norm;
+        const longitudinal=top.map(([x,y])=>(x-mx)*ux+(y-my)*uy);
+        const transversal=top.map(([x,y])=>(y-my)*ux-(x-mx)*uy);
+        const length=Math.max(...longitudinal)-Math.min(...longitudinal);
+        const breadth=Math.max(...transversal)-Math.min(...transversal);
+        const place=(u,v)=>[mx+ux*u*length-uy*v*breadth,my+uy*u*length+ux*v*breadth];
+        if(profile.summit==='platform') {
+          shape(top.map(([x,y])=>[mx+.79*(x-mx),my+.79*(y-my)]),'#bdac87',rise+.05,'#88745066',.7);
+          return;
+        }
+        if(profile.summit==='portico') {
+          for(const u of [-.26,-.17,-.08,.08,.17,.26]){
+            const [x,y]=place(u,.17),ring=Array.from({length:8},(_,i)=>[x+.55*Math.cos(i*Math.PI/4),y+.55*Math.sin(i*Math.PI/4)]);
+            solid(ring,ring,rise,rise+1.15,highlight,site);
+          }
+          return;
+        }
+        const rooms={
+          twins:[[-.21,-.12,.05,.14],[.08,-.12,.30,.14]],
+          single:[[-.25,-.24,.25,.22]],
+          rooms:[[-.32,-.16,-.10,.17],[-.09,-.16,.10,.17],[.11,-.16,.32,.17]],
+          patio:[[-.26,-.24,.26,.23]]
+        }[profile.summit];
+        for(const [left,top,right,bottom] of rooms){
+          const corners=[place(left,top),place(right,top),place(right,bottom),place(left,bottom)];
+          if(!corners.every(([x,y])=>inside(x,y,rings.at(-1))))continue;
+          const inset=.95;
+          shape(corners,'#b3a180',rise+.04);
+          for(const i of [0,1,3]){
+            const a=corners[i],b=corners[(i+1)%4];
+            const [u,v]=[a,b].map(p=>vector([mx,my],p,inset));
+            solid([a,b,v,u],[a,b,v,u],rise,rise+(profile.summit==='patio'?.9:1.2),highlight,site);
+          }
+        }
+      }
+      const accesses=profile.access??[];
+      accesses.forEach(spec=>stair(...spec,false));
+      if(profile.platform){
+        const terrace=footprint.map(([x,y])=>vector([cx,cy],[x,y],.93));
+        solid(footprint,terrace,0,rise*.23,highlight,site);
+      }
+      for(let i=1;i<rings.length;i++){
+        const bottom=rings[i-1],top=rings[i];
+        const z0=rise*fractions[i-1],z1=rise*fractions[i];
+        const bands=profile.levels || profile.niches==='all' || profile.bank;
+        const wallTop=bands?bottom.map((point,index)=>vector(point,top[index],.30)):top;
+        const cap=bands?z0+(z1-z0)*.82:z1;
+        solid(bottom,wallTop,z0,cap,highlight,site);
+        if(bands){
+          const cornice=bottom.map((point,index)=>vector(point,wallTop[index],.83));
+          solid(wallTop,cornice,cap,z1,highlight,site);
+        }
+        if(z1-z0<.6 || !profile.niches || profile.niches==='stair')continue;
+        for(const edge of wallEdges){
+          if(project(...edge.middle)[1]<=project(cx,cy)[1])continue;
+          if(profile.niches==='lower-upper' && i!==1 && i!==rings.length-1)continue;
+          if(cardinal[profile.niches] && edge.i!==edgeFor(profile.niches).i)continue;
+          const next=(edge.i+1)%bottom.length;
+          const length=Math.hypot(bottom[edge.i][0]-bottom[next][0],bottom[edge.i][1]-bottom[next][1]);
+          const spacing=Math.max(2,Math.round(length/3.8));
+          for(let n=1;n<spacing;n++){
+            panel(bottom[edge.i],bottom[next],wallTop[edge.i],wallTop[next],n/spacing,
+              Math.min(.21/spacing,.065),z0+(cap-z0)*.48,z0+(cap-z0)*.88);
+          }
+        }
+      }
+      if(profile.bank){
+        const edge=edgeFor(profile.bank), a=footprint[edge.i],b=footprint[(edge.i+1)%footprint.length];
+        for(let step=0;step<4;step++){
+          const low=step*.052,high=low+.052;
+          const strip=[vector(a,[cx,cy],low),vector(b,[cx,cy],low),
+            vector(b,[cx,cy],high),vector(a,[cx,cy],high)];
+          const top=rise*(.2+step*.14);
+          solid(strip,strip,0,top,highlight,site);
+        }
+      }
+      summit();
+      accesses.forEach(spec=>stair(...spec,true));
     }
-    function structure({poly,rise,tiers,site,spec,kind,mesh,profile}) {
+    function structure({poly,rise,tiers,site,spec,kind,mesh,profileKey}) {
       if(mesh){
         register(site,poly);
         const highlighted=site===active;
@@ -366,7 +451,7 @@ function makeScene(canvas) {
       const inset=k=>poly.map(([x,y])=>[midX+(x-midX)*k,midY+(y-midY)*k]);
       shape(poly.map(([x,y])=>[x+rise*.38,y+rise*.4]),'#4c46363b');
       if(kind==='architectural' || (kind==='mound' && !survey)){
-        architecture(poly,rise,site,highlight,profile??{});
+        architecture(poly,rise,site,highlight,profileKey);
         return;
       }
       if(kind==='mound'){

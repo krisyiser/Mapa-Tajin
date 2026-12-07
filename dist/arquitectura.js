@@ -1,0 +1,33 @@
+'use strict';
+const facadeDetails = {
+  '2': {levels:2, access:[['west',2,7]], niches:'all', detail:'Dos cuerpos bajos, escalinata dividida y tablero de nichos.'},
+  '3': {access:[['west',1,9]], summit:'platform', detail:'Plataforma superior y acceso en la cara que mira hacia la Plaza de los Nichos. El perfil se ajustó a la superficie visible.'},
+  '4': {levels:2,access:[['south',2,11],['north',1,8]],niches:'north',detail:'Doble acceso inferior hacia la plaza; cuerpo superior con escalinata central. La fachada norte conserva tablero y nichos.'},
+  '5': {levels:3,access:[['east',2,12],['west',2,8]],platform:true,niches:'lower-upper',summit:'patio',detail:'Plataforma baja y basamento principal de tres cuerpos. Talud intermedio, fajas de nichos y descansos en el acceso oriental.'},
+  '6': {access:[['east',1,4],['west',1,4]],bank:'north',detail:'Graderío en el flanco de la cancha y acceso lateral por ambos extremos.'},
+  '7': {levels:2, bank:'south',detail:'Dos cuerpos bajos y paramento hacia la cancha 7–8.'},
+  '10': {summit:'platform',detail:'Plataforma superior irregular y taludes ajustados a la superficie conservada.'},
+  '11': {bank:'south',summit:'rooms',niches:'south',detail:'Talud, andador y vestigios de cuartos abiertos. La vista indica la fábrica sin recrear la pintura mural.'},
+  '12': {summit:'platform',detail:'Basamento casi cuadrado con corona ajustada a fotogrametría; los detalles no verificados se omiten.'},
+  '13': {levels:2,access:[['west',2,7]],summit:'rooms',detail:'Doble escalera en la fachada exterior y serie de cuartos en el remate.'},
+  '14': {levels:2,access:[['east',2,7]],summit:'rooms',niches:'east',detail:'Escalinatas dobles separadas por el talud central y cuartos superiores.'},
+  '15': {summit:'platform',detail:'Planta alargada con retrocesos de la corona ajustados al relieve visible.'},
+  '16': {levels:5,access:[['south',2,13],['north',1,8]],niches:'all',summit:'twins',detail:'Cinco cuerpos con talud, nichos y cornisa. Se indican las dos huellas superiores incompletas.'},
+  '17': {detail:'Basamento bajo y alargado. El ancho del remate se obtuvo de la superficie conservada.'},
+  '18': {levels:7,access:[['west',3,9]],niches:'stair',summit:'twins',detail:'Siete cuerpos, tres accesos hacia la plaza y restos de dos templos en la plataforma superior.'},
+  '19': {access:[['north',1,9],['south',1,8],['east',1,8],['west',1,8]],niches:'stair',summit:'single',detail:'Escalinatas por los cuatro rumbos y huella superior. Los cambios de pendiente se ajustan al perfil conservado.'},
+  '20': {levels:7,access:[['east',3,8]],niches:'stair',summit:'twins',detail:'Siete cuerpos, tres accesos hacia la plaza y dos huellas superiores abiertas.'},
+  '22': {summit:'platform',detail:'Cuerpo estrecho con plataforma longitudinal; la geometría recoge su diferencia de anchura y altura frente al Edificio 15.'},
+  '23': {summit:'platform',detail:'Basamento contiguo al Edificio 3. Su planta y corona se ajustaron por separado a la ortofoto y al perfil.'},
+  '24': {bank:'north',detail:'Flanco bajo del Juego de Pelota Norte, con perfil de paramento y graderío hacia el pasillo.'},
+  '25': {bank:'south',detail:'Flanco opuesto del Juego de Pelota Norte, con perfil de paramento y graderío orientado hacia la cancha.'},
+  '26': {detail:'Basamento menor con planta asimétrica y corona recortada según la superficie visible.'},
+  '27': {detail:'Basamento estrecho, con talud y corona ajustados a su propia sección fotogramétrica.'},
+  'I': {levels:2,access:[['north',1,5]], summit:'rooms',detail:'Basamento de dos cuerpos bajos, con la planta publicada por el INAH. Los muros se muestran abiertos.'}
+};
+Object.assign(facadeDetails,{
+  'chico-3':{summit:'rooms'}, 'chico-4':{summit:'platform'},
+  'chico-5':{summit:'platform'}, 'chico-6':{}, 'chico-7':{}, 'chico-8':{},
+  'columnas-2':{platform:true, access:[['east',1,10],['west',1,7]], summit:'portico'},
+  'columnas-4':{platform:true}
+});

@@ -140,6 +140,13 @@ function select(site, focus=false) {
       evidence.textContent='Huella aproximada · alzado sin verificación suficiente';
       body.append(evidence);
     }
+    const detailsKey=site.surface??(site.name==='Edificio de las Pinturas'?'I':null);
+    const architecturalNote=facadeDetails[detailsKey]?.detail;
+    if(architecturalNote){
+      const note=document.createElement('p');note.className='architectural-note';
+      const title=document.createElement('strong');title.textContent='En la maqueta. ';
+      note.append(title,architecturalNote);body.append(note);
+    }
     if(site.components){
       const comparison=document.createElement('details');comparison.className='components';
       const summary=document.createElement('summary');summary.textContent='Medidas por edificio';
