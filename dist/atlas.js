@@ -1,161 +1,180 @@
 'use strict';
-const map = document.querySelector('#map');
-const features = document.querySelector('#features');
-const places = document.querySelector('#places');
-const details = document.querySelector('#details');
-const dock = document.querySelector('#detailBody');
-const NS = 'http://www.w3.org/2000/svg';
-const initial = { x: 450, y: 550, zoom: 1 };
-let view = { ...initial }, active = null, drag = null, frame, moved = false;
-const palette = { 'Pirámide':'#a24f35', 'Plaza':'#396553', 'Juego de pelota':'#805c2b', 'Conjunto':'#495d78', 'Edificio':'#6b526b' };
-
-function svg(tag, attrs) {
-  const node = document.createElementNS(NS, tag);
-  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
-  return node;
+const get = selector => document.querySelector(selector);
+const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
+const scene = makeScene(canvas);
+const home = {cx:458,cy:493,zoom:1,angle:-.48};
+let camera={...home}, mode='model', active=null, filter='', frame=null;
+let framePending=false;
+const pins=new Map(), pointers=new Map();
+const compactScreen=matchMedia('(max-width:680px)');
+function matches() {
+  const term=normalize(get('#query').value.trim());
+  return sites.filter(site=>(!filter || categories[site.type][2]===filter) && normalize(site.name+' '+site.type).includes(term));
 }
-function draw() {
-  const rect = map.getBoundingClientRect();
-  if (!rect.width || !rect.height) return;
-  const unit = Math.min(rect.width / 900, rect.height / 1100) * view.zoom;
-  const width = rect.width / unit, height = rect.height / unit;
-  frame = { left: view.x - width / 2, top: view.y - height / 2, unit };
-  map.setAttribute('viewBox', [frame.left, frame.top, width, height].join(' '));
-  const meters = [10, 20, 50, 100, 200, 500].reduce((best, n) =>
-    Math.abs(n * unit - 90) < Math.abs(best * unit - 90) ? n : best, 10);
-  document.querySelector('#scale').style.width = (meters * unit) + 'px';
-  document.querySelector('#scaleText').textContent = meters + ' m';
-  document.querySelectorAll('.pin').forEach(pin => pin.setAttribute('r', Math.max(2.8, 4.7 / unit)));
+function normalize(value) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 }
-function point(clientX, clientY) {
-  const rect = map.getBoundingClientRect();
-  return { x: frame.left + (clientX - rect.left) / frame.unit, y: frame.top + (clientY - rect.top) / frame.unit };
-}
-function zoom(factor, event) {
-  const old = view.zoom;
-  const next = Math.max(.7, Math.min(7, old * factor));
-  if (event && next !== old) {
-    const p = point(event.clientX, event.clientY);
-    view.x = p.x - (p.x - view.x) * old / next;
-    view.y = p.y - (p.y - view.y) * old / next;
+function paint() {
+  framePending=false;
+  const width=canvas.clientWidth, height=canvas.clientHeight, mobile=compactScreen.matches;
+  const base = mode==='model'
+    ? Math.min((width-(mobile?18:270))/550,(height-(mobile?125:100))/630)
+    : Math.min((width-(mobile?18:270))/650,(height-(mobile?105:80))/840);
+  frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
+    anchorX:width/2+(mobile?0:102),anchorY:height/2+(mobile?30:0)};
+  const found=matches();
+  const project=scene.draw(frame,mode,found,active);
+  const occupied=[];
+  const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
+  pins.forEach(pin=>{pin.hidden=true;});
+  for(const site of order){
+    const pin=pins.get(site);
+    const [x,y]=project(site);
+    const left=mobile?12:270;
+    if(x<14 || y<40 || x>(width-22) || y>(height-28)) continue;
+    pin.hidden=false;
+    pin.classList.toggle('active',site===active);
+    pin.classList.remove('compact');
+    pin.style.left=x+'px';
+    pin.style.top=(y-4)+'px';
+    const half=pin.offsetWidth/2;
+    const box=[x-half,y-pin.offsetHeight-4,x+half,y-4];
+    const collision=occupied.some(([l,t,r,b])=>box[0]<r+5&&box[2]>l-5&&box[1]<b+4&&box[3]>t-4);
+    if((collision || box[0]<left || box[2]>width-45) && site!==active) pin.classList.add('compact');
+    else occupied.push(box);
   }
-  view.zoom = next;
-  draw();
+  get('#north span').style.transform='rotate('+camera.angle+'rad)';
+  const meters=[10,20,50,100,200,500].reduce((best,n)=>Math.abs(n*frame.scale-83)<Math.abs(best*frame.scale-83)?n:best,10);
+  get('#scale').style.width=(meters*frame.scale)+'px';
+  get('#scaleText').textContent=meters+' m';
 }
-function select(site, focusMap = false) {
-  active = site;
-  features.querySelectorAll('.feature').forEach((g, index) => g.classList.toggle('active', sites[index] === site));
-  places.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', site?.name === btn.dataset.name));
-  details.hidden = !site;
-  dock.replaceChildren();
-  if (site) {
-    const title = document.createElement('h3');
-    const description = document.createElement('p');
-    title.textContent = site.name;
-    description.textContent = site.info;
-    const altitude = document.createElement("p");
-    const row = Math.round(site.center[1] * (elevation.length - 1) / 1100);
-    const column = Math.round(site.center[0] * (elevation[0].length - 1) / 900);
-    altitude.textContent = "Cota del terreno aprox. " + elevation[row][column] + " m";
-    dock.append(title, description, altitude);
-    if (focusMap) {
-      [view.x, view.y] = site.center;
-      view.zoom = Math.max(view.zoom, 2.15);
-      if (features.getAttribute('visibility') === 'hidden') document.querySelector('#outlines').click();
-      draw();
-    }
-  }
-}
-function keyText(value) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function redraw() {
+  if(!framePending) { framePending=true;requestAnimationFrame(paint); }
 }
 function renderList() {
-  const term = keyText(document.querySelector('#search').value.trim());
   places.replaceChildren();
-  const list = sites.filter(site => keyText(site.name + ' ' + site.type).includes(term));
-  list.forEach(site => {
-    const button = document.createElement('button');
-    const dot = document.createElement('span');
-    const label = document.createElement('span');
-    const name = document.createElement('strong');
-    const type = document.createElement('small');
-    button.className = 'place' + (active === site ? ' active' : '');
-    button.dataset.name = site.name;
-    button.style.setProperty('--type', palette[site.type]);
-    dot.className = 'dot';
-    name.textContent = site.name;
-    type.textContent = site.type;
-    label.append(name, type);
-    button.append(dot, label);
-    button.addEventListener('click', () => select(site, true));
+  const found=matches();
+  for(const site of found){
+    const button=document.createElement('button');
+    button.className='place'+(active===site?' active':'');
+    button.style.setProperty('--point',categories[site.type][0]);
+    const dot=document.createElement('span');dot.className='dot';dot.setAttribute('aria-hidden','true');
+    button.append(dot,site.name);
+    button.addEventListener('click',()=>select(site,true));
     places.append(button);
-  });
-  if (!list.length) {
-    const empty = document.createElement('p');
-    empty.className = 'empty';
-    empty.textContent = 'No se encontraron monumentos.';
-    places.append(empty);
   }
+  if(!found.length){
+    const empty=document.createElement('p');empty.className='empty';empty.textContent='No se encontraron monumentos.';places.append(empty);
+  }
+  redraw();
 }
-sites.forEach(site => {
-  const group = svg('g', { class: 'feature', role: 'button', tabindex: '0', 'aria-label': site.name });
-  group.style.setProperty('--type', palette[site.type]);
-  site.shapes.forEach(points => group.append(svg('polygon', { class: 'shape', points })));
-  const pin = svg('circle', { class: 'pin', cx: site.center[0], cy: site.center[1] });
-  const tooltip = svg('title', {});
-  tooltip.textContent = site.name;
-  group.append(pin, tooltip);
-  group.addEventListener('click', () => { if (!moved) select(site); });
-  group.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(site); }
-  });
-  features.append(group);
+function select(site, focus=false) {
+  active=site;
+  const detail=get('#details'), body=get('#detailBody');
+  detail.hidden=!site;
+  body.replaceChildren();
+  if(site){
+    const title=document.createElement('h2');title.textContent=site.name;
+    const desc=document.createElement('p');desc.textContent=site.info;
+    const meta=document.createElement('small');meta.textContent=site.type+' · Terreno ≈ '+sample(...site.center)+' m';
+    body.append(meta,title,desc);
+    if(focus){
+      [camera.cx,camera.cy]=site.center;
+      camera.zoom=Math.max(camera.zoom,1.45);
+      if(compactScreen.matches) collapse(true);
+    }
+  }
+  renderList();
+}
+function collapse(value) {
+  get('#exploreBody').hidden=value;
+  get('#collapse').textContent=value?'+':'−';
+  get('#collapse').setAttribute('aria-expanded',String(!value));
+  get('#collapse').setAttribute('aria-label',value?'Expandir explorador':'Contraer explorador');
+}
+for(const site of sites){
+  const pin=document.createElement('button');pin.className='pin';pin.hidden=true;
+  pin.style.setProperty('--point',categories[site.type][0]);pin.setAttribute('aria-label',site.name);
+  const icon=document.createElement('i');icon.textContent=categories[site.type][1];icon.setAttribute('aria-hidden','true');
+  const name=document.createElement('span');name.textContent=site.name;
+  pin.append(icon,name);pin.addEventListener('click',()=>select(site));labels.append(pin);pins.set(site,pin);
+}
+function worldDelta(dx,dy) {
+  const {angle,scale}=frame;
+  const v=dx/scale,w=dy/scale/(mode==='model'?.67:1),c=Math.cos(angle),s=Math.sin(angle);
+  return [c*v+s*w,-s*v+c*w];
+}
+function pan(dx,dy) {
+  const [x,y]=worldDelta(dx,dy);
+  camera.cx=Math.min(900,Math.max(0,camera.cx-x));
+  camera.cy=Math.min(1050,Math.max(50,camera.cy-y));
+  redraw();
+}
+function zoom(ratio,point) {
+  const previous=camera.zoom;
+  camera.zoom=Math.max(.57,Math.min(5,camera.zoom*ratio));
+  if(point && camera.zoom!==previous){
+    const scaleChange=1-previous/camera.zoom;
+    const [x,y]=worldDelta((point.x-frame.anchorX)*scaleChange,(point.y-frame.anchorY)*scaleChange);
+    camera.cx+=x;camera.cy+=y;
+  }
+  redraw();
+}
+function local(clientX,clientY){
+  const rect=canvas.getBoundingClientRect();
+  return {x:clientX-rect.left,y:clientY-rect.top};
+}
+function setMode(next){
+  if(next===mode) return;
+  mode=next;
+  camera.angle=next==='model'?home.angle:0;
+  document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
+  get('#credit').textContent={model:'Maqueta interpretativa · INEGI / INAH', photo:sources.photoLabel, relief:'INEGI · Modelo de terreno de 5 m'}[mode];
+  redraw();
+}
+get('#query').addEventListener('input',renderList);
+get('#collapse').onclick=()=>collapse(!get('#exploreBody').hidden);
+get('#dismiss').onclick=()=>select(null);
+get('#sourceOpen').onclick=()=>get('#sources').showModal();
+get('#plus').onclick=()=>zoom(1.25);get('#minus').onclick=()=>zoom(.8);
+get('#left').onclick=()=>{camera.angle-=Math.PI/9;redraw();};
+get('#right').onclick=()=>{camera.angle+=Math.PI/9;redraw();};
+get('#north').onclick=()=>{camera.angle=0;redraw();};
+get('#home').onclick=()=>{camera={...home,angle:mode==='model'?home.angle:0};select(null);};
+document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>setMode(button.dataset.mode));
+document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
+  filter=button.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  if(active && !matches().includes(active)) select(null); else renderList();
 });
-document.querySelector('#search').addEventListener('input', renderList);
-document.querySelector('#dismiss').addEventListener('click', () => select(null));
-document.querySelector('#plus').onclick = () => zoom(1.35);
-document.querySelector('#minus').onclick = () => zoom(1 / 1.35);
-document.querySelector('#home').onclick = () => { view = { ...initial }; draw(); };
-document.querySelector('#sourceOpen').onclick = () => document.querySelector('#sources').showModal();
-document.querySelector('#orthoLink').href = sources.ortho;
-document.querySelector('#terrainLink').href = sources.terrain;
-document.querySelectorAll('[data-layer]').forEach(button => {
-  button.addEventListener('click', () => {
-    document.querySelectorAll('[data-layer]').forEach(item => item.setAttribute('aria-pressed', item === button));
-    const photo = button.dataset.layer === 'photo';
-    document.querySelector('#photo').setAttribute('visibility', photo ? 'visible' : 'hidden');
-    document.querySelector('#terrain').setAttribute('visibility', photo ? 'hidden' : 'visible');
-    document.querySelector('#credit').textContent = photo ? sources.photoLabel : 'INEGI · Modelo de terreno de 5 m';
-  });
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.14:.877,local(e.clientX,e.clientY));},{passive:false});
+canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==0&&e.button!==2) return;
+  const point=local(e.clientX,e.clientY);
+  pointers.set(e.pointerId,{...point,rotate:e.shiftKey||e.button===2});
+  canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
 });
-document.querySelector('#outlines').addEventListener('click', event => {
-  const button = event.currentTarget;
-  const visible = button.getAttribute('aria-pressed') !== 'true';
-  button.setAttribute('aria-pressed', visible);
-  features.setAttribute('visibility', visible ? 'visible' : 'hidden');
-  features.querySelectorAll('.feature').forEach(g => g.setAttribute('tabindex', visible ? '0' : '-1'));
+canvas.addEventListener('pointermove',e=>{
+  const before=pointers.get(e.pointerId);
+  if(!before)return;
+  const after=local(e.clientX,e.clientY);
+  const other=[...pointers].find(([key])=>key!==e.pointerId)?.[1];
+  if(other){
+    const oldDistance=Math.hypot(before.x-other.x,before.y-other.y);
+    const newDistance=Math.hypot(after.x-other.x,after.y-other.y);
+    if(oldDistance>7 && newDistance>7) zoom(newDistance/oldDistance,{x:(after.x+other.x)/2,y:(after.y+other.y)/2});
+  }else if(before.rotate){
+    camera.angle+=(after.x-before.x)*.009;redraw();
+  }else pan(after.x-before.x,after.y-before.y);
+  pointers.set(e.pointerId,{...after,rotate:before.rotate});
 });
-map.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e); }, { passive: false });
-map.addEventListener('pointerdown', e => {
-  if (!e.isPrimary || e.button !== 0) return;
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: view.x, cy: view.y, unit: frame.unit };
-  moved = false;
+for(const eventName of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(eventName,e=>{
+  pointers.delete(e.pointerId);
+  if(!pointers.size)canvas.classList.remove('dragging');
 });
-map.addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!moved && Math.hypot(dx, dy) < 4) return;
-  if (!moved) map.setPointerCapture(e.pointerId);
-  moved = true;
-  map.classList.add('dragging');
-  view.x = Math.max(0, Math.min(900, drag.cx - dx / drag.unit));
-  view.y = Math.max(0, Math.min(1100, drag.cy - dy / drag.unit));
-  draw();
-});
-function stopDrag() { drag = null; map.classList.remove('dragging'); }
-window.addEventListener('pointerup', stopDrag);
-map.addEventListener('pointercancel', stopDrag);
-new ResizeObserver(draw).observe(map);
-renderList();
-draw();
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+new ResizeObserver(redraw).observe(canvas);
+compactScreen.addEventListener('change',e=>collapse(e.matches));
+scene.images.forEach(image=>image.addEventListener('load',redraw));
+collapse(compactScreen.matches);renderList();
 
