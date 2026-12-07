@@ -182,7 +182,7 @@ function makeScene(canvas) {
     const masses=[];
     function uncertainty(site,poly) {
       ctx.setLineDash([4,3]);
-      shape(poly,site===active?'#b47b4333':null,0,site===active?'#935d39':'#8b7857',1.1);
+      shape(poly,site===active?'#b47b435c':site.trace?'#b47b432d':null,0,site===active?'#935d39':'#8b7857',1.1);
       ctx.setLineDash([]);
       register(site,poly);
     }
@@ -204,6 +204,8 @@ function makeScene(canvas) {
             const usable=measuredPart && (site.name==='Tajín Chico' ? index>=3&&index<=8 : index===2);
             if(usable && survey) {
               masses.push({poly,site,mesh:measuredPart});
+            } else if(!usable && ((id?.startsWith('greca-') && index>=2) || (id?.startsWith('chico-') && index>=9))) {
+              uncertainty(site,poly);
             } else if(site.name==='Conjunto de las Columnas' || !survey) {
               const measuredRise=usable?buildingSurfaces[id][7]:rise;
               masses.push({poly,rise:measuredRise,tiers,site,kind:usable&&site.name==='Tajín Chico'?'architectural':kind,
@@ -220,6 +222,15 @@ function makeScene(canvas) {
       }
       const polygons=site.measured?[site.measured]:site.shapes.map(points);
       polygons.forEach(poly=>{
+        if(site.bank && model && !survey) {
+          uncertainty(site,poly);
+          masses.push({poly,site,bank:site.bank});
+          return;
+        }
+        if(site.bank && survey && mesh) {
+          masses.push({poly,site,mesh});
+          return;
+        }
         if(site.limited || (!spec && !mesh && !site.court)) {uncertainty(site,poly);return;}
         if(!model) {register(site,poly);shape(poly,site===active?'#e7ab6f66':'#f9ebba26',0,site===active?'#fbe3a7':'#fff6d8',site===active?2.5:1.2);return;}
         if(site.court) {
@@ -480,7 +491,32 @@ function makeScene(canvas) {
       }
       if(hasStairs && stairsInFront) staircase(poly,rise,1,highlight,site);
     }
-    masses.forEach(structure);
+    function showBank({poly,site,bank}) {
+      const [a,b,d,c]=poly;
+      const inner=[a,b], outer=[c,d];
+      const lineAt=(fraction,height)=>inner.map(([x,y],i)=>[
+        x+(outer[i][0]-x)*fraction,y+(outer[i][1]-y)*fraction,height
+      ]);
+      const profile=bank.short
+        ? [[0,0],[0,.36],[.22,.36],[.22,.69],[.76,.69],[1,0]]
+        : [[0,0],[0,.36],[.14,.36],[.24,1],[.53,1],[1,0]];
+      const bands=profile.map(([f,h])=>lineAt(f,h*bank.rise));
+      const colors=['#a6835b','#c1a77d','#9b7b59','#c4ac87','#a28b69'];
+      const facets=bands.slice(1).map((edge,i)=>({
+        face:[...bands[i],...edge.slice().reverse()],color:colors[i]
+      }));
+      for(const side of [0,1])facets.push({face:bands.map(line=>line[side]),color:'#ad936e'});
+      facets.sort((a,b)=>{
+        const depth=({face})=>face.reduce((sum,p)=>sum+project(...p)[1],0)/face.length;
+        return depth(a)-depth(b);
+      });
+      for(const {face,color} of facets){
+        shape(face,site===active?'#bc875e':color,0,'#84674c',.55);
+        register(site,face);
+      }
+      uncertainty(site,poly);
+    }
+    masses.forEach(mass=>mass.bank?showBank(mass):structure(mass));
     if(active && camera.zoom>=1.9){
       ctx.font='650 11px system-ui';
       ctx.textAlign='center';ctx.textBaseline='middle';

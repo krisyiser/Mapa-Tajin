@@ -23,25 +23,69 @@ const mappedBuildings=[
   [18,'481,690 513,699 511,736 503,773 467,766','Basamento al oriente de la Plaza del Arroyo. El estudio morfológico distingue siete cuerpos y restos de templos superiores.'],
   [19,'395,759 449,774 440,817 382,807','Basamento al sur de la Plaza del Arroyo. La planta publicada documenta escalinatas en los cuatro lados.'],
   [20,'360,674 396,682 391,739 354,743','Basamento al poniente de la Plaza del Arroyo según el plano de planta.'],
-  [21,'327,638 337,636 347,709 338,712','Huella en el plano histórico. La vegetación reduce la certeza de su posición y altura.',true],
+  [21,'327,638 337,636 347,709 338,712','Huella en el plano histórico. La vegetación reduce la certeza de su posición y altura.'],
   [22,'547,450 564,455 531,535 516,530','Basamento alargado al oriente del núcleo ceremonial.'],
   [23,'481,481 514,487 509,518 474,513','Basamento contiguo al Edificio 3, al oriente de la plaza central.'],
   [24,'442,432 468,420 474,428 449,442','Flanco del Juego de Pelota Norte, numerado 24 en el plano de Reséndiz.'],
   [25,'446,417 471,404 477,413 451,426','Flanco del Juego de Pelota Norte, numerado 25 en el plano de Reséndiz.'],
   [26,'481,659 508,662 505,686 478,680','Basamento bajo al noreste de la Plaza del Arroyo.'],
   [27,'507,605 521,611 520,655 505,653','Basamento al oriente del Edificio 17.'],
-  [34,'329,802 365,791 371,802 334,814','Huella en planta de uno de los flancos de la cancha 34–35. La cobertura vegetal limita la verificación.',true],
-  [35,'333,769 370,757 374,768 338,782','Huella en planta del segundo flanco de la cancha 34–35. La cobertura vegetal limita la verificación.',true],
-  [36,'391,839 431,847 430,856 389,849','Basamento al sur del Grupo del Arroyo, documentado en el plano histórico.',true]
+  [34,'329,802 365,791 371,802 334,814','Huella en planta de uno de los flancos de la cancha 34–35. La cobertura vegetal limita la verificación.'],
+  [35,'333,769 370,757 374,768 338,782','Huella en planta del segundo flanco de la cancha 34–35. La cobertura vegetal limita la verificación.'],
+  [36,'391,839 431,847 430,856 389,849','Basamento al sur del Grupo del Arroyo, documentado en el plano histórico.']
 ];
-const buildingSites=mappedBuildings.map(([number,outline,info,limited=false])=>{
-  const poly=outline.split(' ').map(pair=>pair.split(',').map(Number));
+const liraReference=['Lira López · plano general, figura 1','https://www.mesoweb.com/Simposio/pdf/11/Lopez.1998.pdf#page=5'];
+const sectionReference=['Perfiles transversales de Brüggemann · figura 22','https://biblioteca.utec.edu.sv/siab/virtual/tesis/941001110.pdf#page=103'];
+const courtReference=['Medidas publicadas por Taladoire y colaboradores','https://www.academia.edu/78104294/Investigaciones_sobre_los_juegos_de_pelota_en_Mesoam%C3%A9rica_y_en_el_suroeste_de_Estados_Unidos'];
+const orthoReference=['Ortofoto INEGI · F14D75c2','https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=889463272946'];
+const courtStudies=[
+  {numbers:[7,8],center:[351,589],angle:15,lengths:[24.2,25.2],widths:[5.3,4.6],depths:[11,13],rise:1.6,
+    dimensions:'Lados de 24,2 y 25,2 m · anchos de 4,6 y 5,3 m · rumbo 105°'},
+  {numbers:[35,34],center:[353,777],angle:22,lengths:[58,58],widths:[9.4,9.4],depths:[24,23],rise:2.1,
+    dimensions:'Cancha de 58 × 9,4 m · rumbo 112°'}
+];
+const studiedBanks=new Map();
+const studiedCourts=courtStudies.map(({numbers,center,angle,lengths,widths,depths,rise,dimensions})=>{
+  const radians=angle*Math.PI/180, c=Math.cos(radians), s=Math.sin(radians);
+  const toMap=(u,v)=>[center[0]+u*c-v*s,center[1]+u*s+v*c];
+  const edges=numbers.map((number,index)=>{
+    const side=index===0?-1:1;
+    const length=lengths[index], depth=depths[index];
+    const inner=[toMap(-length/2,side*widths[0]/2),toMap(length/2,side*widths[1]/2)];
+    const outer=[toMap(-length/2,side*(widths[0]/2+depth)),toMap(length/2,side*(widths[1]/2+depth))];
+    studiedBanks.set(number,{poly:[...inner,...outer.slice().reverse()],rise,
+      short:numbers.includes(8),side:index===0?'norte':'sur'});
+    return inner;
+  });
+  const label=numbers.slice().sort((a,b)=>a-b).join('–');
+  return {name:'Juego de Pelota '+label,type:'Juego de pelota',center,court:true,
+    measured:[...edges[0],...edges[1].slice().reverse()],dimensions,
+    info:'La planta combina las medidas publicadas del pasillo con su ubicación aproximada en el plano de Lira López.',
+    refs:[courtReference,liraReference,sectionReference]};
+});
+const planOnly={
+  21:{outline:'327.4,613.6 340.8,612.5 345.5,728.7 329.1,728.8',dimensions:'Huella aproximada de 115 × 16 m'},
+  36:{outline:'339.3,816.2 437.8,845.4 434.1,859.8 335.6,830.6',dimensions:'Huella aproximada de 100 × 15 m'}
+};
+const buildingSites=mappedBuildings.map(([number,outline,info])=>{
+  const bank=studiedBanks.get(number), trace=planOnly[number];
+  const limited=Boolean(bank || trace);
+  outline=trace?.outline??outline;
+  const poly=bank?.poly??outline.split(' ').map(pair=>pair.split(',').map(Number));
   const center=poly.reduce(([x,y],[a,b])=>[x+a/poly.length,y+b/poly.length],[0,0]);
   const name='Edificio '+number;
   const refs=[planReference];
   if([16,18,19,20].includes(number))refs.push(arroyoReference);
   if([2,5,6].includes(number))refs.push(pinaReference);
-  return {name,type:'Edificio',center,shapes:[outline],surface:limited?null:String(number),
+  if(limited)refs.push(liraReference,orthoReference,mecateReference);
+  if(bank){
+    refs.push(courtReference,sectionReference,pinaReference);
+    info='Flanco '+bank.side+' de la cancha '+(bank.short?'7–8. El perfil publicado distingue dos cuerpos bajos.':'34–35. El corte publicado muestra una banqueta interior y un talud exterior.');
+  }
+  if(trace)info=number===21?'Franja alargada al poniente del Grupo del Arroyo. El croquis documenta su forma en planta. La vegetación oculta buena parte de sus bordes.':'Franja al sur del Grupo del Arroyo, numerada 36 en los planos de Lira López y Reséndiz. La vegetación dificulta precisar sus límites.';
+  return {name,type:'Edificio',center,shapes:[outline],surface:limited && number!==7?null:String(number),measured:bank?.poly,bank,trace,
+    dimensions:trace?.dimensions,
+    evidence:bank?'Perfil aproximado · el ancho del flanco se estimó del plano y la altura del dibujo es ilustrativa.':trace?'Solo planta · altura y detalles de fachada sin verificar.':null,
     detailOnly:number!==5, limited, info, refs};
 });
 const buildingFive=buildingSites.find(site=>site.name==='Edificio 5');
