@@ -1,0 +1,6 @@
+*
+!dist/
+!dist/**
+!.openai/
+!.openai/hosting.json
+!.gitignore
