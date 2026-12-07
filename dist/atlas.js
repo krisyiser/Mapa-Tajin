@@ -21,8 +21,10 @@ function paint() {
   const base = ['model','survey'].includes(mode)
     ? Math.min((width-(mobile?18:270))/550,(height-(mobile?125:100))/630)
     : Math.min((width-(mobile?18:270))/650,(height-(mobile?105:80))/840);
+  const grecaFocus=mode==='model' && active?.name==='Gran Xicalcoliuhqui';
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
-    anchorX:width/2+(mobile?0:102),anchorY:height/2+(mobile?30:0)};
+    anchorX:width/2+(mobile?0:grecaFocus?162:102),
+    anchorY:height/2+(mobile?grecaFocus?-18:30:grecaFocus?-38:0)};
   const found=matches();
   const visible=new Set(found);
   for(const court of studiedCourts){
@@ -38,7 +40,7 @@ function paint() {
   const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
   pins.forEach(pin=>{pin.hidden=true;});
   for(const site of order){
-    if(site===active && mode==='model' && ['Tajín Chico','Conjunto de las Columnas'].includes(site.name))continue;
+    if(site===active && mode==='model' && ['Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'].includes(site.name))continue;
     if(site.detailOnly && camera.zoom<2.45 && site!==active) continue;
     const pin=pins.get(site);
     const [x,y]=rendered.locate(site);
@@ -168,7 +170,7 @@ function select(site, focus=false) {
     }
     if(site.components){
       const comparison=document.createElement('details');comparison.className='components';
-      const summary=document.createElement('summary');summary.textContent='Medidas por edificio';
+      const summary=document.createElement('summary');summary.textContent=site.componentLabel??'Medidas por edificio';
       const list=document.createElement('dl');
       for(const [label,description] of site.components){
         const title=document.createElement('dt');title.textContent=label;
@@ -189,8 +191,8 @@ function select(site, focus=false) {
     if(focus){
       [camera.cx,camera.cy]=site.center;
       camera.zoom=Math.max(camera.zoom,site.detailOnly || site.surface ? 2.8 : complexes[site.name]?2.45:1.45);
-      if(['Tajín Chico','Conjunto de las Columnas','Edificio de las Pinturas'].includes(site.name) && (mode==='model' || mode==='survey')){
-        camera.angle=site.name==='Conjunto de las Columnas'?.46:-.94;
+      if(['Tajín Chico','Conjunto de las Columnas','Edificio de las Pinturas','Gran Xicalcoliuhqui'].includes(site.name) && (mode==='model' || mode==='survey')){
+        camera.angle=site.name==='Conjunto de las Columnas'?.46:site.name==='Gran Xicalcoliuhqui'?-.30:-.94;
         camera.zoom=site.type==='Conjunto'?(compactScreen.matches?2.6:3.75):4.6;
       }
       if(site.type==='Pirámide' && (mode==='model' || mode==='survey')){

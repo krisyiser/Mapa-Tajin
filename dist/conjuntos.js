@@ -59,16 +59,58 @@ const columns=[
   ...walls(alignColumns([[130,843],[180,754],[224,723],[272,591],[305,466],[309,419],[373,300],[412,181]]),3.2,1.4),
   ...walls(alignColumns([[272,955],[388,985],[477,1028],[566,1060]]),3.5,1.6)
 ];
+function grecaWalls(points,width,heights,firstRun=false) {
+  const path=alignGreca(points);
+  const normals=path.slice(1).map(([x,y],i)=>{
+    const dx=x-path[i][0],dy=y-path[i][1],length=Math.hypot(dx,dy);
+    return [-dy/length,dx/length];
+  });
+  const miters=path.map((point,i)=>{
+    const a=normals[i-1]??normals[i],b=normals[i]??normals[i-1];
+    const denominator=1+a[0]*b[0]+a[1]*b[1];
+    return [(a[0]+b[0])/denominator,(a[1]+b[1])/denominator];
+  });
+  const offset=(i,side)=>path[i].map((n,axis)=>n+miters[i][axis]*side*width/2);
+  return heights.map((rise,i)=>({
+    poly:[offset(i,1),offset(i+1,1),offset(i+1,-1),offset(i,-1)],
+    kind:'greca-wall',rise,
+    anchored:firstRun && i===0
+  }));
+}
+function grecaPassage(left,right){
+  const near=(a,b)=>a.reduce((best,p,i)=>{
+    const q=a[(i+1)%a.length];
+    const center=b.reduce(([x,y],[u,v])=>[x+u/b.length,y+v/b.length],[0,0]);
+    const distance=Math.hypot((p[0]+q[0])/2-center[0],(p[1]+q[1])/2-center[1]);
+    return distance<best.distance?{edge:[p,q],distance}:best;
+  },{distance:Infinity}).edge;
+  const first=near(left,right),second=near(right,left);
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const paired=dist(first[1],second[0])<dist(first[1],second[1])?second:second.slice().reverse();
+  return [...first,...paired];
+}
+const grecaCourtWest=[
+  [[435,794],[445,802],[428,825],[417,818]],
+  [[455,810],[465,818],[449,840],[438,833]]
+];
+// Paired traces near the inner return. Their identification as the second
+// playing court is provisional, unlike the published count for the enclosure.
+const grecaCourtEast=[
+  [[353,908],[362,914],[348,934],[339,927]],
+  [[371,922],[380,928],[365,951],[356,944]]
+];
 const greca=[
   surface(alignGreca([[243,844],[291,782],[339,821],[425,758],[537,834],[415,996]]),'terrace'),
-  surface(alignGreca([[355,850],[437,780],[517,838],[412,975]])),
-  ...walls(alignGreca([[243,844],[415,996],[537,834],[425,758],[354,849],[337,834],[370,797]]),3.3,1.8),
-  ...walls(alignGreca([[243,844],[291,782],[333,818],[339,829],[323,851],[308,840]]),2.8,1.4),
-  stone(alignGreca([[435,794],[445,802],[428,825],[417,818]]),1.05),
-  stone(alignGreca([[455,810],[465,818],[449,840],[438,833]]),1.05),
-  stone(alignGreca([[427,837],[440,848],[417,874],[402,862]]),1.15),
-  stone(alignGreca([[441,882],[455,895],[441,912],[426,900]]),1.0),
-  stone(alignGreca([[386,899],[408,916],[392,938],[370,920]]),1.25)
+  surface(alignGreca([[463,856],[506,849],[484,887],[435,954],[423,944],[453,890]]),'patio'),
+  ...grecaWalls([[243,844],[415,996],[537,834],[425,758],[354,849],[337,834],[370,797]],3.3,[1,1.55,1.65,1.45,1.25,1.2],true),
+  ...grecaWalls([[243,844],[291,782],[333,818],[339,829],[323,851],[308,840]],2.8,[1.35,1.35,1.15,1.2,1.08]),
+  ...grecaCourtWest.map(poly=>({...stone(alignGreca(poly),1.05),kind:'greca-bank'})),
+  {...stone(alignGreca([[427,837],[440,848],[417,874],[402,862]]),1.35),kind:'greca-platform',tiers:2},
+  {...stone(alignGreca([[441,882],[455,895],[441,912],[426,900]]),.9),kind:'greca-platform'},
+  {...stone(alignGreca([[386,899],[408,916],[392,938],[370,920]]),1.55),kind:'greca-platform',tiers:2},
+  ...grecaCourtEast.map(poly=>({...stone(alignGreca(poly),.82),kind:'greca-bank'})),
+  ...[grecaCourtWest,grecaCourtEast].map(([a,b])=>surface(alignGreca(grecaPassage(a,b)),'greca-court')),
+  surface(alignGreca([[390,839],[406,827],[425,840],[398,879],[377,862]]),'patio')
 ];
 const complexes = {
   'Tajín Chico':chico,
@@ -98,8 +140,10 @@ const partNames={
     {name:'41 · Templos gemelos',point:alignColumns([[764,931]])[0],rise:8.5}
   ],
   'Gran Xicalcoliuhqui':[
-    {name:'Tramo visible',point:[682,313],rise:1.8},
-    {name:'Recinto',point:alignGreca([[459,902]])[0]},
-    {name:'Huellas interiores',point:alignGreca([[436,823]])[0],rise:1.1}
+    {name:'Tramo con fotogrametría',point:[682,313],rise:1},
+    {name:'Patio principal',point:alignGreca([[464,886]])[0]},
+    {name:'Patio interior',point:alignGreca([[397,858]])[0]},
+    {name:'Cancha · planta aprox.',point:alignGreca([[441,813]])[0]},
+    {name:'Posible segunda cancha',point:alignGreca([[359,931]])[0]}
   ]
 };

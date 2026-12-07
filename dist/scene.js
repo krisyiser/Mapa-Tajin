@@ -254,6 +254,18 @@ function makeScene(canvas) {
           const {poly,kind,rise,tiers}=part;
           const id=site.name==='Tajín Chico'?'chico-'+index:site.name==='Gran Xicalcoliuhqui'?'greca-'+index:null;
           const measuredPart=meshes.get(id);
+          if(kind.startsWith('greca-')){
+            if(!model || survey){
+              if(survey && part.anchored && measuredPart)masses.push({poly,site,mesh:measuredPart});
+              else uncertainty(site,poly,false);
+            }else if(kind==='greca-court'){
+              shape(poly,illustrated?'#d7b487':'#c5af8a',0,'#8d6a4e',.95);
+              uncertainty(site,poly,false);
+            }else{
+              masses.push({poly,site,grecaPart:part});
+            }
+            continue;
+          }
           if(!model){
             if(kind==='stone' || kind==='mound') {
               register(site,poly);
@@ -263,7 +275,7 @@ function makeScene(canvas) {
             const usable=measuredPart && (site.name==='Tajín Chico' ? index>=3&&index<=8 : index===2);
             if(usable && survey) {
               masses.push({poly,site,mesh:measuredPart});
-            } else if(!usable && ((id?.startsWith('greca-') && index>=2) || (id?.startsWith('chico-') && index>=9))) {
+            } else if(!usable && (id?.startsWith('chico-') && index>=9)) {
               uncertainty(site,poly);
             } else if(site.name==='Conjunto de las Columnas' || !survey) {
               const measured=id?chicoMeasured[id]:null;
@@ -278,7 +290,7 @@ function makeScene(canvas) {
           } else {
             register(site,poly);
             shape(poly,kind==='terrace'?'#c1c499':'#dad6b0',0,site===active?'#9e5e40':'#978f6b',site===active?1.5:.7);
-            if(illustrated && kind==='patio' && scale>2 && site.name!=='Gran Xicalcoliuhqui'){
+            if(illustrated && kind==='patio' && scale>2){
               ctx.save();
               ctx.clip();
               ctx.strokeStyle='#9c6a4338';ctx.lineWidth=.6;
@@ -818,8 +830,65 @@ function makeScene(canvas) {
       uncertainty(site,poly);
       for(const ring of rings)register(site,ring);
     }
+    function showGreca({poly,site,grecaPart:{kind,rise,tiers,anchored}}){
+      const [a,b,c,d]=poly;
+      const lerp=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
+      const ring=(inset,z)=>{
+        const edge=[lerp(a,d,inset),lerp(b,c,inset)];
+        const back=[lerp(c,b,inset),lerp(d,a,inset)];
+        return [...edge,...back].map(p=>[...p,z]);
+      };
+      const stone=illustrated?['#c16746','#a74434','#c24030','#efb27d']:['#a08b6b','#90785b','#aa9473','#ddc9a1'];
+      const ink=illustrated?'#6d3e32':'#6e5a43';
+      const sections=kind==='greca-wall'
+        ? [ring(0,0),ring(.23,rise*.53),ring(.23,rise*.82),ring(.16,rise)]
+        : kind==='greca-bank'
+          ? [ring(0,0),ring(.11,rise*.42),ring(.25,rise*.82),ring(.32,rise)]
+          : null;
+      if(!sections){
+        const center=centroid(poly);
+        const inset=ratio=>poly.map(p=>lerp(center,p,ratio));
+        if(tiers===2){
+          solid(poly,inset(.79),0,rise*.54,false,site);
+          solid(inset(.67),inset(.55),rise*.54,rise,false,site,true);
+        }else solid(poly,inset(.71),0,rise,false,site);
+        uncertainty(site,poly,false);
+        return;
+      }
+      const faces=[];
+      for(let level=0;level<sections.length-1;level++){
+        const lo=sections[level],hi=sections[level+1];
+        for(let i=0;i<4;i++){
+          const j=(i+1)%4;
+          faces.push({quad:[lo[i],lo[j],hi[j],hi[i]],level,edge:i});
+        }
+      }
+      const depth=({quad})=>quad.reduce((sum,p)=>sum+project(...p)[1]/4,0);
+      faces.sort((a,b)=>depth(a)-depth(b));
+      for(const {quad,level,edge} of faces){
+        shape(quad,stone[level],0,ink,.72);
+        register(site,quad);
+        if(anchored && level===1 && edge===0 && scale>1.8){
+          const [a,b,c,d]=quad;
+          const face=(u,v)=>lerp(lerp(a,b,u),lerp(d,c,u),v);
+          // Repeated recesses are a schematic reading of the documented
+          // southeast corner. The count and their distribution are illustrative.
+          for(let i=0;i<10;i++){
+            const left=.02+i*.026,right=left+.016;
+            const niche=[face(left,.14),face(right,.14),face(right,.93),face(left,.93)];
+            shape(niche,illustrated?'#57312a':'#63503d',0,ink,.35);
+            shape([face(left,.14),face(right,.14),face(right,.30),face(left,.30)],stone[3]);
+          }
+        }
+      }
+      const cap=sections.at(-1);
+      shape(cap,illustrated && kind==='greca-wall'?'#d65e43':stone[3],0,ink,.75);
+      register(site,cap);
+      if(!anchored)uncertainty(site,poly,false);
+    }
     masses.forEach(mass=>{
-      if(mass.bank)showBank(mass);
+      if(mass.grecaPart)showGreca(mass);
+      else if(mass.bank)showBank(mass);
       else if(mass.trace)showTerrainTrace(mass);
       else structure(mass);
     });

@@ -36,8 +36,15 @@ const sites = [
   courtNorte,
   ...studiedCourts,
   {name:'Gran Xicalcoliuhqui', type:'Conjunto', center:[663,294],
-    shapes:[], dimensions:'Tramo recto modelado de unos 114 m · muro completo de unos 360 m según la monografía', refs:[pinaReference,['Descripción de Lugares INAH','https://lugares.inah.gob.mx/es/node/4343'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255']],
-    info:'La Gran Greca es un recinto de muro escalonado. El tramo recto tiene apoyo fotogramétrico. Los restantes tramos del muro en greca se muestran con huella aproximada según el plano de conservación.'},
+    shapes:[], dimensions:'Recinto de alrededor de 1 ha según INAH · muro de unos 360 m según Piña Chan y Castillo Peña',
+    componentLabel:'Proporciones y evidencia',
+    components:[
+      ['Tramo recto · unos 114 m','Huella alineada con la ortofoto y la fotogrametría. El modelo usa un desnivel visible de alrededor de 1 m. El talud, el tablero con nichos y la cornisa del sector sureste se dibujan de forma esquemática.'],
+      ['Giros y retornos','Trazado ajustado al plano CNCPC–INAH. El ancho y la altura de los tramos discontinuos son aproximados.'],
+      ['Patios y basamentos','Los espacios abiertos y los edificios bajos siguen las huellas del plano. Los tonos de suelo, el pavimento y los alzados interiores son interpretativos.'],
+      ['Canchas','El INAH documenta dos. Los pasillos se dibujan entre pares de huellas con medidas aproximadas. La identificación del segundo par es provisional.']
+    ], refs:[pinaReference,['Ficha de la Gran Xicalcoliuhqui · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2264'],['Croquis oficial · INAH','https://lugares.inah.gob.mx/sites/default/files/zonasf/193_tajin.pdf'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255'],mecateReference],
+    info:'El muro gira en ángulos hasta dibujar una greca. La maqueta distingue el tramo recto con apoyo fotogramétrico, los retornos, los patios y los basamentos bajos. El borde discontinuo señala las partes aproximadas.'},
   ...buildingSites.filter(site=>site!==buildingFive)
 ];
 
