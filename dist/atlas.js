@@ -342,6 +342,11 @@ function zoom(ratio,point) {
   }
   redraw();
 }
+function rotate(delta){
+  overviewUntouched=false;
+  camera.angle=(camera.angle+delta)%(2*Math.PI);
+  redraw();
+}
 function local(clientX,clientY){
   const rect=canvas.getBoundingClientRect();
   return {x:clientX-rect.left,y:clientY-rect.top};
@@ -382,7 +387,7 @@ document.addEventListener('keydown',event=>{
 canvas.addEventListener('keydown',event=>{
   if(!frame)return;
   const actions={ArrowUp:()=>pan(0,50),ArrowDown:()=>pan(0,-50),ArrowLeft:()=>pan(50,0),ArrowRight:()=>pan(-50,0),
-    '+':()=>zoom(1.25),'=':()=>zoom(1.25),'-':()=>zoom(.8),q:()=>get('#left').click(),e:()=>get('#right').click()};
+    '+':()=>zoom(1.25),'=':()=>zoom(1.25),'-':()=>zoom(.8),q:()=>rotate(-Math.PI/9),e:()=>rotate(Math.PI/9)};
   const action=actions[event.key];
   if(action){event.preventDefault();action();}
 });
@@ -420,8 +425,6 @@ get('#sourceOpen').onclick=()=>{
   dialog.showModal();
 };
 get('#plus').onclick=()=>zoom(1.25);get('#minus').onclick=()=>zoom(.8);
-get('#left').onclick=()=>{overviewUntouched=false;camera.angle-=Math.PI/9;redraw();};
-get('#right').onclick=()=>{overviewUntouched=false;camera.angle+=Math.PI/9;redraw();};
 get('#north').onclick=()=>{overviewUntouched=false;camera.angle=0;redraw();};
 document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
   filter=button.dataset.filter;places.scrollTop=0;
@@ -433,7 +436,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0&&e.button!==2) return;
   if(!get('#exploreBody').inert)collapse(true);
   const point=local(e.clientX,e.clientY);
-  pointers.set(e.pointerId,{...point,start:point,moved:pointers.size>0,rotate:e.shiftKey||e.button===2});
+  pointers.set(e.pointerId,{...point,start:point,moved:pointers.size>0,rotate:e.ctrlKey||e.shiftKey||e.button===2});
   if(pointers.size>1) pointers.forEach(pointer=>{pointer.moved=true;});
   canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
 });
@@ -463,8 +466,7 @@ canvas.addEventListener('pointermove',e=>{
       pan((after.x-before.x)/2,(after.y-before.y)/2);
     }
   }else if(before.rotate){
-    overviewUntouched=false;
-    camera.angle+=(after.x-before.x)*.009;redraw();
+    rotate((after.x-before.x)*.009);
   }else pan(after.x-before.x,after.y-before.y);
   pointers.set(e.pointerId,{...before,...after,moved:before.moved||Math.hypot(after.x-before.start.x,after.y-before.start.y)>5});
 });
