@@ -134,7 +134,7 @@ function makeScene(canvas) {
   function draw(camera, mode, matches, active, showContours, showPaths, ink=false) {
     const illustrated=ink && mode==='model';
     const {width,height,cx,cy,anchorX,anchorY,scale,angle}=camera;
-    if(!width || !height) return {locate:()=>[0,0],hit:()=>null};
+    if(!width || !height) return {project:()=>[0,0],locate:()=>[0,0],hit:()=>null};
     const dpr=Math.min(window.devicePixelRatio || 1,2);
     if(canvas.width!==Math.round(width*dpr) || canvas.height!==Math.round(height*dpr)) {
       canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
@@ -1088,6 +1088,7 @@ function makeScene(canvas) {
       return nearest??hitAreas.findLast(([,poly])=>inside(x,y,poly))?.[0]??null;
     }
     return {
+      project,
       locate:site=>project(...site.center,model?(buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2:0),
       hit:pick
     };

@@ -8,6 +8,17 @@ let illustrated=true;
 let framePending=false, showContours=false, showPaths=true, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
 const compactScreen=matchMedia('(max-width:680px)');
+const mobility=createMobility(point=>{
+  if(mobility.visible){
+    active=null;
+    get('#details').hidden=true;
+  }
+  if(point){
+    [camera.cx,camera.cy]=point;
+    camera.zoom=Math.max(camera.zoom,2.45);
+  }
+  redraw();
+});
 function matches() {
   const term=normalize(get('#query').value.trim());
   return sites.filter(site=>(!filter || categories[site.type][2]===filter) && normalize(site.name+' '+site.type).includes(term));
@@ -25,7 +36,7 @@ function paint() {
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
     anchorX:width/2+(mobile?0:grecaFocus?162:102),
     anchorY:height/2+(mobile?grecaFocus?-18:30:grecaFocus?-38:0)};
-  const found=matches();
+  const found=mobility.visible?sites:matches();
   const visible=new Set(found);
   for(const court of studiedCourts){
     const banks=court.bankNumbers.map(number=>buildingSites.find(site=>site.name==='Edificio '+number));
@@ -35,11 +46,12 @@ function paint() {
     }
   }
   const rendered=scene.draw(frame,mode,[...visible],active,showContours,showPaths,illustrated);
-  hitSite=rendered.hit;
+  hitSite=mobility.visible?()=>null:rendered.hit;
   const occupied=[];
   const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
   pins.forEach(pin=>{pin.hidden=true;});
-  for(const site of order){
+  mobility.plot(rendered.project,width,height);
+  for(const site of mobility.visible?[]:order){
     if(site===active && mode==='model' && ['Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'].includes(site.name))continue;
     if(site.detailOnly && camera.zoom<2.45 && site!==active) continue;
     const pin=pins.get(site);
