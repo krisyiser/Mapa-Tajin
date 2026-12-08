@@ -6,19 +6,19 @@ const arroyoProfiles={
   '16':{angle:8,levels:5,top:[.62,.45],doors:[
     {edge:0,centers:[0],width:.26,divider:true,blocks:[[.85,4]]},
     {edge:2,centers:[0],width:.28,divider:true,blocks:[[.85,4]]}
-  ],wallNiches:true,crown:2,view:-.35},
+  ],wallNiches:true,crown:2},
   '18':{angle:11,longY:true,levels:7,top:[.52,.77],doors:[
     {edge:3,centers:[-.26,0,.26],width:.15,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
-  ],baseNiches:8,crown:3,view:-1.07},
+  ],baseNiches:8,crown:3},
   '19':{angle:13,levels:18,top:[.44,.45],doors:[
     {edge:0,centers:[0],width:.24,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
     {edge:1,centers:[0],width:.22},
     {edge:2,centers:[0],width:.24,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
     {edge:3,centers:[0],width:.22}
-  ],crown:1,view:2.75},
+  ],crown:1},
   '20':{angle:9,longY:true,levels:7,top:[.46,.75],doors:[
     {edge:1,centers:[-.25,0,.25],width:.15,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
-  ],baseNiches:6,crown:3,view:1.15}
+  ],baseNiches:6,crown:3}
 };
 
 function buildArroyo(center,metrics,profile,illustrated){

@@ -210,19 +210,15 @@ function select(site, focus=false) {
     [camera.cx,camera.cy]=site.center;
     camera.zoom=Math.max(camera.zoom,site.detailOnly || site.surface ? 2.8 : complexes[site.name]?2.45:1.45);
     if(['Tajín Chico','Conjunto de las Columnas','Edificio de las Pinturas','Gran Xicalcoliuhqui'].includes(site.name)){
-      camera.angle=site.name==='Conjunto de las Columnas'?.46:site.name==='Gran Xicalcoliuhqui'?-.30:-.94;
       camera.zoom=site.type==='Conjunto'?(compactScreen.matches?2.6:3.75):4.6;
     }
     if((arroyoProfiles[site.surface] || site.name==='Plaza del Arroyo')){
-      camera.angle=arroyoProfiles[site.surface]?.view??-.35;
       camera.zoom=site.surface?(compactScreen.matches?3.9:4.9):(compactScreen.matches?2.35:3.45);
     }
     if(site.access){
-      camera.angle=-.42;
       camera.zoom=site.access==='bridge'?3.8:site.access==='parking'?2.55:(compactScreen.matches?3.25:3.65);
     }
     if(site.type==='Pirámide'){
-      camera.angle=.47;
       camera.zoom=Math.max(camera.zoom,compactScreen.matches?4.5:5);
     }
     collapse(true);
