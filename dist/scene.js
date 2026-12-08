@@ -34,25 +34,107 @@ function tracePath(ctx,path){
   }
   ctx.lineTo(...path.at(-1));
 }
-function nearPath(x,y) {
-  return pathGeometry.some(({path,width})=>path.slice(1).some(([ex,ey],i)=>{
-    const [sx,sy]=path[i], dx=ex-sx,dy=ey-sy;
-    const fraction=Math.max(0,Math.min(1,((x-sx)*dx+(y-sy)*dy)/(dx*dx+dy*dy)));
-    return Math.hypot(x-sx-fraction*dx,y-sy-fraction*dy)<width/2+6;
-  }));
-}
-const archaeologicalSurfaces=Object.values(complexes).flat().filter(part=>part.kind==='terrace').map(part=>part.poly);
 function inside(x,y,poly) {
   return poly.reduce((odd,[px,py],i) => {
     const [nx,ny]=poly[(i+1)%poly.length];
     return ((py>y)!==(ny>y) && x<(nx-px)*(y-py)/(ny-py)+px) ? !odd : odd;
   },false);
 }
-const trees = [];
-for(let row=0;row<22;row++) for(let col=0;col<19;col++) {
-  const seed=Math.sin((row*29+col)*48.3);
-  const x=32+col*45+seed*15, y=30+row*48+Math.sin(col*71+row)*18;
-  if(seed>-.54 && !nearPath(x,y) && !inside(x,y,clearPolygon) && !archaeologicalSurfaces.some(poly=>inside(x,y,poly)) && (x<345 || x>520 || y<160)) trees.push([x,y,4+Math.abs(seed)*6]);
+function segmentDistance(x,y,[sx,sy],[ex,ey]) {
+  const dx=ex-sx,dy=ey-sy;
+  const along=Math.max(0,Math.min(1,((x-sx)*dx+(y-sy)*dy)/(dx*dx+dy*dy || 1)));
+  return Math.hypot(x-sx-along*dx,y-sy-along*dy);
+}
+
+function makeForest() {
+  let seed=19487;
+  const random=()=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  };
+  const plots=[
+    clearPolygon,
+    ...Object.values(complexes).flat().map(part=>part.poly),
+    ...sites.flatMap(site=>[...(site.measured?[site.measured]:[]),...(site.shapes??[]).map(points)])
+  ];
+  const protectedAreas=plots.map(poly=>{
+    const xs=poly.map(([x])=>x),ys=poly.map(([,y])=>y);
+    return {poly,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
+  });
+  const paths=pathGeometry.flatMap(({path,width})=>path.slice(1).map((end,i)=>({start:path[i],end,width})));
+  const cells=new Map(), forest=[];
+  const cellSize=20, columns=46;
+  for(let i=0;i<17000;i++){
+    const x=7+886*random(),y=7+1086*random();
+    const cover=.74+.14*Math.sin(x*.024+y*.009)*Math.cos(y*.028-x*.015)
+      +.12*Math.sin(x*.038-y*.048)+.10*Math.sin(y*.084+x*.044);
+    if(random()>cover)continue;
+
+    const radius=5+11*random()**1.17;
+    const col=Math.floor(x/cellSize),row=Math.floor(y/cellSize);
+    let crowded=false;
+    for(let dy=-1;dy<=1&&!crowded;dy++)for(let dx=-1;dx<=1&&!crowded;dx++){
+      const nearby=cells.get((row+dy)*columns+col+dx);
+      crowded=nearby?.some(tree=>Math.hypot(tree.x-x,tree.y-y)<(radius+tree.radius)*.56)??false;
+    }
+    if(crowded)continue;
+
+    const margin=radius*.88+2;
+    const protectedGround=protectedAreas.some(({poly,left,right,top,bottom})=>
+      x>left-margin && x<right+margin && y>top-margin && y<bottom+margin &&
+      (inside(x,y,poly) || poly.some((point,i)=>segmentDistance(x,y,point,poly[(i+1)%poly.length])<margin)));
+    if(protectedGround || paths.some(({start,end,width})=>segmentDistance(x,y,start,end)<width/2+margin+3))continue;
+
+    const tree={x,y,radius,style:Math.floor(random()*12),aspect:.83+random()*.30};
+    const key=row*columns+col;
+    if(!cells.has(key))cells.set(key,[]);
+    cells.get(key).push(tree);forest.push(tree);
+  }
+  return forest;
+}
+
+function makeTreeSprites() {
+  const greens=[
+    ['#345748','#599166'],['#365e53','#6d9a77'],['#476443','#849d60'],
+    ['#356254','#72a18a'],['#4c7051','#a0ac72'],['#3d5d4d','#648a63']
+  ];
+  return Array.from({length:12},(_,style)=>{
+    const sprite=document.createElement('canvas');
+    sprite.width=160;sprite.height=140;
+    const brush=sprite.getContext('2d');
+    brush.translate(73,106);brush.scale(43,43);
+    brush.fillStyle='#203c3340';
+    brush.beginPath();brush.ellipse(.27,.07,1.04,.39,.04,0,2*Math.PI);brush.fill();
+    brush.strokeStyle='#614a35';brush.lineWidth=.075;brush.lineCap='round';
+    brush.beginPath();brush.moveTo(0,.13);brush.lineTo(.05,-.84);brush.lineTo(-.17,-1.13);brush.stroke();
+
+    const [dark,light]=greens[style%greens.length];
+    const broad=style<6;
+    const clusters=broad
+      ? [[.07,-.88,.82,.61],[-.55,-1.17,.44,.37],[.52,-1.23,.47,.43],[-.30,-1.55,.49,.43],[.19,-1.52,.58,.46]]
+      : [[-.01,-.84,.66,.63],[.48,-1.13,.38,.42],[-.58,-1.07,.38,.33],[-.31,-1.44,.46,.51],[.10,-1.68,.43,.40]];
+    brush.lineWidth=.025;brush.strokeStyle='#293f36';
+    for(const [i,[x,y,rx,ry]] of clusters.entries()){
+      const tint=brush.createLinearGradient(x,y-ry,x+.22,y+ry);
+      tint.addColorStop(0,light);tint.addColorStop(1,dark);
+      brush.fillStyle=tint;
+      brush.beginPath();
+      const lobes=11;
+      const contour=Array.from({length:lobes},(_,j)=>{
+        const t=j/lobes*Math.PI*2;
+        const r=.88+.15*Math.sin(j*3.57+i*3.1+style*1.71);
+        return [x+rx*r*Math.cos(t),y+ry*r*Math.sin(t)];
+      });
+      const [firstX,firstY]=contour[0],[lastX,lastY]=contour.at(-1);
+      brush.moveTo((lastX+firstX)/2,(lastY+firstY)/2);
+      contour.forEach(([a,b],j)=>{
+        const [c,d]=contour[(j+1)%lobes];
+        brush.quadraticCurveTo(a,b,(a+c)/2,(b+d)/2);
+      });
+      brush.closePath();brush.fill();brush.stroke();
+    }
+    return sprite;
+  });
 }
 function makeTerrainTexture(){
   const tile=document.createElement('canvas');
@@ -103,6 +185,7 @@ const illustratedFills={
 function makeScene(canvas) {
   const ctx=canvas.getContext('2d');
   const terrainTexture=makeTerrainTexture();
+  const forest=makeForest(), treeSprites=makeTreeSprites();
   const grainTile=document.createElement('canvas');
   grainTile.width=grainTile.height=128;
   const grainContext=grainTile.getContext('2d');
@@ -195,52 +278,18 @@ function makeScene(canvas) {
       ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
       ctx.drawImage(terrainTexture,0,0,900,1100);
       ctx.restore();
-      const canopy=illustrated?trees.flatMap(([x,y,r])=>{
-        const grove=[[x,y,r]];
-        if(r>6){
-          for(const [dx,dy,size] of [[-1.15,.44,.82],[.85,-.71,.88],[.56,1.14,.67]]){
-            const a=x+dx*r,b=y+dy*r;
-            if(!nearPath(a,b) && !inside(a,b,clearPolygon) && !archaeologicalSurfaces.some(poly=>inside(a,b,poly)))
-              grove.push([a,b,r*size]);
-          }
-        }
-        return grove;
-      }):trees;
-      canopy.sort((a,b)=>project(...a.slice(0,2))[1]-project(...b.slice(0,2))[1]).forEach(([x,y,r])=>{
-        const [px,py]=project(x,y);
-        if(illustrated){
-          const unit=r*scale;
-          const crown=['#3f675f','#537e70','#658d7c','#7b9c84'][Math.floor((x+y)/13)%4];
-          ctx.fillStyle='#31575139';
-          ctx.beginPath();
-          ctx.ellipse(px+unit*.32,py+unit*.21,unit*1.35,unit*.56,.2,0,Math.PI*2);
-          ctx.fill();
-          ctx.strokeStyle='#76533a';
-          ctx.lineWidth=Math.max(.65,scale*.75);
-          ctx.beginPath();
-          ctx.moveTo(px,py+unit*.15);
-          ctx.lineTo(px+unit*.09,py-unit*.68);
-          ctx.lineTo(px+unit*.39,py-unit*.94);
-          ctx.stroke();
-          ctx.fillStyle=crown;
-          ctx.strokeStyle='#2b4d47';
-          ctx.lineWidth=.72;
-          ctx.beginPath();
-          ctx.moveTo(px-unit*.77,py-unit*.55);
-          ctx.bezierCurveTo(px-unit*1.23,py-unit*.95,px-unit*.99,py-unit*1.28,px-unit*.63,py-unit*1.31);
-          ctx.bezierCurveTo(px-unit*.62,py-unit*1.77,px-unit*.08,py-unit*1.97,px+unit*.13,py-unit*1.65);
-          ctx.bezierCurveTo(px+unit*.64,py-unit*1.79,px+unit*.92,py-unit*1.4,px+unit*.73,py-unit*1.2);
-          ctx.bezierCurveTo(px+unit*1.18,py-unit*.98,px+unit*.87,py-unit*.53,px+unit*.53,py-unit*.55);
-          ctx.quadraticCurveTo(px+unit*.19,py-unit*.29,px-unit*.07,py-unit*.57);
-          ctx.quadraticCurveTo(px-unit*.34,py-unit*.35,px-unit*.77,py-unit*.55);
-          ctx.fill();ctx.stroke();
-          return;
-        }
-        ctx.fillStyle='#566c4550';ctx.beginPath();ctx.ellipse(px+r*scale*.35,py,r*scale*1.15,r*scale*.63,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#857856';ctx.fillRect(px-scale,py-r*scale*.8,2*scale,r*scale*.8);
-        ctx.fillStyle=r>8?'#81996d':'#90a477';ctx.beginPath();ctx.ellipse(px,py-r*scale*.92,r*scale*.83,r*scale*1.02,-.19,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#a5b983aa';ctx.beginPath();ctx.ellipse(px-r*scale*.19,py-r*scale*1.27,r*scale*.54,r*scale*.55,-.25,0,Math.PI*2);ctx.fill();
-      });
+      const canopy=[];
+      for(const tree of forest){
+        const [x,y]=project(tree.x,tree.y);
+        const size=tree.radius*scale;
+        if(x+size*1.7<0 || x-size*1.7>width || y+size*.8<0 || y-size*2.6>height)continue;
+        canopy.push({x,y,size,style:tree.style,aspect:tree.aspect});
+      }
+      canopy.sort((a,b)=>a.y-b.y);
+      for(const {x,y,size,style,aspect} of canopy){
+        const unit=size/43, horizontal=unit*aspect;
+        ctx.drawImage(treeSprites[style],x-73*horizontal,y-106*unit,160*horizontal,140*unit);
+      }
     }
     const hitAreas=[];
     const register=(site,poly,z=0)=>{
