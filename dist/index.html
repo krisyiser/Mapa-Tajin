@@ -59,7 +59,18 @@
 </div>
 </aside>
 <div class="controls" role="group" aria-label="Controles del mapa">
-  <button id="north" title="Volver al norte" aria-label="Volver al norte"><span aria-hidden="true">▲</span><small aria-hidden="true">N</small></button>
+  <button id="north" type="button" title="Volver al norte" aria-label="Volver al norte">
+    <svg class="compass" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="compass-dial" cx="24" cy="24" r="21.5"/>
+      <path class="compass-ticks" d="M24 4v2m0 36v2M4 24h2m36 0h2M10 10l1.5 1.5m25 25L38 38M38 10l-1.5 1.5m-25 25L10 38"/>
+      <g id="compassNeedle">
+        <path class="compass-south" d="M24 36l-4.7-12h9.4z"/>
+        <path class="compass-north" d="M24 12l4.7 12h-9.4z"/>
+        <circle class="compass-pivot" cx="24" cy="24" r="1.9"/>
+      </g>
+      <text class="compass-letter" id="compassLetter" x="24" y="7">N</text>
+    </svg>
+  </button>
   <div class="toolgroup" role="group" aria-label="Zoom"><button id="plus" title="Acercar" aria-label="Acercar">+</button><button id="minus" title="Alejar" aria-label="Alejar">−</button></div>
   <div class="toolgroup" role="group" aria-label="Girar el mapa"><button id="left" title="Girar a la izquierda" aria-label="Girar a la izquierda">↶</button><button id="right" title="Girar a la derecha" aria-label="Girar a la derecha">↷</button></div>
 </div>

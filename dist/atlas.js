@@ -131,7 +131,14 @@ function paint() {
     }
     occupied.push(box);
   }
-  get('#north span').style.transform='rotate('+camera.angle+'rad)';
+  const [centerX,centerY]=rendered.project(camera.cx,camera.cy);
+  const [northX,northY]=rendered.project(camera.cx,camera.cy-1);
+  const dx=northX-centerX,dy=northY-centerY;
+  const heading=Math.atan2(dx,-dy),length=Math.hypot(dx,dy)||1;
+  get('#compassNeedle').setAttribute('transform','rotate('+heading*180/Math.PI+' 24 24)');
+  const northLabel=get('#compassLetter');
+  northLabel.setAttribute('x',24+17*dx/length);
+  northLabel.setAttribute('y',24+17*dy/length);
   get('#minus').disabled=camera.zoom<=minZoom;
   get('#plus').disabled=camera.zoom>=maxZoom;
   const meters=[10,20,50,100,200,500].reduce((best,n)=>Math.abs(n*frame.scale-83)<Math.abs(best*frame.scale-83)?n:best,10);

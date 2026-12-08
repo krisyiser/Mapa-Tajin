@@ -84,8 +84,14 @@
 .controls>button,.toolgroup{border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
 .toolgroup button+button{border-top:1px solid var(--line)}
 .controls button:focus-visible{outline-offset:-4px}
-#north{gap:2px;align-content:center;line-height:1;color:var(--green);font-size:.9rem}
-#north small{font-size:.64rem;font-weight:800}
+#north{border-radius:50%;padding:0;color:var(--green)}
+.compass{display:block;width:41px;height:41px;overflow:visible}
+.compass-dial{fill:#f7f5e8;stroke:#87988b;stroke-width:.75}
+.compass-ticks{fill:none;stroke:#8a9a8e;stroke-width:.9;stroke-linecap:round}
+.compass-north{fill:#a84032}.compass-south{fill:#567569}
+.compass-pivot{fill:#fffdf5;stroke:#526b5c;stroke-width:.7}
+.compass-letter{fill:#9e372b;font:800 8.5px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#f7f5e8;stroke-width:2.9px}
+#north:hover .compass-dial{fill:#e9efdf}
 #mobilityToggle{
   display:flex;align-items:center;gap:6px;min-height:41px;margin-left:auto;padding:0 10px;
   background:#f8edcf;border:1px solid #ddc698;border-radius:9px;color:#58401e;font-size:.77rem;font-weight:740
