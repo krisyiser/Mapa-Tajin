@@ -9,11 +9,11 @@
 </head>
 <body>
 <main class="app">
-<canvas id="scene" aria-label="Mapa interactivo del núcleo monumental de El Tajín"></canvas>
+<canvas id="scene" tabindex="0" aria-describedby="mapKeys" aria-label="Mapa interactivo del núcleo monumental de El Tajín"></canvas>
 <div id="mobilityMarkers" aria-label="Señalamientos de movilidad" hidden></div>
 <div id="labels" aria-label="Monumentos en el mapa"></div>
-<header class="brand"><span>ATLAS ARQUEOLÓGICO</span><h1>El Tajín</h1><p>Papantla, Veracruz</p></header>
-<button id="mobilityToggle" type="button" aria-pressed="false" aria-controls="mobilityPanel">! <span>Movilidad</span></button>
+<header class="brand"><p>Zona arqueológica</p><h1>El Tajín</h1><span>Papantla, Veracruz</span></header>
+<button id="mobilityToggle" type="button" aria-pressed="false" aria-controls="mobilityPanel"><b aria-hidden="true">!</b> <span>Movilidad</span></button>
 <aside id="mobilityPanel" aria-label="Condiciones para la visita" hidden>
   <h2>Movilidad en el sitio</h2>
   <p>Señales orientativas. Consulta al INAH por un trayecto sin escalones y el estado de los senderos.</p>
@@ -23,23 +23,41 @@
   <a class="mobility-contact" href="https://lugares.inah.gob.mx/es/node/5407" target="_blank" rel="noopener">Información de visita del INAH</a>
 </aside>
 <aside class="explore" aria-label="Explorar el sitio">
-<div class="explore-head"><h2>Explorar el sitio</h2><button id="collapse" aria-expanded="true" aria-controls="exploreBody" aria-label="Contraer explorador">−</button></div>
+<button id="collapse" class="explore-head" type="button" aria-expanded="true" aria-controls="exploreBody">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
+  <span>Explorar lugares</span><span class="chevron" aria-hidden="true">⌃</span>
+</button>
 <div id="exploreBody">
-<label class="sr" for="query">Buscar monumento</label><input id="query" type="search" placeholder="Buscar monumento…">
-<div class="filters" aria-label="Filtrar monumentos"><button aria-pressed="true" data-filter="">Todos</button><button aria-pressed="false" data-filter="architecture">Edificios</button><button aria-pressed="false" data-filter="court">Canchas</button></div>
-<div id="places"></div>
+  <div class="search-box"><label class="sr" for="query">Buscar un lugar</label><input id="query" type="search" placeholder="Ej. Nichos, Edificio 16" autocomplete="off"><button id="clearSearch" type="button" aria-label="Borrar búsqueda" hidden>×</button></div>
+  <div class="filters" aria-label="Filtrar lugares"><button aria-pressed="true" data-filter="">Todos</button><button aria-pressed="false" data-filter="architecture">Edificios</button><button aria-pressed="false" data-filter="court">Canchas</button><button aria-pressed="false" data-filter="spaces">Conjuntos</button></div>
+  <p id="searchStatus" class="sr" role="status"></p>
+  <div id="places"></div>
 </div>
 </aside>
-<div class="controls" aria-label="Controles del mapa">
-<button id="north" title="Volver al norte" aria-label="Volver al norte"><span>↑</span><small>N</small></button>
-<div class="toolgroup"><button id="plus" title="Acercar" aria-label="Acercar">+</button><button id="minus" title="Alejar" aria-label="Alejar">−</button></div>
-<div class="toolgroup"><button id="left" title="Girar a la izquierda" aria-label="Girar a la izquierda">↶</button><button id="right" title="Girar a la derecha" aria-label="Girar a la derecha">↷</button></div>
-<button id="paths" title="Senderos visibles" aria-label="Senderos visibles" aria-pressed="true">···</button>
-<button id="home" title="Restablecer vista" aria-label="Restablecer vista">⌂</button>
+<div class="controls" role="group" aria-label="Controles del mapa">
+  <button id="north" title="Volver al norte" aria-label="Volver al norte"><span aria-hidden="true">▲</span><small aria-hidden="true">N</small></button>
+  <div class="toolgroup" role="group" aria-label="Zoom"><button id="plus" title="Acercar" aria-label="Acercar">+</button><button id="minus" title="Alejar" aria-label="Alejar">−</button></div>
+  <div class="toolgroup" role="group" aria-label="Girar el mapa"><button id="left" title="Girar a la izquierda" aria-label="Girar a la izquierda">↶</button><button id="right" title="Girar a la derecha" aria-label="Girar a la derecha">↷</button></div>
 </div>
+<div class="map-actions" role="group" aria-label="Vista del mapa">
+  <button id="home" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="2"/></svg>Vista general</button>
+  <button id="paths" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h8a3 3 0 0 1 0 6H8a3 3 0 1 0 0 6h8"/></svg>Senderos</button>
+</div>
+<p class="sr" id="mapKeys">Con el mapa enfocado, usa las flechas para moverlo, + y − para cambiar el zoom, y Q y E para girarlo.</p>
 <section class="card" id="details" hidden aria-live="polite"><button id="dismiss" class="x" aria-label="Cerrar ficha">×</button><div id="detailBody"></div></section>
-<footer class="mapfoot"><div class="scale" aria-label="Escala horizontal"><div id="scale"></div><span id="scaleText"></span></div><div class="credit"><span id="pathKey">Sendero · discontinuo donde es aproximado</span><span id="credit">Terreno INEGI · colores interpretativos</span><button id="sourceOpen">Fuentes</button></div></footer>
+<footer class="mapfoot"><div class="scale" aria-label="Escala horizontal"><div id="scale"></div><span id="scaleText"></span></div><div class="credit"><span id="pathKey">Sendero · discontinuo donde es aproximado</span><span id="credit">Terreno INEGI · colores interpretativos</span><button id="helpOpen">Ayuda</button><button id="sourceOpen">Fuentes</button></div></footer>
 </main>
+<dialog id="help" aria-labelledby="helpTitle">
+<form method="dialog"><button class="x" aria-label="Cerrar ayuda">×</button></form>
+<h2 id="helpTitle">Cómo explorar el mapa</h2>
+<dl class="map-help">
+<dt>Abrir un lugar</dt><dd>Toca su nombre en el mapa o búscalo en «Explorar lugares».</dd>
+<dt>Mover y acercar</dt><dd>Arrastra para moverte. Usa dos dedos, la rueda del ratón o los botones + y − para cambiar el zoom.</dd>
+<dt>Girar</dt><dd>Usa las flechas curvas. En una pantalla táctil también puedes girar con dos dedos.</dd>
+<dt>Volver al conjunto</dt><dd>«Vista general» regresa al punto de partida. La brújula orienta el mapa al norte.</dd>
+<dt>Antes de caminar</dt><dd>Abre «Movilidad» para ubicar escalinatas, desniveles y superficies irregulares.</dd>
+</dl>
+</dialog>
 <dialog id="sources"><form method="dialog"><button class="x" aria-label="Cerrar fuentes">×</button></form><h2>Fuentes y precisión</h2>
 <p><strong>Acabado ilustrado.</strong> La paleta de terracotas y verdes, los perfiles de tinta y el grano evocan las láminas de El Tajín de Jean Torton en <em>Los viajes de Alix</em>. El color es interpretativo.</p><p><strong>Superficies de 2023.</strong> Se cotejaron los números del plano con la ortofoto de 2006. Las superficies visibles se calcularon a partir de una muestra de la nube fotogramétrica de Laboratorio Mecate (UNAM), alineada mediante rasgos comunes. El apartado por lugar recoge la envolvente de la huella dibujada y el desnivel local visible, redondeados a metros. El dato puede incluir terreno o vegetación y mide el estado conservado. Los trazos discontinuos marcan huellas sin cobertura suficiente para analizar su alzado.</p><p><strong>Canchas 7–8 y 34–35.</strong> El pasillo central usa las medidas publicadas. Los flancos se dibujan con un perfil bajo y borde discontinuo. El ancho de cada flanco se estimó del plano y las alturas son ilustrativas. <strong>Edificios 21 y 36.</strong> En Maqueta se muestran formas aproximadas del relieve conservado, simplificadas a partir de tres curvas seleccionadas del levantamiento INAH de 1969–1970, cuya leyenda indica intervalos de 1 m. La cota inferior del dibujo es relativa y los dos intervalos representados no equivalen a la altura de los edificios. El borde discontinuo marca la incertidumbre de la huella. La vegetación impide distinguir con precisión el alzado original de estos edificios. Los muros secundarios sin cobertura suficiente se dibujan con línea discontinua.</p><p><strong>Al girar la maqueta.</strong> Los edificios, peldaños, alfardas, muros y superficies fotogramétricas comparten la misma proyección y prueba de profundidad. El contorno discontinuo identifica envolventes o detalles interpretativos. Cada tramo de escalera sigue un eje fijo en planta y sus descansos se apoyan en el basamento. Las esquinas de los muros de las Columnas y de la Gran Xicalcoliuhqui comparten los vértices de los tramos contiguos. Su alzado sigue siendo aproximado. En los basamentos interpretados a partir de fotogrametría, las coronas mantienen la orientación de la huella y conservan sus anchos y largos relativos. El apartado por lugar distingue las medidas documentadas de las aproximadas.</p><p><strong>Plaza del Arroyo.</strong> Los cuerpos, peldaños, alfardas y nichos de los edificios 16, 18, 19 y 20 se dibujan con geometría fija y oclusión por profundidad al rotar. La geometría usa las envolventes visibles de la fotogrametría. El ancho de las gradas, los perfiles de cornisa y los alzados de los recintos superiores son interpretativos. El borde discontinuo identifica la envolvente aproximada. Los senderos se funden con el espacio abierto de la plaza. Los fragmentos de piedra evocan el enlajado expuesto parcialmente. Su dibujo es ilustrativo.</p><p><strong>Gran Xicalcoliuhqui.</strong> El tramo recto se apoya en fotogrametría. El alzado de los retornos, las huellas interiores y el ritmo de los nichos son aproximados. El segundo par de huellas se identifica como posible cancha. Las texturas del patio y el color son interpretativos.</p><p><strong>Maqueta arquitectónica.</strong> Basamentos, taludes, terrazas y escalinatas interpretados a partir de planos, ortofotos y descripciones publicadas. La silueta de cada basamento se dibuja a partir de cortes propios de su superficie visible. Nichos, escalinatas y rastros de recintos se incorporan cuando están documentados. Su dibujo y su posición dentro de cada cara son interpretativos. Los cuerpos dibujados para los que no hay un recuento publicado son una simplificación gráfica. Los rasgos incompletos permanecen abiertos y los perímetros sin alzado verificable se indican en planta. Los volúmenes que proceden de planos topográficos o medidas publicadas se identifican en el apartado por lugar. Los desniveles conservados de las Columnas se estimaron con las curvas del levantamiento de 2019. Sus escalinatas, pórtico y huellas de los dos templos se muestran de forma esquemática. En Tajín Chico se emplean las medidas publicadas para A, B y C donde están disponibles. Los perfiles de cornisa, los colores y las dimensiones de los rasgos sin cota se interpretan en la maqueta. El Edificio I conserva las medidas publicadas de su basamento. La Pirámide de los Nichos usa una base de 36 × 36 m, siete cuerpos y una altura de referencia de 18 m, sin exageración vertical. Otra ficha del INAH publica 25 m. Los senderos continuos siguen los tramos distinguibles en la ortofoto INEGI de 2006 y en la vista aérea fotogramétrica UNAM de 2023. En el acceso sur, la línea discontinua marca los tramos aproximados bajo el arbolado. En el sector norte el trazo se desvanece al perderse la evidencia. Los anchos y la textura son aproximados. El botón Senderos visibles permite ocultar y mostrar su trazado. La vista no informa sobre accesos abiertos al público. Las sombras y la variación de textura del terreno se calculan a partir del modelo de elevación de 5 m del INEGI. Suavizan la lectura visual de laderas y terrazas. Las pendientes de los senderos requieren medición en sitio.</p>
 <ul><li><a href="https://www.mecate.esteticas.unam.mx/el-tajin.html" target="_blank" rel="noopener">Registro fotogramétrico del Laboratorio Mecate, UNAM</a></li><li><a href="https://lugares.inah.gob.mx/es/node/6134" target="_blank" rel="noopener">Ficha INAH con la estimación alternativa de 25 m</a></li><li><a href="https://historico.inah.gob.mx/images/zonas_arqueologicas/veracruz/tajin/20220408_plano_digital_tajin.pdf" target="_blank" rel="noopener">Plano histórico de circulación, INAH</a></li><li><a href="https://www.latinamericanstudies.org/tajin/el-tajin.pdf#page=2" target="_blank" rel="noopener">Levantamiento de Krotser y Krotser</a></li><li><a href="https://lugares.inah.gob.mx/sites/default/files/zonasf/193_tajin.pdf" target="_blank" rel="noopener">Croquis oficial del INAH</a></li><li><a href="https://www.sev.gob.mx/servicios/publicaciones/serie_raices/Libro_Tajin.pdf#page=18" target="_blank" rel="noopener">Plano de Sara Ladrón de Guevara</a></li><li><a href="https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=889463272946" target="_blank" rel="noopener">Ortofoto INEGI F14D75c2 · 1 m · febrero de 2006</a></li><li><a href="https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=702825346621" target="_blank" rel="noopener">Modelo de terreno INEGI F14D75C2 · 5 m</a></li></ul>

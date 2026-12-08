@@ -6,7 +6,10 @@ const home = {cx:458,cy:493,zoom:1,angle:-.48};
 let camera={...home}, active=null, filter='', frame=null;
 let framePending=false, showPaths=true, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
-const compactScreen=matchMedia('(max-width:680px)');
+const featuredNames=['Pirámide de los Nichos','Plaza del Arroyo','Juego de Pelota Sur','Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'];
+const featured=new Set(featuredNames);
+let returnFocus=null;
+const compactScreen=matchMedia('(max-width:740px)');
 const mobility=createMobility(point=>{
   if(mobility.visible){
     active=null;
@@ -20,7 +23,9 @@ const mobility=createMobility(point=>{
 });
 function matches() {
   const term=normalize(get('#query').value.trim());
-  return sites.filter(site=>(!filter || categories[site.type][2]===filter) && normalize(site.name+' '+site.type).includes(term));
+  return sites.filter(site=>(!filter ||
+    (filter==='spaces'?['Plaza','Conjunto'].includes(site.type):(filter==='architecture'?['Edificio','Pirámide'].includes(site.type):categories[site.type][2]===filter))) &&
+    term.split(/\s+/).every(word=>normalize(site.name+' '+site.type).includes(word)));
 }
 function normalize(value) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -28,24 +33,16 @@ function normalize(value) {
 function paint() {
   framePending=false;
   const width=canvas.clientWidth, height=canvas.clientHeight, mobile=compactScreen.matches;
-  const base=Math.min((width-(mobile?18:270))/550,(height-(mobile?125:100))/630);
+  const base=Math.min((width-(mobile?24:318))/550,(height-(mobile?122:100))/630);
   const grecaFocus=active?.name==='Gran Xicalcoliuhqui';
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
-    anchorX:width/2+(mobile?0:grecaFocus?162:102),
-    anchorY:height/2+(mobile?grecaFocus?-18:30:grecaFocus?-38:0)};
+    anchorX:width/2+(mobile?-12:grecaFocus?175:131),
+    anchorY:height/2+(mobile?(active?-Math.min(110,height*.16):14):grecaFocus?-38:0)};
   const found=mobility.visible?sites:matches();
-  const visible=new Set(found);
-  for(const court of studiedCourts){
-    const banks=court.bankNumbers.map(number=>buildingSites.find(site=>site.name==='Edificio '+number));
-    if(visible.has(court) || banks.includes(active)){
-      visible.add(court);
-      banks.forEach(site=>visible.add(site));
-    }
-  }
-  const rendered=scene.draw(frame,[...visible],active,showPaths);
+  const rendered=scene.draw(frame,sites,active,showPaths);
   hitSite=mobility.visible?()=>null:rendered.hit;
   const occupied=[];
-  const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
+  const order=[...new Set([active,...found.filter(site=>featured.has(site.name)),...found].filter(Boolean))];
   pins.forEach(pin=>{pin.hidden=true;});
   mobility.plot(rendered.project,width,height);
   for(const site of mobility.visible?[]:order){
@@ -53,8 +50,8 @@ function paint() {
     if(site.detailOnly && camera.zoom<2.45 && site!==active) continue;
     const pin=pins.get(site);
     const [x,y]=rendered.locate(site);
-    const left=mobile?12:270;
-    if(x<14 || y<40 || x>(width-22) || y>(height-28)) continue;
+    const left=mobile?12:315;
+    if(x<14 || y<(mobile?112:58) || x>(width-24) || y>(height-30)) continue;
     pin.hidden=false;
     pin.classList.toggle('active',site===active);
     pin.classList.remove('compact');
@@ -75,20 +72,52 @@ function redraw() {
   if(!framePending) { framePending=true;requestAnimationFrame(paint); }
 }
 function renderList() {
+  const scroll=places.scrollTop;
   places.replaceChildren();
   const found=matches();
-  for(const site of found){
-    const button=document.createElement('button');
-    button.className='place'+(active===site?' active':'');
-    button.style.setProperty('--point',categories[site.type][0]);
-    const dot=document.createElement('span');dot.className='dot';dot.setAttribute('aria-hidden','true');
-    button.append(dot,site.name);
-    button.addEventListener('click',()=>select(site,true));
-    places.append(button);
+  const searching=Boolean(get('#query').value.trim());
+  get('#clearSearch').hidden=!searching;
+  get('#searchStatus').textContent=searching || filter
+    ? found.length===1?'1 lugar encontrado':found.length+' lugares encontrados' : '';
+  function appendGroup(group,title,summary){
+    if(!group.length)return;
+    if(title){
+      const heading=document.createElement('h3');
+      heading.textContent=title;places.append(heading);
+    }
+    for(const site of group){
+      const button=document.createElement('button');
+      button.className='place'+(active===site?' active':'');
+      if(active===site)button.setAttribute('aria-current','true');
+      button.style.setProperty('--point',categories[site.type][0]);
+      const dot=document.createElement('span');dot.className='dot';dot.setAttribute('aria-hidden','true');
+      dot.textContent=categories[site.type][1];
+      const name=document.createElement('span');name.className='place-name';name.textContent=site.name;
+      const label=document.createElement('span');label.className='place-label';label.append(name);
+      if(summary){
+        const type=document.createElement('small');type.textContent=site.type;label.append(type);
+      }
+      const arrow=document.createElement('span');arrow.className='place-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
+      button.append(dot,label,arrow);
+      button.addEventListener('click',()=>{
+        returnFocus=()=>compactScreen.matches?get('#collapse'):[...places.querySelectorAll('.place')].find(row=>row.querySelector('.place-name').textContent===site.name);
+        select(site,true);
+        get('#detailBody h2').focus({preventScroll:true});
+      });
+      places.append(button);
+    }
+  }
+  if(searching || filter)appendGroup(found);
+  else{
+    appendGroup(featuredNames.map(name=>found.find(site=>site.name===name)),'Para empezar',true);
+    appendGroup(found.filter(site=>!featured.has(site.name)),'Más lugares');
   }
   if(!found.length){
-    const empty=document.createElement('p');empty.className='empty';empty.textContent='No se encontraron monumentos.';places.append(empty);
+    const empty=document.createElement('p');empty.className='empty';
+    empty.textContent='No encontramos lugares. Prueba con otro nombre o elige «Todos».';
+    places.append(empty);
   }
+  places.scrollTop=scroll;
   redraw();
 }
 function select(site, focus=false) {
@@ -96,7 +125,9 @@ function select(site, focus=false) {
   const detail=get('#details'), body=get('#detailBody');
   detail.hidden=!site;
   body.replaceChildren();
+  detail.scrollTop=0;
   if(site){
+    detail.style.setProperty('--point',categories[site.type][0]);
     const [description,highlight,approximation]=visitorCards[site.name];
     const title=document.createElement('h2');title.textContent=site.name;title.tabIndex=-1;
     const intro=document.createElement('p');intro.textContent=description;
@@ -142,7 +173,7 @@ function select(site, focus=false) {
       }
       if(site.type==='Pirámide'){
         camera.angle=.47;
-        camera.zoom=Math.max(camera.zoom,compactScreen.matches?4.5:5.2);
+        camera.zoom=Math.max(camera.zoom,compactScreen.matches?4.5:5);
       }
       if(compactScreen.matches) collapse(true);
     }
@@ -151,16 +182,18 @@ function select(site, focus=false) {
 }
 function collapse(value) {
   get('#exploreBody').hidden=value;
-  get('#collapse').textContent=value?'+':'−';
   get('#collapse').setAttribute('aria-expanded',String(!value));
-  get('#collapse').setAttribute('aria-label',value?'Expandir explorador':'Contraer explorador');
 }
 for(const site of sites){
   const pin=document.createElement('button');pin.className='pin';pin.hidden=true;
   pin.style.setProperty('--point',categories[site.type][0]);pin.setAttribute('aria-label',site.name);
   const icon=document.createElement('i');icon.textContent=categories[site.type][1];icon.setAttribute('aria-hidden','true');
   const name=document.createElement('span');name.textContent=site.name;
-  pin.append(icon,name);pin.addEventListener('click',()=>select(site));labels.append(pin);pins.set(site,pin);
+  pin.append(icon,name);pin.addEventListener('click',()=>{
+    returnFocus=()=>pin.hidden?canvas:pin;
+    select(site,true);
+    get('#detailBody h2').focus({preventScroll:true});
+  });labels.append(pin);pins.set(site,pin);
 }
 function worldDelta(dx,dy) {
   const {angle,scale}=frame;
@@ -187,9 +220,35 @@ function local(clientX,clientY){
   const rect=canvas.getBoundingClientRect();
   return {x:clientX-rect.left,y:clientY-rect.top};
 }
-get('#query').addEventListener('input',renderList);
-get('#collapse').onclick=()=>collapse(!get('#exploreBody').hidden);
-get('#dismiss').onclick=()=>select(null);
+get('#query').addEventListener('input',()=>{places.scrollTop=0;renderList();});
+get('#query').addEventListener('keydown',event=>{
+  if(event.key==='Enter')places.querySelector('.place')?.click();
+});
+get('#clearSearch').onclick=()=>{
+  get('#query').value='';places.scrollTop=0;renderList();get('#query').focus();
+};
+get('#collapse').onclick=()=>{
+  const opening=get('#exploreBody').hidden;
+  if(opening && compactScreen.matches)select(null);
+  collapse(!opening);
+};
+function closePlace(){
+  select(null);
+  (returnFocus?.()??canvas).focus({preventScroll:true});
+  returnFocus=null;
+}
+get('#dismiss').onclick=closePlace;
+get('#helpOpen').onclick=()=>get('#help').showModal();
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && active && !document.querySelector('dialog[open]'))closePlace();
+});
+canvas.addEventListener('keydown',event=>{
+  if(!frame)return;
+  const actions={ArrowUp:()=>pan(0,50),ArrowDown:()=>pan(0,-50),ArrowLeft:()=>pan(50,0),ArrowRight:()=>pan(-50,0),
+    '+':()=>zoom(1.25),'=':()=>zoom(1.25),'-':()=>zoom(.8),q:()=>get('#left').click(),e:()=>get('#right').click()};
+  const action=actions[event.key];
+  if(action){event.preventDefault();action();}
+});
 get('#sourceOpen').onclick=()=>{
   const dialog=get('#sources');
   const catalog=get('#sourceCatalog');
@@ -233,9 +292,15 @@ get('#paths').onclick=()=>{
   get('#paths').setAttribute('aria-pressed',String(showPaths));
   redraw();
 };
-get('#home').onclick=()=>{camera={...home};select(null);};
+get('#home').onclick=()=>{
+  if(mobility.visible)get('#mobilityToggle').click();
+  filter='';get('#query').value='';
+  document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.filter==='')));
+  places.scrollTop=0;camera={...home};select(null);
+  if(compactScreen.matches)collapse(true);
+};
 document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
-  filter=button.dataset.filter;
+  filter=button.dataset.filter;places.scrollTop=0;
   document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
   if(active && !matches().includes(active)) select(null); else renderList();
 });
@@ -259,7 +324,19 @@ canvas.addEventListener('pointermove',e=>{
   if(other){
     const oldDistance=Math.hypot(before.x-other.x,before.y-other.y);
     const newDistance=Math.hypot(after.x-other.x,after.y-other.y);
-    if(oldDistance>7 && newDistance>7) zoom(newDistance/oldDistance,{x:(after.x+other.x)/2,y:(after.y+other.y)/2});
+    if(oldDistance>7 && newDistance>7){
+      const midpoint={x:(after.x+other.x)/2,y:(after.y+other.y)/2};
+      const previousBearing=Math.atan2(before.y-other.y,before.x-other.x);
+      const bearing=Math.atan2(after.y-other.y,after.x-other.x);
+      zoom(newDistance/oldDistance,midpoint);
+      const [offsetX,offsetY]=worldDelta(midpoint.x-frame.anchorX,midpoint.y-frame.anchorY);
+      const delta=bearing-previousBearing;
+      const cos=Math.cos(delta),sin=Math.sin(delta);
+      camera.cx+=offsetX-(cos*offsetX+sin*offsetY);
+      camera.cy+=offsetY-(-sin*offsetX+cos*offsetY);
+      camera.angle=(camera.angle+delta)%(2*Math.PI);
+      pan((after.x-before.x)/2,(after.y-before.y)/2);
+    }
   }else if(before.rotate){
     camera.angle+=(after.x-before.x)*.009;redraw();
   }else pan(after.x-before.x,after.y-before.y);
@@ -270,7 +347,7 @@ for(const eventName of ['pointerup','pointercancel','lostpointercapture'])canvas
   if(eventName==='pointerup' && pointer && !pointer.moved && !pointer.rotate){
     const point=local(e.clientX,e.clientY);
     const site=hitSite(point.x,point.y);
-    if(site) select(site);
+    if(site){returnFocus=()=>canvas;select(site,true);}
   }
   pointers.delete(e.pointerId);
   if(!pointers.size)canvas.classList.remove('dragging');
