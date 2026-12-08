@@ -164,3 +164,15 @@ dialog{max-height:85dvh}
   .map-loader.map-ready,.loading-tier{animation:none}
   .loading-tier,.loading-tier:last-child{opacity:1}
 }
+
+.card .visit-status{display:inline-block;margin:1px 0 3px;padding:4px 8px;border-radius:7px;
+  background:#f8e8cf;color:#63401d;font-weight:740}
+.card.ticket-card{max-height:55dvh}
+.ticket-info section{margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}
+.ticket-info h3{font-size:.91rem;margin:0}
+.ticket-info ul{padding-left:19px;margin:5px 0 0;font-size:.85rem;line-height:1.4}
+.ticket-info li+li{margin-top:4px}
+.ticket-prices{display:grid;gap:4px;margin:5px 0}
+.ticket-prices div{display:flex;justify-content:space-between;gap:12px;font-size:.85rem}
+.ticket-prices dd{margin:0;font-weight:740;white-space:nowrap}
+@media(max-width:740px){.card.ticket-card{max-height:49dvh}}

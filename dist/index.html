@@ -65,6 +65,34 @@
 </div>
 <p class="sr" id="mapKeys">Con el mapa enfocado, usa las flechas para moverlo, + y − para cambiar el zoom, y Q y E para girarlo.</p>
 <section class="card" id="details" hidden aria-live="polite"><button id="dismiss" class="x" aria-label="Cerrar ficha">×</button><div id="detailBody"></div></section>
+<template id="ticketInfo">
+  <div class="ticket-info">
+    <section>
+      <h3>Horario de la zona arqueológica</h3>
+      <p>Lunes a domingo, de <strong>9:00 a 18:00</strong>. Último acceso a las <strong>17:00</strong>.</p>
+    </section>
+    <section>
+      <h3>Entrada por persona</h3>
+      <dl class="ticket-prices">
+        <div><dt>Visitantes nacionales</dt><dd>$105 MXN</dd></div>
+        <div><dt>Visitantes extranjeros</dt><dd>$210 MXN</dd></div>
+      </dl>
+      <p>Consulta en taquilla los descuentos para estudiantes, docentes y personas con credencial INAPAM. La cámara profesional tiene una cuota adicional.</p>
+    </section>
+    <section>
+      <h3>Antes de entrar</h3>
+      <ul>
+        <li>Lleva calzado con buen agarre y protección solar.</li>
+        <li>Usa los senderos señalados. Consulta «Movilidad» si necesitas evitar escalones o superficies irregulares.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Restricciones de ingreso</h3>
+      <p>Está prohibido ingresar con alimentos o mascotas y fumar dentro de la zona.</p>
+    </section>
+    <p class="visit-note">Horarios y tarifas consultados el 7 de diciembre de 2026. Pueden cambiar.</p>
+  </div>
+</template>
 <footer class="mapfoot"><div class="scale" aria-label="Escala horizontal"><div id="scale"></div><span id="scaleText"></span></div><div class="credit"><span id="pathKey">Acceso sur · recorrido orientativo</span><span id="credit">Terreno INEGI · colores interpretativos</span><button id="helpOpen">Ayuda</button><button id="sourceOpen">Fuentes</button></div></footer>
 </main>
 <dialog id="help" aria-labelledby="helpTitle">

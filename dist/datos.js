@@ -7,16 +7,18 @@ const visitorPlan=['Plano superior del Museo de Sitio · INAH','https://lugares.
 const routePlan=['Plano del acceso turístico · INAH','https://historico.inah.gob.mx/images/zonas_arqueologicas/veracruz/tajin/20220408_plano_digital_tajin.pdf'];
 const arrivalSketch=['Croquis de llegada, estacionamiento y sanitarios · INAH','https://lugares.inah.gob.mx/sites/default/files/zonasf/193_tajin.pdf'];
 const accessSites=[
-  {name:'Estacionamiento',type:'Servicios',center:[437,1178],shapes:[],measured:parkingArea,access:'parking',
+  {name:'Estacionamiento',type:'Servicios',center:[437,1178],shapes:[],measured:parkingArea,access:'parking',locationOnly:true,
     refs:[arrivalSketch,orthoReference]},
-  {name:'Museo de Sitio',type:'Servicios',center:[418,1071],shapes:[],measured:visitorCampus.roofs.find(roof=>roof.service==='museum').poly,access:'museum',
+  {name:'Museo de Sitio',type:'Servicios',center:[418,1071],shapes:[],measured:visitorCampus.roofs.find(roof=>roof.service==='museum').poly,access:'museum',visitStatus:'Cerrado temporalmente',
     refs:[visitorPlan,arrivalSketch,orthoReference,
+      ['Estado de apertura del museo · Sistema de Información Cultural','https://sic.cultura.gob.mx/ficha.php?table=museo&table_id=601'],
+      ['Trabajos de rehabilitación del Museo de Sitio · INAH','https://www.inah.gob.mx/boletines/reabriran-los-museos-de-sitio-de-el-tajin-y-fuerte-de-san-juan-de-ulua-en-veracruz-con-inversion-de-6-5-millones'],
       ['Autoría del Museo de Sitio · INAH','https://www.inah.gob.mx/museos/256-museo-de-sitio-de-el-tajin'],
       ['Plantas y cortes del conjunto · Biblioteca UNAM','https://tesiunamdocumentos.dgb.unam.mx/ptd2009/mayo/0643651/0643651.pdf#page=38']]},
-  {name:'Baños',type:'Servicios',center:[372,1091],shapes:[],measured:visitorCampus.roofs.find(roof=>roof.service==='restrooms').poly,access:'restrooms',
+  {name:'Baños',type:'Servicios',center:[372,1091],shapes:[],measured:visitorCampus.roofs.find(roof=>roof.service==='restrooms').poly,access:'restrooms',locationOnly:true,
     refs:[visitorPlan,arrivalSketch]},
   {name:'Taquilla',type:'Servicios',center:[391,1084],shapes:[],measured:visitorCampus.booth.poly,access:'ticket',
-    refs:[visitorPlan,routePlan,orthoReference]},
+    refs:[['Horarios, tarifas y reglamento · INAH','https://lugares.inah.gob.mx/es/node/5407'],visitorPlan,routePlan,orthoReference]},
   {name:'Puente de acceso',type:'Acceso',center:[443,853.5],shapes:[],measured:bridgeFootprint,access:'bridge',
     refs:[routePlan,['Recorrido y puente hacia la Plaza del Arroyo · Anales de Antropología, UNAM','https://repositorio.unam.mx/contenidos/38341'],orthoReference]}
 ];

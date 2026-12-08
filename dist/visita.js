@@ -1,8 +1,6 @@
 const visitorCards = {
-  'Estacionamiento': ['Desde el estacionamiento, sal por el lado oeste y toma el camino claro hacia el conjunto del museo. La taquilla está junto al corredor central.', 'Después de la taquilla, continúa por el mismo corredor hacia el norte. El puente está antes de entrar a la Plaza del Arroyo.', 'El perímetro, el trazado de los cajones y el enlace peatonal son aproximados.'],
-  'Museo de Sitio': ['Teodoro González de León diseñó el Museo de Sitio. El ala curva de exposiciones se abre hacia un corredor que organiza el conjunto y conduce a la zona arqueológica. La taquilla y los servicios quedan al otro lado.', 'Fíjate en el contraste entre la curva de las salas, el ritmo de los pórticos del corredor y el arco de la plaza de artesanías hacia el estacionamiento.', 'Las alturas, los detalles de cubierta y el punto de salida son aproximados.'],
-  'Baños': ['El plano del INAH ubica los sanitarios en el ala de servicios, del mismo lado del corredor que la taquilla.', 'Vuelve al corredor central para encontrar la taquilla. Desde allí, sigue el camino claro hacia el puente de acceso.', 'El acceso exterior y la distribución dibujada del ala son orientativos.'],
-  'Taquilla': ['La taquilla está en el conjunto de atención al visitante, junto al Museo de Sitio. Desde el corredor central sale el camino hacia la zona arqueológica.', 'En la maqueta, el ala curva del museo queda al otro lado del corredor. Sigue el camino empedrado hacia el puente.', 'La cubierta, la altura y los detalles exteriores se muestran de forma aproximada.'],
+  'Museo de Sitio': ['Teodoro González de León diseñó el Museo de Sitio. El ala curva de exposiciones se abre hacia un corredor que organiza el conjunto y conduce a la zona arqueológica. La taquilla está al otro lado del corredor y atiende el acceso a la zona arqueológica.', 'Fíjate en el contraste entre la curva de las salas, el ritmo de los pórticos del corredor y el arco de la plaza de artesanías hacia el estacionamiento.', 'Las alturas, los detalles de cubierta y el punto de salida son aproximados.'],
+  'Taquilla': ['Aquí se compran los boletos para visitar la zona arqueológica de El Tajín. La taquilla está junto al corredor del museo.'],
   'Puente de acceso': ['Este pequeño puente cruza el arroyo en el camino que llega al conjunto de la Plaza del Arroyo desde la taquilla.', 'El pavimento claro te permite seguir el acceso desde el museo hasta la plaza.', 'La ubicación puntual, el pavimento y los detalles del puente son orientativos.'],
   'Pirámide de los Nichos': ['En esta pirámide, los nichos, pequeños huecos rectangulares, dan ritmo a siete niveles escalonados. El recuento tradicional de 365 ha dado pie a una posible relación con el año solar.', 'Mira cómo el borde de piedra que sobresale sobre cada hilera deja los nichos en sombra. La gran escalinata mira al este.'],
   'Plaza del Arroyo': ['Cuatro edificios monumentales enmarcan esta plaza del antiguo sector ceremonial. El espacio abierto permite apreciar cómo cada fachada organiza de manera distinta sus escalinatas y niveles.', 'Compara el Edificio 16 al norte con el 19 al sur. En la plaza quedan expuestas algunas lajas, piedras planas del antiguo piso.'],
@@ -45,9 +43,7 @@ const visitorCards = {
 };
 
 const visitorConnections = {
-  'Estacionamiento': 'Taquilla',
   'Museo de Sitio': 'Taquilla',
-  'Baños': 'Taquilla',
   'Taquilla': 'Puente de acceso',
   'Puente de acceso': 'Plaza del Arroyo',
   'Pirámide de los Nichos': 'Edificio 11',
