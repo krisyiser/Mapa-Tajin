@@ -3,6 +3,7 @@ const get = selector => document.querySelector(selector);
 const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
 const home = {cx:458,cy:493,zoom:1,angle:-.48,framing:'overview'};
+const minZoom=home.zoom,maxZoom=5;
 let camera={...home}, active=null, filter='', frame=null;
 let firstPaint=true, framePending=false, hitSite=()=>null, latestScene=null;
 const pins=new Map(), pointers=new Map();
@@ -92,6 +93,8 @@ function paint() {
     occupied.push(box);
   }
   get('#north span').style.transform='rotate('+camera.angle+'rad)';
+  get('#minus').disabled=camera.zoom<=minZoom;
+  get('#plus').disabled=camera.zoom>=maxZoom;
   const meters=[10,20,50,100,200,500].reduce((best,n)=>Math.abs(n*frame.scale-83)<Math.abs(best*frame.scale-83)?n:best,10);
   get('#scale').style.width=(meters*frame.scale)+'px';
   get('#scaleText').textContent=meters+' m';
@@ -256,19 +259,25 @@ function worldDelta(dx,dy) {
   const v=dx/scale,w=dy/scale/.67,c=Math.cos(angle),s=Math.sin(angle);
   return [c*v+s*w,-s*v+c*w];
 }
+function constrainCenter(){
+  camera.cx=Math.min(900,Math.max(0,camera.cx));
+  camera.cy=Math.min(1215,Math.max(50,camera.cy));
+}
 function pan(dx,dy) {
   const [x,y]=worldDelta(dx,dy);
-  camera.cx=Math.min(900,Math.max(0,camera.cx-x));
-  camera.cy=Math.min(1215,Math.max(50,camera.cy-y));
+  camera.cx-=x;camera.cy-=y;
+  constrainCenter();
   redraw();
 }
 function zoom(ratio,point) {
   const previous=camera.zoom;
-  camera.zoom=Math.max(.57,Math.min(5,camera.zoom*ratio));
+  const next=previous*ratio;
+  camera.zoom=next<=minZoom+1e-9?minZoom:Math.min(maxZoom,next);
   if(point && camera.zoom!==previous){
     const scaleChange=1-previous/camera.zoom;
     const [x,y]=worldDelta((point.x-frame.anchorX)*scaleChange,(point.y-frame.anchorY)*scaleChange);
     camera.cx+=x;camera.cy+=y;
+    constrainCenter();
   }
   redraw();
 }

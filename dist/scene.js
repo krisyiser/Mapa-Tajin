@@ -104,6 +104,26 @@ function makeForest() {
   return forest;
 }
 
+// The outer forest supplies visual context beyond the modeled archaeological crop.
+function surroundingForest(left,top,right,bottom,visit){
+  const cell=22;
+  for(let row=Math.floor(top/cell);row<=Math.floor(bottom/cell);row++){
+    for(let col=Math.floor(left/cell);col<=Math.floor(right/cell);col++){
+      let seed=(Math.imul(col,1597334677)^Math.imul(row,3812015801)^0x24b78561)>>>0;
+      const random=()=>{
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        return seed/4294967296;
+      };
+      const count=random()<.43?2:1;
+      for(let i=0;i<count;i++){
+        const x=(col+random())*cell,y=(row+random())*cell;
+        if(x>=7 && x<=893 && y>=7 && y<=1232)continue;
+        visit({x,y,radius:6+random()*10,style:Math.floor(random()*12),aspect:.85+random()*.28});
+      }
+    }
+  }
+}
+
 function makeTreeSprites() {
   const greens=[
     ['#345748','#599166'],['#365e53','#6d9a77'],['#476443','#849d60'],
@@ -178,7 +198,9 @@ function makeTerrainTexture(){
     const tone=contrast<0?[44,61,52]:[255,231,175];
     const offset=(y*w+x)*4;
     data.data.set(tone,offset);
-    data.data[offset+3]=Math.round(255*Math.min(.53,Math.abs(contrast)+Math.min(.10,Math.abs(z-131)/600)));
+    const edge=Math.min(x,w-1-x,y,h-1-y);
+    const t=Math.min(1,edge/33);
+    data.data[offset+3]=Math.round(255*t*t*(3-2*t)*Math.min(.53,Math.abs(contrast)+Math.min(.10,Math.abs(z-131)/600)));
   }
   ctx.putImageData(data,0,0);
   return tile;
@@ -259,12 +281,7 @@ function makeScene(canvas) {
       if(stroke){ctx.lineWidth=line;ctx.strokeStyle=stroke;ctx.stroke();}
     }
     const [ox,oy]=project(0,0);
-    ctx.save();
-    ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
-    ctx.fillStyle='#93aa98';
-    ctx.shadowColor='#4a5a3c3b';ctx.shadowBlur=26;ctx.shadowOffsetY=12;
-    ctx.fillRect(0,0,900,1240);ctx.shadowColor='transparent';
-    ctx.restore();
+    ctx.fillStyle='#93aa98';ctx.fillRect(0,0,width,height);
     {
       shape(clearPolygon,'#d7dbb2',0,illustrated?'#8b8a61':null,.85);
       ctx.save();
@@ -304,12 +321,19 @@ function makeScene(canvas) {
       ctx.drawImage(terrainTexture,0,0,900,1100);
       ctx.restore();
       const canopy=[];
-      for(const tree of forest){
+      function addTree(tree){
         const [x,y]=project(tree.x,tree.y);
         const size=tree.radius*scale;
-        if(x+size*1.7<0 || x-size*1.7>width || y+size*.8<0 || y-size*2.6>height)continue;
+        if(x+size*1.7<0 || x-size*1.7>width || y+size*.8<0 || y-size*2.6>height)return;
         canopy.push({x,y,size,style:tree.style,aspect:tree.aspect});
       }
+      forest.forEach(addTree);
+      const corners=[[0,0],[width,0],[width,height],[0,height]].map(([x,y])=>{
+        const u=(x-anchorX)/scale,v=(y-anchorY)/(scale*tilt);
+        return [cx+c*u+s*v,cy-s*u+c*v];
+      });
+      const xs=corners.map(([x])=>x),ys=corners.map(([,y])=>y);
+      surroundingForest(Math.min(...xs)-64,Math.min(...ys)-64,Math.max(...xs)+64,Math.max(...ys)+64,addTree);
       canopy.sort((a,b)=>a.y-b.y);
       for(const {x,y,size,style,aspect} of canopy){
         const unit=size/43, horizontal=unit*aspect;

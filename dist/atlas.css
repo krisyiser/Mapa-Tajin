@@ -176,3 +176,5 @@ dialog{max-height:85dvh}
 .ticket-prices div{display:flex;justify-content:space-between;gap:12px;font-size:.85rem}
 .ticket-prices dd{margin:0;font-weight:740;white-space:nowrap}
 @media(max-width:740px){.card.ticket-card{max-height:49dvh}}
+
+.controls button:disabled{cursor:default;color:#556458;opacity:.62}
