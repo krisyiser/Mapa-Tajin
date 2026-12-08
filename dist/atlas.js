@@ -277,12 +277,19 @@ get('#collapse').onclick=()=>{
   if(opening && active)select(null);
   collapse(!opening);
 };
-function closePlace(){
+function closePlace(restoreFocus=true){
   select(null);
-  (returnFocus?.()??canvas).focus({preventScroll:true});
+  if(restoreFocus)(returnFocus?.()??canvas).focus({preventScroll:true});
   returnFocus=null;
 }
-get('#dismiss').onclick=closePlace;
+get('#dismiss').onclick=()=>closePlace();
+document.addEventListener('click',event=>{
+  if(get('#details').hidden)return;
+  const path=event.composedPath();
+  // Canvas taps are resolved after hit testing, so dragging never dismisses the card.
+  if([canvas,get('#details'),get('#labels'),get('#exploreBody'),get('.controls')].some(element=>path.includes(element)))return;
+  closePlace(false);
+});
 get('#helpOpen').onclick=()=>get('#help').showModal();
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape' || document.querySelector('dialog[open]'))return;
@@ -385,6 +392,7 @@ for(const eventName of ['pointerup','pointercancel','lostpointercapture'])canvas
     const point=local(e.clientX,e.clientY);
     const site=hitSite(point.x,point.y);
     if(site){returnFocus=()=>canvas;select(site,true);}
+    else if(!get('#details').hidden)closePlace(false);
   }
   pointers.delete(e.pointerId);
   if(!pointers.size)canvas.classList.remove('dragging');
