@@ -2,7 +2,7 @@
 const get = selector => document.querySelector(selector);
 const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
-const home = {cx:458,cy:493,zoom:1,angle:-.48};
+const home = {cx:458,cy:493,zoom:1,angle:-.48,framing:'overview'};
 let camera={...home}, active=null, filter='', frame=null;
 let firstPaint=true, framePending=false, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
@@ -19,6 +19,7 @@ const mobility=createMobility(point=>{
   }
   if(point){
     [camera.cx,camera.cy]=point;
+    camera.framing='overview';
     camera.zoom=Math.max(camera.zoom,2.45);
   }
   redraw();
@@ -36,10 +37,12 @@ function paint() {
   framePending=false;
   const width=canvas.clientWidth, height=canvas.clientHeight, mobile=compactScreen.matches;
   const base=Math.min((width-24)/550,(height-(mobile?122:100))/630);
-  const grecaFocus=active?.name==='Gran Xicalcoliuhqui';
+  const focusOffset=mobile
+    ? camera.framing==='overview'?14:-Math.min(110,height*.16)
+    : camera.framing==='greca'?-38:0;
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
     anchorX:width/2+(mobile?-12:0),
-    anchorY:height/2+(mobile?(active?-Math.min(110,height*.16):14):grecaFocus?-38:0)};
+    anchorY:height/2+focusOffset};
   const found=mobility.visible?sites:matches();
   const rendered=scene.draw(frame,sites,active);
   hitSite=mobility.visible?()=>null:rendered.hit;
@@ -208,6 +211,7 @@ function select(site, focus=false) {
   }
   if(site && focus){
     [camera.cx,camera.cy]=site.center;
+    camera.framing=site.name==='Gran Xicalcoliuhqui'?'greca':'place';
     camera.zoom=Math.max(camera.zoom,site.detailOnly || site.surface ? 2.8 : complexes[site.name]?2.45:1.45);
     if(['Tajín Chico','Conjunto de las Columnas','Edificio de las Pinturas','Gran Xicalcoliuhqui'].includes(site.name)){
       camera.zoom=site.type==='Conjunto'?(compactScreen.matches?2.6:3.75):4.6;
