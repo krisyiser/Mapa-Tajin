@@ -1266,8 +1266,22 @@ function makeScene(canvas) {
       }
       return nearest??hitAreas.findLast(([,poly])=>inside(x,y,poly))?.[0]??null;
     }
+    function bounds(site){
+      let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+      function include([x,y]){
+        left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
+      }
+      for(const face of faces){
+        if(face.site===site && face.color && face.color.length!==9)face.points.forEach(point=>include(project(...point)));
+      }
+      for(const [owner,polygon] of hitAreas){
+        if(owner===site)polygon.forEach(include);
+      }
+      return Number.isFinite(left)?{left,top,right,bottom}:null;
+    }
     return {
       project,
+      bounds,
       locate:site=>project(...site.center,(site.access==='ticket'?visitorCampus.booth.height:visitorCampus.roofs.find(roof=>roof.service && roof.service===site.access)?.height??buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2),
       hit:pick
     };

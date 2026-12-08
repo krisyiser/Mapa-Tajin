@@ -4,7 +4,7 @@ const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
 const home = {cx:458,cy:493,zoom:1,angle:-.48,framing:'overview'};
 let camera={...home}, active=null, filter='', frame=null;
-let firstPaint=true, framePending=false, hitSite=()=>null;
+let firstPaint=true, framePending=false, hitSite=()=>null, latestScene=null;
 const pins=new Map(), pointers=new Map();
 const featuredNames=['Pirámide de los Nichos','Plaza del Arroyo','Juego de Pelota Sur','Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'];
 const featured=new Set(featuredNames);
@@ -37,14 +37,13 @@ function paint() {
   framePending=false;
   const width=canvas.clientWidth, height=canvas.clientHeight, mobile=compactScreen.matches;
   const base=Math.min((width-24)/550,(height-(mobile?122:100))/630);
-  const focusOffset=mobile
-    ? camera.framing==='overview'?14:-Math.min(110,height*.16)
-    : camera.framing==='greca'?-38:0;
+  const focusOffset=mobile?(camera.framing==='overview'?14:-Math.min(110,height*.16)):0;
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
     anchorX:width/2+(mobile?-12:0),
     anchorY:height/2+focusOffset};
   const found=mobility.visible?sites:matches();
   const rendered=scene.draw(frame,sites,active);
+  latestScene=rendered;
   hitSite=mobility.visible?()=>null:rendered.hit;
   const occupied=[];
   const order=[...new Set([active,found.find(site=>site.access==='ticket'),...found.filter(site=>featured.has(site.name)),...found].filter(Boolean))];
@@ -210,24 +209,32 @@ function select(site, focus=false) {
     }
   }
   if(site && focus){
-    [camera.cx,camera.cy]=site.center;
-    camera.framing=site.name==='Gran Xicalcoliuhqui'?'greca':'place';
-    camera.zoom=Math.max(camera.zoom,site.detailOnly || site.surface ? 2.8 : complexes[site.name]?2.45:1.45);
-    if(['Tajín Chico','Conjunto de las Columnas','Edificio de las Pinturas','Gran Xicalcoliuhqui'].includes(site.name)){
-      camera.zoom=site.type==='Conjunto'?(compactScreen.matches?2.6:3.75):4.6;
-    }
-    if((arroyoProfiles[site.surface] || site.name==='Plaza del Arroyo')){
-      camera.zoom=site.surface?(compactScreen.matches?3.9:4.9):(compactScreen.matches?2.35:3.45);
-    }
-    if(site.access){
-      camera.zoom=site.access==='bridge'?3.8:site.access==='parking'?2.55:(compactScreen.matches?3.25:3.65);
-    }
-    if(site.type==='Pirámide'){
-      camera.zoom=Math.max(camera.zoom,compactScreen.matches?4.5:5);
-    }
     collapse(true);
+    showSelection(site,detail);
   }
   renderList();
+}
+function showSelection(site,detail){
+  if(!frame || !latestScene?.bounds)return;
+  const viewport=canvas.getBoundingClientRect();
+  const [x,y]=latestScene.locate(site);
+  const bounds=latestScene.bounds(site)??{left:x-5,right:x+5,top:y-5,bottom:y+5};
+  const top=60,bottom=viewport.height-28;
+  if(bounds.right<10 || bounds.left>viewport.width-10 || bounds.bottom<top || bounds.top>bottom){
+    [camera.cx,camera.cy]=site.center;
+    camera.framing=compactScreen.matches && !detail.hidden?'place':'overview';
+    return;
+  }
+  if(!compactScreen.matches || detail.hidden)return;
+  const card=detail.getBoundingClientRect();
+  const cardTop=card.top-viewport.top;
+  if(bounds.bottom<=cardTop || bounds.top>=card.bottom-viewport.top ||
+    bounds.right<=card.left-viewport.left || bounds.left>=card.right-viewport.left)return;
+
+  const ceiling=cardTop-10;
+  const desiredBottom=bounds.bottom-bounds.top<=ceiling-top?bounds.bottom:y+20;
+  const dy=Math.min(0,ceiling-desiredBottom);
+  if(dy<0)pan(0,dy);
 }
 function collapse(value) {
   get('#exploreBody').inert=value;
