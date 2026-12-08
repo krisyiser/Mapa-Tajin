@@ -1,0 +1,4 @@
+[build]
+  base = "."
+  command = "test -f dist/index.html"
+  publish = "dist"

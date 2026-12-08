@@ -4,3 +4,4 @@
 !.openai/
 !.openai/hosting.json
 !.gitignore
+!netlify.toml
