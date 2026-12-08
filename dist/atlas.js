@@ -4,7 +4,7 @@ const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
 const home = {cx:458,cy:493,zoom:1,angle:-.48};
 let camera={...home}, active=null, filter='', frame=null;
-let firstPaint=true, framePending=false, showPaths=true, hitSite=()=>null;
+let firstPaint=true, framePending=false, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
 const featuredNames=['Pirámide de los Nichos','Plaza del Arroyo','Juego de Pelota Sur','Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'];
 const featured=new Set(featuredNames);
@@ -12,6 +12,7 @@ let returnFocus=null;
 const compactScreen=matchMedia('(max-width:740px)');
 const mobility=createMobility(point=>{
   if(mobility.visible){
+    collapse(true);
     active=null;
     get('#details').hidden=true;
   }
@@ -33,13 +34,13 @@ function normalize(value) {
 function paint() {
   framePending=false;
   const width=canvas.clientWidth, height=canvas.clientHeight, mobile=compactScreen.matches;
-  const base=Math.min((width-(mobile?24:318))/550,(height-(mobile?122:100))/630);
+  const base=Math.min((width-24)/550,(height-(mobile?122:100))/630);
   const grecaFocus=active?.name==='Gran Xicalcoliuhqui';
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
-    anchorX:width/2+(mobile?-12:grecaFocus?175:131),
+    anchorX:width/2+(mobile?-12:0),
     anchorY:height/2+(mobile?(active?-Math.min(110,height*.16):14):grecaFocus?-38:0)};
   const found=mobility.visible?sites:matches();
-  const rendered=scene.draw(frame,sites,active,showPaths);
+  const rendered=scene.draw(frame,sites,active);
   hitSite=mobility.visible?()=>null:rendered.hit;
   const occupied=[];
   const order=[...new Set([active,...found.filter(site=>featured.has(site.name)),...found].filter(Boolean))];
@@ -50,18 +51,27 @@ function paint() {
     if(site.detailOnly && camera.zoom<2.45 && site!==active) continue;
     const pin=pins.get(site);
     const [x,y]=rendered.locate(site);
-    const left=mobile?12:315;
-    if(x<14 || y<(mobile?112:58) || x>(width-24) || y>(height-30)) continue;
+    const left=12;
+    if(x<14 || y<76 || x>(width-24) || y>(height-30)) continue;
     pin.hidden=false;
     pin.classList.toggle('active',site===active);
     pin.classList.remove('compact');
     pin.style.left=x+'px';
     pin.style.top=(y-4)+'px';
-    const half=pin.offsetWidth/2;
-    const box=[x-half,y-pin.offsetHeight-4,x+half,y-4];
-    const collision=occupied.some(([l,t,r,b])=>box[0]<r+5&&box[2]>l-5&&box[1]<b+4&&box[3]>t-4);
-    if((collision || box[0]<left || box[2]>width-45) && site!==active) pin.classList.add('compact');
-    else occupied.push(box);
+    function bounds(){
+      const half=pin.offsetWidth/2;
+      return [x-half,y-pin.offsetHeight-4,x+half,y-4];
+    }
+    function overlaps([l,t,r,b]){
+      return occupied.some(([left,top,right,bottom])=>l<right+4 && r>left-4 && t<bottom+3 && b>top-3);
+    }
+    let box=bounds();
+    if(site!==active && (overlaps(box) || box[0]<left || box[2]>width-45)){
+      pin.classList.add('compact');
+      box=bounds();
+      if(overlaps(box)){pin.hidden=true;continue;}
+    }
+    occupied.push(box);
   }
   get('#north span').style.transform='rotate('+camera.angle+'rad)';
   const meters=[10,20,50,100,200,500].reduce((best,n)=>Math.abs(n*frame.scale-83)<Math.abs(best*frame.scale-83)?n:best,10);
@@ -105,7 +115,7 @@ function renderList() {
       const arrow=document.createElement('span');arrow.className='place-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
       button.append(dot,label,arrow);
       button.addEventListener('click',()=>{
-        returnFocus=()=>compactScreen.matches?get('#collapse'):[...places.querySelectorAll('.place')].find(row=>row.querySelector('.place-name').textContent===site.name);
+        returnFocus=()=>get('#collapse');
         select(site,true);
         get('#detailBody h2').focus({preventScroll:true});
       });
@@ -180,13 +190,13 @@ function select(site, focus=false) {
         camera.angle=.47;
         camera.zoom=Math.max(camera.zoom,compactScreen.matches?4.5:5);
       }
-      if(compactScreen.matches) collapse(true);
+      collapse(true);
     }
   }
   renderList();
 }
 function collapse(value) {
-  get('#exploreBody').hidden=value;
+  get('#exploreBody').inert=value;
   get('#collapse').setAttribute('aria-expanded',String(!value));
 }
 for(const site of sites){
@@ -233,8 +243,8 @@ get('#clearSearch').onclick=()=>{
   get('#query').value='';places.scrollTop=0;renderList();get('#query').focus();
 };
 get('#collapse').onclick=()=>{
-  const opening=get('#exploreBody').hidden;
-  if(opening && compactScreen.matches)select(null);
+  const opening=get('#exploreBody').inert;
+  if(opening && active)select(null);
   collapse(!opening);
 };
 function closePlace(){
@@ -245,7 +255,11 @@ function closePlace(){
 get('#dismiss').onclick=closePlace;
 get('#helpOpen').onclick=()=>get('#help').showModal();
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape' && active && !document.querySelector('dialog[open]'))closePlace();
+  if(event.key!=='Escape' || document.querySelector('dialog[open]'))return;
+  if(!get('#exploreBody').inert){
+    collapse(true);
+    get('#collapse').focus();
+  }else if(active)closePlace();
 });
 canvas.addEventListener('keydown',event=>{
   if(!frame)return;
@@ -291,19 +305,6 @@ get('#plus').onclick=()=>zoom(1.25);get('#minus').onclick=()=>zoom(.8);
 get('#left').onclick=()=>{camera.angle-=Math.PI/9;redraw();};
 get('#right').onclick=()=>{camera.angle+=Math.PI/9;redraw();};
 get('#north').onclick=()=>{camera.angle=0;redraw();};
-get('#paths').onclick=()=>{
-  showPaths=!showPaths;
-  get('#pathKey').hidden=!showPaths;
-  get('#paths').setAttribute('aria-pressed',String(showPaths));
-  redraw();
-};
-get('#home').onclick=()=>{
-  if(mobility.visible)get('#mobilityToggle').click();
-  filter='';get('#query').value='';
-  document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.filter==='')));
-  places.scrollTop=0;camera={...home};select(null);
-  if(compactScreen.matches)collapse(true);
-};
 document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
   filter=button.dataset.filter;places.scrollTop=0;
   document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
@@ -312,6 +313,7 @@ document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.14:.877,local(e.clientX,e.clientY));},{passive:false});
 canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0&&e.button!==2) return;
+  if(!get('#exploreBody').inert)collapse(true);
   const point=local(e.clientX,e.clientY);
   pointers.set(e.pointerId,{...point,start:point,moved:pointers.size>0,rotate:e.shiftKey||e.button===2});
   if(pointers.size>1) pointers.forEach(pointer=>{pointer.moved=true;});
@@ -359,6 +361,5 @@ for(const eventName of ['pointerup','pointercancel','lostpointercapture'])canvas
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 new ResizeObserver(redraw).observe(canvas);
-compactScreen.addEventListener('change',e=>collapse(e.matches));
-collapse(compactScreen.matches);renderList();
+renderList();
 

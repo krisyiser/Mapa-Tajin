@@ -198,7 +198,7 @@ function makeScene(canvas) {
   const grain=ctx.createPattern(grainTile,'repeat');
   const renderDepth=makeDepthRenderer();
   const arroyoModels=new Map();
-  function draw(camera,matches,active,showPaths) {
+  function draw(camera,matches,active) {
     const illustrated=true;
     const {width,height,cx,cy,anchorX,anchorY,scale,angle}=camera;
     if(!width || !height) return {project:()=>[0,0],locate:()=>[0,0],hit:()=>null};
@@ -400,7 +400,7 @@ function makeScene(canvas) {
       });
     });
 
-    if(showPaths) {
+    {
       ctx.save();
       ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
       ctx.lineCap='round';ctx.lineJoin='round';
