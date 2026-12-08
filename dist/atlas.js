@@ -10,6 +10,7 @@ let firstPaint=true, framePending=false, hitSite=()=>null, latestScene=null;
 const pins=new Map(), pointers=new Map();
 const featuredNames=['Pirámide de los Nichos','Plaza del Arroyo','Juego de Pelota Sur','Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'];
 const featured=new Set(featuredNames);
+const overviewNames=new Set(['Estacionamiento','Taquilla','Puente de acceso','Plaza del Arroyo','Pirámide de los Nichos','Tajín Chico']);
 const arrival=new Set(accessSites);
 let returnFocus=null;
 const compactScreen=matchMedia('(max-width:740px)');
@@ -86,12 +87,15 @@ function paint() {
   hitSite=mobility.visible?()=>null:rendered.hit;
   const occupied=[];
   const arrivalAndNorth=found.filter(site=>site.access==='parking' || site.name==='Tajín Chico');
-  const order=[...new Set([active,...arrivalAndNorth,found.find(site=>site.access==='ticket'),...found.filter(site=>featured.has(site.name)),...found].filter(Boolean))];
+  const browsingResults=Boolean(filter || get('#query').value.trim());
+  const eligible=found.filter(site=>browsingResults || overviewNames.has(site.name) ||
+    camera.zoom>=2.45 || (camera.zoom>=1.45 && !site.detailOnly));
+  const order=[...new Set([active,...arrivalAndNorth,...eligible.filter(site=>overviewNames.has(site.name)),
+    ...eligible.filter(site=>featured.has(site.name)),...eligible].filter(Boolean))];
   pins.forEach(pin=>{pin.hidden=true;});
   mobility.plot(rendered.project,width,height);
   for(const site of mobility.visible?[]:order){
     if(site===active && ['Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'].includes(site.name))continue;
-    if(site.detailOnly && camera.zoom<2.45 && site!==active) continue;
     const pin=pins.get(site);
     const [x,y]=rendered.locate(site);
     const left=12;
@@ -208,6 +212,7 @@ function select(site, focus=false) {
   const detail=get('#details'), body=get('#detailBody');
   const hasCard=Boolean(site && !site.locationOnly);
   detail.hidden=!hasCard;
+  detail.dataset.expanded='false';
   detail.classList.toggle('ticket-card',site?.access==='ticket');
   body.replaceChildren();
   detail.scrollTop=0;
@@ -215,7 +220,7 @@ function select(site, focus=false) {
     detail.style.setProperty('--point',categories[site.type][0]);
     const [description,highlight,approximation]=visitorCards[site.name];
     const title=document.createElement('h2');title.textContent=site.name;title.tabIndex=-1;
-    const intro=document.createElement('p');intro.textContent=description;
+    const intro=document.createElement('p');intro.className='visit-intro';intro.textContent=description;
     body.append(title);
     if(site.visitStatus){
       const status=document.createElement('p');
@@ -224,20 +229,21 @@ function select(site, focus=false) {
       body.append(status);
     }
     body.append(intro);
-    if(site.access==='ticket')body.append(get('#ticketInfo').content.cloneNode(true));
+    const extras=document.createElement('div');extras.id='visitExtras';
+    if(site.access==='ticket')extras.append(get('#ticketInfo').content.cloneNode(true));
     if(highlight){
       const point=document.createElement('div');point.className='visit-highlight';
       const label=document.createElement('strong');label.textContent='En qué fijarte';
       const copy=document.createElement('p');copy.textContent=highlight;
       point.append(label,copy);
-      body.append(point);
+      extras.append(point);
     }
     const note=approximation??(site.surface || site.components || site.name==='Pirámide de los Nichos' ||
       site.name==='Edificio de las Pinturas' ? 'Algunos detalles de la maqueta son aproximados.' : '');
     if(note){
       const precision=document.createElement('p');
       precision.className='visit-note';precision.textContent=note;
-      body.append(precision);
+      extras.append(precision);
     }
     const related = visitorConnections[site.name];
     if(related){
@@ -254,28 +260,65 @@ function select(site, focus=false) {
         detail.scrollTop=0;
         body.querySelector('h2').focus({preventScroll:true});
       };
-      body.append(next);
+      extras.append(next);
+    }
+    if(focus && isOutsideView(site)){
+      const reveal=document.createElement('button');
+      reveal.type='button';reveal.className='visit-related';
+      reveal.textContent='Ver en el mapa';
+      reveal.onclick=()=>{
+        centerSelection(site,detail);
+        reveal.hidden=true;
+        title.focus({preventScroll:true});
+        redraw();
+      };
+      body.append(reveal);
+    }
+    if(extras.childElementCount || description.length>105){
+      const expand=document.createElement('button');
+      expand.type='button';expand.className='visit-expand';
+      expand.textContent='Ver más';
+      expand.setAttribute('aria-controls',extras.id);
+      expand.setAttribute('aria-expanded','false');
+      expand.onclick=()=>{
+        const expanded=detail.dataset.expanded!=='true';
+        detail.dataset.expanded=String(expanded);
+        expand.setAttribute('aria-expanded',String(expanded));
+        expand.textContent=expanded?'Ver menos':'Ver más';
+        if(expanded)showSelection(site,detail);
+        else detail.scrollTop=0;
+      };
+      body.append(expand,extras);
     }
   }
   if(site && focus){
     overviewUntouched=false;
     collapse(true);
-    showSelection(site,detail);
+    if(!hasCard && isOutsideView(site))centerSelection(site,detail);
+    else showSelection(site,detail);
   }
   renderList();
 }
-function showSelection(site,detail){
-  if(!frame || !latestScene?.bounds)return;
-  const viewport=canvas.getBoundingClientRect();
+function selectionBounds(site){
+  if(!frame || !latestScene?.bounds)return null;
   const [x,y]=latestScene.locate(site);
-  const bounds=latestScene.bounds(site)??{left:x-5,right:x+5,top:y-5,bottom:y+5};
-  const top=60,bottom=viewport.height-28;
-  if(bounds.right<10 || bounds.left>viewport.width-10 || bounds.bottom<top || bounds.top>bottom){
-    [camera.cx,camera.cy]=site.center;
-    camera.framing=compactScreen.matches && !detail.hidden?'place':'overview';
-    return;
-  }
-  if(!compactScreen.matches || detail.hidden)return;
+  return latestScene.bounds(site)??{left:x-5,right:x+5,top:y-5,bottom:y+5};
+}
+function isOutsideView(site,bounds=selectionBounds(site)){
+  return Boolean(bounds && (bounds.right<10 || bounds.left>frame.width-10 ||
+    bounds.bottom<60 || bounds.top>frame.height-28));
+}
+function centerSelection(site,detail){
+  [camera.cx,camera.cy]=site.center;
+  camera.framing=compactScreen.matches && !detail.hidden?'place':'overview';
+}
+function showSelection(site,detail){
+  if(detail.hidden)return;
+  const bounds=selectionBounds(site);
+  if(!bounds || isOutsideView(site,bounds))return;
+  const viewport=canvas.getBoundingClientRect();
+  const [,y]=latestScene.locate(site);
+  const top=60;
   const card=detail.getBoundingClientRect();
   const cardTop=card.top-viewport.top;
   if(bounds.bottom<=cardTop || bounds.top>=card.bottom-viewport.top ||
