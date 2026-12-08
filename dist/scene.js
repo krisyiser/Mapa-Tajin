@@ -10,7 +10,8 @@ const art = {
 const categories = {
   'Pirámide':['#9d5236','▴','architecture'], 'Edificio':['#92553b','▰','architecture'],
   'Conjunto':['#4c6648','◆','architecture'], 'Plaza':['#526a43','□','plaza'],
-  'Juego de pelota':['#675680','◉','court']
+  'Juego de pelota':['#675680','◉','court'],
+  'Servicios':['#346464','▣','arrival'], 'Acceso':['#416d76','≋','arrival']
 };
 const clearing = '269,471 318,454 381,449 395,409 373,387 392,363 431,344 452,325 436,306 445,279 424,253 416,224 428,201 467,205 507,223 521,256 494,306 502,333 538,348 573,376 609,391 632,347 655,306 712,244 739,259 719,296 685,330 649,376 640,401 584,418 570,443 555,490 539,523 531,580 545,615 528,653 522,696 529,749 522,792 489,838 466,862 442,849 382,835 367,805 385,764 355,752 340,708 359,665 375,621 353,592 328,579 299,554 273,535';
 function points(value) {
@@ -53,7 +54,7 @@ function makeForest() {
     return seed/4294967296;
   };
   const plots=[
-    clearPolygon,
+    clearPolygon,visitorCampus.apron,...visitorCampus.roofs.map(roof=>roof.poly),
     ...Object.values(complexes).flat().map(part=>part.poly),
     ...sites.flatMap(site=>[...(site.measured?[site.measured]:[]),...(site.shapes??[]).map(points)])
   ];
@@ -65,7 +66,7 @@ function makeForest() {
   const cells=new Map(), forest=[];
   const cellSize=20, columns=46;
   for(let i=0;i<17000;i++){
-    const x=7+886*random(),y=7+1086*random();
+    const x=7+886*random(),y=7+1121*random();
     const cover=.74+.14*Math.sin(x*.024+y*.009)*Math.cos(y*.028-x*.015)
       +.12*Math.sin(x*.038-y*.048)+.10*Math.sin(y*.084+x*.044);
     if(random()>cover)continue;
@@ -196,6 +197,19 @@ function makeScene(canvas) {
     grainContext.fillRect(seed%128,(seed>>>12)%128,1+(i%7===0),1);
   }
   const grain=ctx.createPattern(grainTile,'repeat');
+  const paverTile=document.createElement('canvas');
+  paverTile.width=36;paverTile.height=24;
+  const pavers=paverTile.getContext('2d');
+  pavers.fillStyle='#a6987f';pavers.fillRect(0,0,36,24);
+  const stoneTones=['#d2c7ad','#e1d3b8','#c6baa1','#dbccb0','#d7cdb7'];
+  for(let row=0;row<3;row++){
+    for(let col=-1;col<3;col++){
+      pavers.fillStyle=stoneTones[(row*3+col+5)%stoneTones.length];
+      pavers.fillRect(col*12+(row%2)*6+1,row*8+1,11,7);
+    }
+  }
+  const paving=ctx.createPattern(paverTile,'repeat');
+  paving.setTransform(new DOMMatrix().scale(.15));
   const renderDepth=makeDepthRenderer();
   const arroyoModels=new Map();
   function draw(camera,matches,active) {
@@ -238,7 +252,7 @@ function makeScene(canvas) {
     ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
     ctx.fillStyle='#93aa98';
     ctx.shadowColor='#4a5a3c3b';ctx.shadowBlur=26;ctx.shadowOffsetY=12;
-    ctx.fillRect(0,0,900,1100);ctx.shadowColor='transparent';
+    ctx.fillRect(0,0,900,1135);ctx.shadowColor='transparent';
     ctx.restore();
     {
       shape(clearPolygon,'#d7dbb2',0,illustrated?'#8b8a61':null,.85);
@@ -305,6 +319,7 @@ function makeScene(canvas) {
       register(site,poly);
     }
     matches.forEach(site=>{
+      if(site.access){register(site,site.measured);return;}
       const spec=art[site.name];
       const metrics=buildingSurfaces[site.surface];
       const parts=complexes[site.name];
@@ -404,7 +419,17 @@ function makeScene(canvas) {
       ctx.save();
       ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
       ctx.lineCap='round';ctx.lineJoin='round';
-      const paths=pathGeometry.filter(p=>!p.approximate);
+      ctx.fillStyle='#d4c8ad';ctx.strokeStyle='#948771';ctx.lineWidth=.8;
+      ctx.beginPath();
+      visitorCampus.apron.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+      ctx.closePath();ctx.fill();ctx.stroke();
+
+      const access=pathGeometry.find(path=>path.paved);
+      ctx.beginPath();tracePath(ctx,access.path);
+      ctx.lineWidth=access.width+1.65;ctx.strokeStyle='#827565';ctx.stroke();
+      ctx.lineWidth=access.width;ctx.strokeStyle=scale>1.65?paving:'#d5cbb1';ctx.stroke();
+
+      const paths=pathGeometry.filter(p=>!p.paved);
       // First join all banks, then fill the network. This removes the cap and
       // double outline where a branch meets the main path.
       for(const [color,extra] of [
@@ -440,12 +465,10 @@ function makeScene(canvas) {
           ctx.stroke();
         }
       }
-      ctx.setLineDash([4.3,3.5]);ctx.lineCap='butt';
-      ctx.strokeStyle='#9c7651';ctx.lineWidth=1.25;
-      for(const {path,approximate} of pathGeometry){
-        if(!approximate)continue;
-        ctx.beginPath();tracePath(ctx,path);ctx.stroke();
-      }
+      // A short, shaded channel makes the crossing readable in the illustration.
+      const stream=[[426,854],[433,851],[441,853],[450,854],[456,856],[465,854]];
+      ctx.beginPath();tracePath(ctx,stream);ctx.lineWidth=5.1;ctx.strokeStyle='#667f71';ctx.stroke();
+      ctx.lineWidth=2.2;ctx.strokeStyle='#668886';ctx.stroke();
       ctx.restore();
     }
     function solid(bottom,top,lo,hi,highlight,site,cornice=false) {
@@ -1019,11 +1042,44 @@ function makeScene(canvas) {
       register(site,cap);
       if(!anchored)uncertainty(site,poly,false);
     }
+    function visitorVolume(poly,base,top,roof,wall) {
+      for(let i=0;i<poly.length;i++){
+        const a=poly[i],b=poly[(i+1)%poly.length];
+        const [x,y]=a,[u,v]=b;
+        const light=(u-x+v-y)/(Math.hypot(u-x,v-y)||1);
+        shape([[x,y,base],[u,v,base],[u,v,top],[x,y,top]],light>0?wall:'#8b8072',0,'#6f6456',.5);
+      }
+      shape(poly,roof,top,'#6d6054',.65);
+    }
+    function drawVisitorAccess(){
+      for(const {poly,height,color} of visitorCampus.roofs)visitorVolume(poly,0,height,color,'#b5a093');
+      faceSite=accessSites[0];
+      const booth=visitorCampus.booth;
+      visitorVolume(booth.poly,0,booth.height,active===faceSite?'#e5c08d':booth.color,'#c2a486');
+
+      faceSite=accessSites[1];
+      const {start,end,width}=entryBridge;
+      const dx=end[0]-start[0],dy=end[1]-start[1],length=Math.hypot(dx,dy);
+      const point=(t,offset)=>[start[0]+dx*t-dy/length*offset,start[1]+dy*t+dx/length*offset];
+      const strip=(a,b,offset,w)=>[point(a,offset-w/2),point(b,offset-w/2),point(b,offset+w/2),point(a,offset+w/2)];
+      visitorVolume(bridgeFootprint,-.4,.22,active===faceSite?'#e4d7b4':'#c7bba1','#a99e90');
+      for(const side of [-1,1]){
+        const offset=side*(width/2-.28);
+        visitorVolume(strip(0,1,offset,.32),.23,.44,'#b0a293','#a99e90');
+        for(let i=0;i<=5;i++){
+          const t=i/5;
+          visitorVolume(strip(Math.max(0,t-.013),Math.min(1,t+.013),offset,.28),.43,1.43,'#c1b7a7','#ada18e');
+        }
+        for(const z of [.91,1.43])visitorVolume(strip(0,1,offset,.15),z-.12,z,'#887963','#9c8c75');
+      }
+      faceSite=null;
+    }
     {
       for(const {poly,rise} of masses){
         if(rise>=3)shape(poly.map(([x,y])=>[x+rise*.34,y+rise*.4]),'#4c463629');
       }
       collect=true;
+      drawVisitorAccess();
       for(const mass of masses){
         faceSite=mass.site;
         if(mass.grecaPart)showGreca(mass);
@@ -1074,7 +1130,7 @@ function makeScene(canvas) {
     }
     return {
       project,
-      locate:site=>project(...site.center,(buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2),
+      locate:site=>project(...site.center,(site.access==='ticket'?visitorCampus.booth.height:buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2),
       hit:pick
     };
   }

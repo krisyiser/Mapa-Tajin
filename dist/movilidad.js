@@ -15,7 +15,7 @@ function createMobility(focusPoint) {
   const inah='https://lugares.inah.gob.mx/es/node/4343';
   const arroyo='https://www.scielo.org.mx/pdf/ns/v8n16/2007-0705-ns-8-16-00313.pdf#page=11';
   const landmarks=[
-    ['caution','Acceso sur',[423,930],'Tramo por verificar','El arbolado dificulta seguir el sendero en las imágenes. Quedan por comprobar la continuidad del camino, el firme y los cambios de nivel.',null],
+    ['caution','Acceso sur',[443,853.5],'Puente y firme por verificar','El acceso pasa por un puente hacia la Plaza del Arroyo. El dibujo orienta sobre el recorrido. La anchura útil, las pendientes y el estado del firme requieren comprobación en sitio.',null],
     ['stone','Plaza del Arroyo',[433,726],'Lajas documentadas · ubicación puntual orientativa','El INAH documenta lajas parcialmente expuestas en la plaza. El marcador sitúa el sector. La extensión y el estado del firme del recorrido requieren comprobación.',inah],
     ['stairs','Edificio 16 · Plaza del Arroyo',[433,679],'Escalinata del monumento','La fachada sur tiene una escalinata hacia la plaza. Su ubicación en la maqueta es aproximada.',arroyo],
     ['stairs','Edificio 18 · Plaza del Arroyo',[472,731],'Escalinatas del monumento','El edificio tiene tres escalinatas hacia la plaza. El símbolo agrupa los accesos de la fachada.',arroyo],

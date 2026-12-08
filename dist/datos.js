@@ -3,7 +3,16 @@ const sources = {
   terrain:'https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=702825346621',
   photoLabel:'INEGI · F14D75c2 · 1 m · 2006'
 };
+const visitorPlan=['Plano superior del Museo de Sitio · INAH','https://lugares.inah.gob.mx/sites/default/files/museos/museo_sitio_tajin_ver.pdf'];
+const routePlan=['Plano del acceso turístico · INAH','https://historico.inah.gob.mx/images/zonas_arqueologicas/veracruz/tajin/20220408_plano_digital_tajin.pdf'];
+const accessSites=[
+  {name:'Taquilla',type:'Servicios',center:[391,1084],shapes:[],measured:visitorCampus.booth.poly,access:'ticket',
+    refs:[visitorPlan,routePlan,orthoReference]},
+  {name:'Puente de acceso',type:'Acceso',center:[443,853.5],shapes:[],measured:bridgeFootprint,access:'bridge',
+    refs:[routePlan,['Recorrido y puente hacia la Plaza del Arroyo · Anales de Antropología, UNAM','https://repositorio.unam.mx/contenidos/38341'],orthoReference]}
+];
 const sites = [
+  ...accessSites,
   {name:'Pirámide de los Nichos', type:'Pirámide', center:[367,481],
     shapes:[], measured:measuredRectangle(365.5,481,36,36,10.5), dimensions:'Base 36 × 36 m · altura de referencia 18 m · siete cuerpos', refs:[['Registro de fachadas y nichos · CNCPC–INAH','https://revistas.inah.gob.mx/index.php/cr/article/view/12175'],['Fachada, fotografía de Benjamin Blaisot · INAH','https://lugares.inah.gob.mx/sites/default/files/zonas/Foto_del_edificio_de_los_Nichos_con_el_cerro_como_Eje_Foto_de_Benjamin_Blaisot.jpg'],['Descripción de la escalinata oriental · INAH','https://lugares.inah.gob.mx/es/node/6134'],pinaReference,['Los nichos y el ciclo solar · INAH','https://www.inah.gob.mx/foto-del-dia/el-tajin-memoria-solar'],['Altura de referencia · Secretaría de Cultura','https://www.gob.mx/cultura/prensa/se-inaugura-la-version-15-de-cumbre-tajin']],
     info:'El Edificio 1 domina la plaza del conjunto de los Nichos. Sus cuerpos escalonados se distinguen por los nichos bajo cornisas voladas. La escalinata oriental de 10 m lleva dos alfardas con grecas. Los nichos tienen jambas y fondo modelados. Su profundidad, número por hilera y las dimensiones finas de los peldaños y alfardas son aproximados. La paleta es interpretativa.'},

@@ -1,4 +1,6 @@
 const visitorCards = {
+  'Taquilla': ['La taquilla está en el conjunto de atención al visitante, junto al Museo de Sitio. Desde el corredor central sale el camino hacia la zona arqueológica.', 'En la maqueta, el ala curva del museo queda al otro lado del corredor. Sigue el camino empedrado hacia el puente.', 'La cubierta, la altura y los detalles exteriores se muestran de forma aproximada.'],
+  'Puente de acceso': ['Este pequeño puente cruza el arroyo en el camino que llega al conjunto de la Plaza del Arroyo desde la taquilla.', 'El pavimento claro te permite seguir el acceso desde el museo hasta la plaza.', 'La ubicación puntual, el pavimento y los detalles del puente son orientativos.'],
   'Pirámide de los Nichos': ['En esta pirámide, los nichos, pequeños huecos rectangulares, dan ritmo a siete niveles escalonados. El recuento tradicional de 365 ha dado pie a una posible relación con el año solar.', 'Mira cómo el borde de piedra que sobresale sobre cada hilera deja los nichos en sombra. La gran escalinata mira al este.'],
   'Plaza del Arroyo': ['Cuatro edificios monumentales enmarcan esta plaza del antiguo sector ceremonial. El espacio abierto permite apreciar cómo cada fachada organiza de manera distinta sus escalinatas y niveles.', 'Compara el Edificio 16 al norte con el 19 al sur. En la plaza quedan expuestas algunas lajas, piedras planas del antiguo piso.'],
   'Juego de Pelota Sur': ['Entre los edificios 5 y 6, una cancha de unos 61 metros conserva relieves que vinculan el juego con el ritual. Las escenas representan los preparativos y un sacrificio.', 'Los paneles están tallados en los muros bajos de la cancha. La historia se cuenta en varias escenas distribuidas a lo largo del espacio.'],
@@ -40,6 +42,8 @@ const visitorCards = {
 };
 
 const visitorConnections = {
+  'Taquilla': 'Puente de acceso',
+  'Puente de acceso': 'Plaza del Arroyo',
   'Pirámide de los Nichos': 'Edificio 11',
   'Plaza del Arroyo': 'Edificio 16',
   'Edificio 16': 'Edificio 19',

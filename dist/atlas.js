@@ -8,6 +8,7 @@ let firstPaint=true, framePending=false, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
 const featuredNames=['Pirámide de los Nichos','Plaza del Arroyo','Juego de Pelota Sur','Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'];
 const featured=new Set(featuredNames);
+const arrival=new Set(accessSites);
 let returnFocus=null;
 const compactScreen=matchMedia('(max-width:740px)');
 const mobility=createMobility(point=>{
@@ -124,8 +125,9 @@ function renderList() {
   }
   if(searching || filter)appendGroup(found);
   else{
+    appendGroup(found.filter(site=>arrival.has(site)),'Llegada',true);
     appendGroup(featuredNames.map(name=>found.find(site=>site.name===name)),'Para empezar',true);
-    appendGroup(found.filter(site=>!featured.has(site.name)),'Más lugares');
+    appendGroup(found.filter(site=>!featured.has(site.name) && !arrival.has(site)),'Más lugares');
   }
   if(!found.length){
     const empty=document.createElement('p');empty.className='empty';
@@ -186,6 +188,10 @@ function select(site, focus=false) {
         camera.angle=arroyoProfiles[site.surface]?.view??-.35;
         camera.zoom=site.surface?(compactScreen.matches?3.9:4.9):(compactScreen.matches?2.35:3.45);
       }
+      if(site.access){
+        camera.angle=-.42;
+        camera.zoom=site.access==='ticket'?(compactScreen.matches?3.25:3.65):3.8;
+      }
       if(site.type==='Pirámide'){
         camera.angle=.47;
         camera.zoom=Math.max(camera.zoom,compactScreen.matches?4.5:5);
@@ -218,7 +224,7 @@ function worldDelta(dx,dy) {
 function pan(dx,dy) {
   const [x,y]=worldDelta(dx,dy);
   camera.cx=Math.min(900,Math.max(0,camera.cx-x));
-  camera.cy=Math.min(1050,Math.max(50,camera.cy-y));
+  camera.cy=Math.min(1120,Math.max(50,camera.cy-y));
   redraw();
 }
 function zoom(ratio,point) {
