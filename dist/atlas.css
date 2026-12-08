@@ -130,3 +130,38 @@ dialog{max-height:85dvh}
   .app:has(.card:not([hidden])) .toolgroup{display:flex}
   .app:has(.card:not([hidden])) .toolgroup button+button{border-top:0;border-left:1px solid var(--line)}
 }
+
+.map-loader{
+  position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;
+  padding:24px 16px;text-align:center;color:#fff3da;
+  background:radial-gradient(ellipse at 50% 50%,#385949 0%,#243f34 62%,#20382f 100%);
+}
+.loader-content{width:min(92vw,490px);margin:auto}
+.loader-location{margin:0;font-size:.7rem;font-weight:740;letter-spacing:.18em;color:#f0ce98}
+.loader-title{margin:4px 0 5px;font:700 clamp(3rem,10vw,5.8rem)/1 Georgia,serif;letter-spacing:-.055em}
+.loader-pyramid{display:block;width:100%;height:auto;max-height:47dvh;margin:0 auto}
+.loader-caption{margin:4px 0 13px;font:italic 1.05rem Georgia,serif;color:#f5d5a5}
+#mapLoadStatus{font-size:.86rem;font-weight:650;min-height:1.3em;margin:0;color:#fff8e9}
+#mapReload{margin-top:12px;padding:9px 13px;background:#fff6e1;color:#274438;border:1px solid #e7c99b;border-radius:9px}
+.loading-halo{fill:#6a8068;fill-opacity:.24;stroke:#f0ce98;stroke-width:.75;stroke-opacity:.32}
+.loading-ground{fill:none;stroke:#d6c69a;stroke-width:.8;stroke-opacity:.53}
+.loading-tier{
+  --loading-stone:#dba06a;--loading-cornice:#ae583e;--loading-rail:#47798a;
+  opacity:.19;animation:light-tier 215ms ease-out calc(var(--tier) * 119ms) both;
+}
+.loading-tier:last-child{animation:none}
+.loading-stone{fill:var(--loading-stone);stroke:#7c4430;stroke-width:1}
+.loading-joint{fill:none;stroke:#ab6e4b;stroke-width:.65}
+.loading-cornice{fill:var(--loading-cornice);stroke:#743d2d;stroke-width:.65}
+.loading-niche-frame{fill:#b77950}.loading-niche{fill:#462e25}
+.loading-stair{fill:#d79b70;stroke:#784b38;stroke-width:.7}
+.loading-riser{fill:none;stroke:#8b583e;stroke-width:.7}
+.loading-rail{fill:var(--loading-rail);stroke:#355862;stroke-width:.65}
+@keyframes light-tier{from{opacity:.19}to{opacity:1}}
+.map-loader.map-ready{animation:leave-loader 160ms ease-in 60ms both}
+.map-ready .loading-tier:last-child{opacity:1}
+@keyframes leave-loader{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .map-loader.map-ready,.loading-tier{animation:none}
+  .loading-tier,.loading-tier:last-child{opacity:1}
+}

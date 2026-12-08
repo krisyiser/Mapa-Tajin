@@ -4,7 +4,7 @@ const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
 const home = {cx:458,cy:493,zoom:1,angle:-.48};
 let camera={...home}, active=null, filter='', frame=null;
-let framePending=false, showPaths=true, hitSite=()=>null;
+let firstPaint=true, framePending=false, showPaths=true, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
 const featuredNames=['Pirámide de los Nichos','Plaza del Arroyo','Juego de Pelota Sur','Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'];
 const featured=new Set(featuredNames);
@@ -67,6 +67,11 @@ function paint() {
   const meters=[10,20,50,100,200,500].reduce((best,n)=>Math.abs(n*frame.scale-83)<Math.abs(best*frame.scale-83)?n:best,10);
   get('#scale').style.width=(meters*frame.scale)+'px';
   get('#scaleText').textContent=meters+' m';
+  if(firstPaint){
+    firstPaint=false;
+    window.dispatchEvent(new Event('tajin:map-ready'));
+  }
+
 }
 function redraw() {
   if(!framePending) { framePending=true;requestAnimationFrame(paint); }
