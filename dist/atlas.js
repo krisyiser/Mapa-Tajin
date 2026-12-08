@@ -4,6 +4,7 @@ const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
 const home = {cx:458,cy:493,zoom:1,angle:-.48,framing:'overview'};
 const minZoom=home.zoom,maxZoom=5;
+let overviewUntouched=true, initialLayout=null;
 let camera={...home}, active=null, filter='', frame=null;
 let firstPaint=true, framePending=false, hitSite=()=>null, latestScene=null;
 const pins=new Map(), pointers=new Map();
@@ -19,6 +20,7 @@ const mobility=createMobility(point=>{
     get('#details').hidden=true;
   }
   if(point){
+    overviewUntouched=false;
     [camera.cx,camera.cy]=point;
     camera.framing='overview';
     camera.zoom=Math.max(camera.zoom,2.45);
@@ -34,20 +36,57 @@ function matches() {
 function normalize(value) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 }
+// Fit the modeled places and the approach together, independent of the forest background.
+const overviewGeometry=[
+  ...Object.values(complexes).flat().map(({poly,rise})=>({poly,rise:rise??0})),
+  ...sites.flatMap(site=>
+    (site.measured?[site.measured]:(site.shapes??[]).map(points))
+      .map(poly=>({poly,rise:buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0}))),
+  ...pathGeometry.map(({path})=>({poly:path,rise:0}))
+];
+function fitOverview(width,height,mobile){
+  const angle=mobile?-.06:-.42;
+  const c=Math.cos(angle),s=Math.sin(angle),tilt=.67;
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const {poly,rise} of overviewGeometry){
+    for(const [x,y] of poly){
+      const u=c*x-s*y,v=tilt*(s*x+c*y);
+      left=Math.min(left,u);right=Math.max(right,u);
+      top=Math.min(top,v-rise*Math.sqrt(1-tilt*tilt));bottom=Math.max(bottom,v);
+    }
+  }
+  const margins=mobile?{left:18,right:41,top:122,bottom:62}:{left:46,right:74,top:110,bottom:71};
+  const scale=Math.max(.1,Math.min(
+    (width-margins.left-margins.right)/(right-left),
+    (height-margins.top-margins.bottom)/(bottom-top)
+  ));
+  const u=(left+right)/2,v=(top+bottom)/(2*tilt);
+  return {
+    width,height,mobile,scale,angle,cx:c*u+s*v,cy:-s*u+c*v,
+    anchorX:(width+margins.left-margins.right)/2,
+    anchorY:(height+margins.top-margins.bottom)/2
+  };
+}
 function paint() {
   framePending=false;
   const width=canvas.clientWidth, height=canvas.clientHeight, mobile=compactScreen.matches;
-  const base=Math.min((width-24)/550,(height-(mobile?122:100))/630);
-  const focusOffset=mobile?(camera.framing==='overview'?14:-Math.min(110,height*.16)):0;
-  frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
-    anchorX:width/2+(mobile?-12:0),
-    anchorY:height/2+focusOffset};
+  if(!initialLayout || initialLayout.width!==width || initialLayout.height!==height || initialLayout.mobile!==mobile){
+    initialLayout=fitOverview(width,height,mobile);
+    if(overviewUntouched){
+      const {cx,cy,angle}=initialLayout;
+      Object.assign(camera,{cx,cy,angle});
+    }
+  }
+  frame={...camera,width,height,scale:initialLayout.scale*camera.zoom,
+    anchorX:initialLayout.anchorX,
+    anchorY:mobile && camera.framing==='place'?height/2-Math.min(110,height*.16):initialLayout.anchorY};
   const found=mobility.visible?sites:matches();
   const rendered=scene.draw(frame,sites,active);
   latestScene=rendered;
   hitSite=mobility.visible?()=>null:rendered.hit;
   const occupied=[];
-  const order=[...new Set([active,found.find(site=>site.access==='ticket'),...found.filter(site=>featured.has(site.name)),...found].filter(Boolean))];
+  const arrivalAndNorth=found.filter(site=>site.access==='parking' || site.name==='Tajín Chico');
+  const order=[...new Set([active,...arrivalAndNorth,found.find(site=>site.access==='ticket'),...found.filter(site=>featured.has(site.name)),...found].filter(Boolean))];
   pins.forEach(pin=>{pin.hidden=true;});
   mobility.plot(rendered.project,width,height);
   for(const site of mobility.visible?[]:order){
@@ -212,6 +251,7 @@ function select(site, focus=false) {
     }
   }
   if(site && focus){
+    overviewUntouched=false;
     collapse(true);
     showSelection(site,detail);
   }
@@ -276,6 +316,7 @@ function constrainCenter(){
   camera.cx=Math.max(left,Math.min(right,camera.cx));
 }
 function pan(dx,dy) {
+  overviewUntouched=false;
   const [x,y]=worldDelta(dx,dy);
   camera.cx-=x;camera.cy-=y;
   constrainCenter();
@@ -285,6 +326,7 @@ function zoom(ratio,point) {
   const previous=camera.zoom;
   const next=previous*ratio;
   camera.zoom=next<=minZoom+1e-9?minZoom:Math.min(maxZoom,next);
+  if(camera.zoom!==previous)overviewUntouched=false;
   if(point && camera.zoom!==previous){
     const scaleChange=1-previous/camera.zoom;
     const [x,y]=worldDelta((point.x-frame.anchorX)*scaleChange,(point.y-frame.anchorY)*scaleChange);
@@ -371,9 +413,9 @@ get('#sourceOpen').onclick=()=>{
   dialog.showModal();
 };
 get('#plus').onclick=()=>zoom(1.25);get('#minus').onclick=()=>zoom(.8);
-get('#left').onclick=()=>{camera.angle-=Math.PI/9;redraw();};
-get('#right').onclick=()=>{camera.angle+=Math.PI/9;redraw();};
-get('#north').onclick=()=>{camera.angle=0;redraw();};
+get('#left').onclick=()=>{overviewUntouched=false;camera.angle-=Math.PI/9;redraw();};
+get('#right').onclick=()=>{overviewUntouched=false;camera.angle+=Math.PI/9;redraw();};
+get('#north').onclick=()=>{overviewUntouched=false;camera.angle=0;redraw();};
 document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
   filter=button.dataset.filter;places.scrollTop=0;
   document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
@@ -414,6 +456,7 @@ canvas.addEventListener('pointermove',e=>{
       pan((after.x-before.x)/2,(after.y-before.y)/2);
     }
   }else if(before.rotate){
+    overviewUntouched=false;
     camera.angle+=(after.x-before.x)*.009;redraw();
   }else pan(after.x-before.x,after.y-before.y);
   pointers.set(e.pointerId,{...before,...after,moved:before.moved||Math.hypot(after.x-before.start.x,after.y-before.start.y)>5});
