@@ -47,3 +47,5 @@
 .mobility-marker::after{content:'';position:absolute;bottom:-5px;width:5px;height:5px;background:var(--mobility-color);border:1px solid #fffaf1;transform:rotate(45deg)}
 .mobility-marker[aria-pressed=true],.mobility-marker:hover{z-index:2;outline:2px solid #9f692b;outline-offset:2px}
 @media(max-width:680px){#mobilityToggle{top:12px;right:10px;padding:4px 8px;font-size:.71rem}#mobilityPanel{top:82px;left:9px;width:min(232px,62vw);max-height:44dvh}.mobility-marker{width:30px;height:30px}}
+
+.visit-related{margin-top:10px;padding:5px 9px;border:1px solid #b4bdab;border-radius:6px;background:#edf1e6;color:#334b3a;font-size:.8rem;font-weight:650}

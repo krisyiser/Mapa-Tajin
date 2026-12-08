@@ -98,7 +98,7 @@ function select(site, focus=false) {
   body.replaceChildren();
   if(site){
     const [description,highlight,approximation]=visitorCards[site.name];
-    const title=document.createElement('h2');title.textContent=site.name;
+    const title=document.createElement('h2');title.textContent=site.name;title.tabIndex=-1;
     const intro=document.createElement('p');intro.textContent=description;
     const point=document.createElement('div');point.className='visit-highlight';
     const label=document.createElement('strong');label.textContent='En qué fijarte';
@@ -111,6 +111,23 @@ function select(site, focus=false) {
       const precision=document.createElement('p');
       precision.className='visit-note';precision.textContent=note;
       body.append(precision);
+    }
+    const related = visitorConnections[site.name];
+    if(related){
+      const next=document.createElement('button');
+      next.type='button';next.className='visit-related';
+      next.textContent='Ver '+related;
+      next.onclick=()=>{
+        const destination=sites.find(place=>place.name===related);
+        if(!matches().includes(destination)){
+          get('#query').value='';
+          get('[data-filter=""]').click();
+        }
+        select(destination,true);
+        detail.scrollTop=0;
+        body.querySelector('h2').focus({preventScroll:true});
+      };
+      body.append(next);
     }
     if(focus){
       [camera.cx,camera.cy]=site.center;

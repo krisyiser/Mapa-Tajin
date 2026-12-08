@@ -5,7 +5,7 @@ const sources = {
 };
 const sites = [
   {name:'Pirámide de los Nichos', type:'Pirámide', center:[367,481],
-    shapes:[], measured:measuredRectangle(365.5,481,36,36,10.5), dimensions:'Base 36 × 36 m · altura de referencia 18 m · siete cuerpos', refs:[['Registro de fachadas y nichos · CNCPC–INAH','https://revistas.inah.gob.mx/index.php/cr/article/view/12175'],pinaReference,['Altura de referencia · Secretaría de Cultura','https://www.gob.mx/cultura/prensa/se-inaugura-la-version-15-de-cumbre-tajin']],
+    shapes:[], measured:measuredRectangle(365.5,481,36,36,10.5), dimensions:'Base 36 × 36 m · altura de referencia 18 m · siete cuerpos', refs:[['Registro de fachadas y nichos · CNCPC–INAH','https://revistas.inah.gob.mx/index.php/cr/article/view/12175'],pinaReference,['Los nichos y el ciclo solar · INAH','https://www.inah.gob.mx/foto-del-dia/el-tajin-memoria-solar'],['Altura de referencia · Secretaría de Cultura','https://www.gob.mx/cultura/prensa/se-inaugura-la-version-15-de-cumbre-tajin']],
     info:'El Edificio 1 domina la plaza del conjunto de los Nichos. Sus cuerpos escalonados se distinguen por los nichos bajo cornisas voladas. La escalinata oriental de 10 m lleva dos alfardas con grecas. Los nichos tienen jambas y fondo modelados. Su profundidad, número por hilera y las dimensiones finas de los peldaños y alfardas son aproximados. La paleta es interpretativa.'},
   {name:'Plaza del Arroyo', type:'Plaza', center:[435,729],
     shapes:['401,678 466,680 476,741 463,762 399,756 391,720'],
@@ -22,10 +22,10 @@ const sites = [
       ['Edificio C','Frente de 28 m y basamento de 4,8 m de alto. Dos cuerpos con grecas y cornisas. El fondo de 23 m y el patrón gráfico de las grecas son aproximados.'],
       ['Edificio I','Basamento de 20 × 12,5 m. Recintos abiertos de alzado aproximado.'],
       ['Basamentos menores','Huellas y alzados aproximados, indicados con borde discontinuo.']
-    ], refs:[pinaReference,liraReference,['Conservación de los relieves del Edificio A · INAH','https://conservacion.inah.gob.mx/pdf/publicaciones/pub_ant/pub_ant%2871791%29-1669.pdf#page=58'],['Grecas del Edificio C · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2265'],['Ortofoto fotogramétrica UNAM','https://www.mecate.esteticas.unam.mx/el-tajin.html'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255']],
+    ], refs:[pinaReference,liraReference,['Complejo de Tajín Chico · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2274'],['Conservación de los relieves del Edificio A · INAH','https://conservacion.inah.gob.mx/pdf/publicaciones/pub_ant/pub_ant%2871791%29-1669.pdf#page=58'],['Grecas del Edificio C · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2265'],['Ortofoto fotogramétrica UNAM','https://www.mecate.esteticas.unam.mx/el-tajin.html'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255']],
     info:'Conjunto de edificios sobre una terraza elevada al norte de la Pirámide de los Nichos. A, B y C conservan perfiles distintos en torno a los patios. Las líneas discontinuas indican recintos y muros de alzado aproximado.'},
   {name:'Edificio de las Pinturas', type:'Edificio', center:[474,317],
-    shapes:[], measured:measuredRectangle(474,317,20,12.5,-53), dimensions:'Basamento de 20 × 12,5 m · alzado aproximado', refs:[['Ficha arquitectónica INAH','https://tajinedificioi.inah.gob.mx/index.php?a=edificio&c=publico&id=NA%3D%3D']],
+    shapes:[], measured:measuredRectangle(474,317,20,12.5,-53), dimensions:'Basamento de 20 × 12,5 m · alzado aproximado', refs:[['Técnica pictórica en El Tajín · INAH','https://revistas.inah.gob.mx/index.php/cr/article/download/12560/13686/25075'],['Ficha arquitectónica INAH','https://tajinedificioi.inah.gob.mx/index.php?a=edificio&c=publico&id=NA%3D%3D']],
     info:'El Edificio I de Tajín Chico conserva pintura mural. Su posición se contrastó con el plano de conservación y la ortofoto de la UNAM.'},
   {name:'Conjunto de las Columnas', type:'Conjunto', center:[345,170],
     shapes:[], dimensions:'Plantas del levantamiento 1:1 000 · alzados aproximados',

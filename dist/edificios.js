@@ -93,7 +93,9 @@ const buildingSites=mappedBuildings.map(([number,outline,info])=>{
   const name='Edificio '+number;
   const refs=[planReference];
   if([16,18,19,20].includes(number))refs.push(arroyoReference);
-  if([2,5,6].includes(number))refs.push(pinaReference);
+  if([2,5,6,17,27].includes(number))refs.push(pinaReference);
+  if(number===5)refs.push(['El hallazgo de la escultura del Dios Tajín · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2268']);
+  if(number===11)refs.push(['La pintura mural del Edificio 11 · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2272']);
   if(limited)refs.push(liraReference,orthoReference,mecateReference);
   if(bank){
     refs.push(courtReference,sectionReference,pinaReference);
@@ -112,7 +114,7 @@ const courtSur={name:'Juego de Pelota Sur',type:'Juego de pelota',center:[397,55
   measured:measuredRectangle(397,557,61.4,11,2),court:true,
   dimensions:'Cancha de 61,4 × 11 m según Piña Chan y Castillo Peña',
   info:'El pasillo central está entre los edificios 5 y 6. Sus banquetas conservan paneles esculpidos.',
-  refs:[pinaReference,planReference]};
+  refs:[pinaReference,planReference,['El juego de pelota y sus relieves · INAH','https://lugares.inah.gob.mx/es/node/4343']]};
 const courtNorte={name:'Juego de Pelota Norte',type:'Juego de pelota',center:[461,425],
   shapes:['444,423 468,411 474,419 450,432'],court:true,
   dimensions:'Cancha estimada en planta · edificios 24 y 25',
