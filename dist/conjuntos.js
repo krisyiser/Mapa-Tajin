@@ -121,10 +121,12 @@ const complexes = {
 };
 // Shared endpoints join the visible branches without capped lines on top of
 // each other. Occluded approaches use a dashed axis and narrower emphasis.
+const porticoAxis={south:[395,1115],north:[410,1035]};
+const porticoWalk=[1098,1084,1076,1054].map(y=>[395+(1115-y)*15/80,y].join(',')).join(' ');
 const mappedPaths = [
-  {width:4.7,paved:true,main:true,line:'404,1178 394,1176 390,1156 391,1136 395,1115 399,1098 402,1084 403,1076 407,1054 410,1035 415,1024 418,1010 418,993 411,974 413,953 421,934 428,915 434,896 438,877 442,861 444,846'},
-  {width:2.6,paved:true,line:'379,1087 381,1083 386,1081 393,1084 402,1084'},
-  {width:2.6,paved:true,line:'402,1084 407,1085 413,1087'},
+  {width:4.7,paved:true,main:true,line:`403,1176 395,1173 390,1156 391,1136 ${porticoAxis.south.join(',')} ${porticoWalk} ${porticoAxis.north.join(',')} 415,1024 418,1010 418,993 411,974 413,953 421,934 428,915 434,896 438,877 442,861 444,846`},
+  {width:2.6,paved:true,line:'379,1087 381,1083 386,1081 393,1084 400.8125,1084'},
+  {width:2.6,paved:true,line:'400.8125,1084 407,1085 413,1087'},
   {width:4.6,line:'444,846 448,835 451,819 454,800 456,789 459,778',fadeEnd:true},
   {width:4.6,line:'473,682 471,666 470,651 470,638 473,617 474,597 475,581 474,572',fadeStart:true},
   {width:3.7,line:'474,572 462,573 451,572 442,567 437,558 437,543 438,527 435,514 429,503 427,494 423,489 416,487 408,486 399,484'},
@@ -139,7 +141,7 @@ const visitorCampus={
     {poly:[[364,1063],[375,1065],[374,1086],[362,1086]],height:4.8,color:'#ad7658'},
     {poly:[[362,1086],[383,1086],[391,1088],[389,1097],[363,1098]],height:4.7,color:'#b27b5a',service:'restrooms'},
     {poly:[[413,1043],[419,1048],[425,1058],[428,1069],[427,1080],[424,1089],[418,1097],[409,1103],[399,1106],[404,1077]],height:5.4,color:'#b47a60',service:'museum'},
-    {poly:[[391,1111],[396,1088],[399,1066],[403,1037],[409,1037],[405,1066],[402,1088],[397,1112]],height:4.3,color:'#bf8d71',service:'portico'}
+    {poly:measuredRectangle(402.5,1075,Math.hypot(15,80),6.5,-79.38),height:4.3,color:'#bf8d71',service:'portico'}
   ],
   booth:{poly:[[387,1080],[391,1079],[395,1081],[396,1084],[394,1088],[388,1089],[386,1085]],height:3.3,color:'#d0a773'}
 };

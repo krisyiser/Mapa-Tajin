@@ -54,13 +54,20 @@ function makeForest() {
     return seed/4294967296;
   };
   const plots=[
-    clearPolygon,visitorCampus.apron,parkingArea,arrivalCourtGround,...visitorCampus.roofs.map(roof=>roof.poly),
-    ...Object.values(complexes).flat().map(part=>part.poly),
-    ...sites.flatMap(site=>[...(site.measured?[site.measured]:[]),...(site.shapes??[]).map(points)])
+    {poly:clearPolygon,keepCanopy:false},
+    ...[visitorCampus.apron,parkingArea,arrivalCourtGround].map(poly=>({poly,keepCanopy:true,height:0})),
+    ...visitorCampus.roofs.map(({poly,height})=>({poly,keepCanopy:true,height})),
+    ...Object.values(complexes).flat().map(({poly,rise})=>({poly,keepCanopy:true,height:rise??1})),
+    ...sites.flatMap(site=>{
+      const height=site.access==='ticket'?visitorCampus.booth.height
+        : art[site.name]?.rise??buildingSurfaces[site.surface]?.[7]??(site.trace?2:4);
+      return [...(site.measured?[site.measured]:[]),...(site.shapes??[]).map(points)]
+        .map(poly=>({poly,keepCanopy:true,height}));
+    })
   ];
-  const protectedAreas=plots.map(poly=>{
+  const protectedAreas=plots.map(({poly,keepCanopy,height=0})=>{
     const xs=poly.map(([x])=>x),ys=poly.map(([,y])=>y);
-    return {poly,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
+    return {poly,keepCanopy,height,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
   });
   const paths=pathGeometry.flatMap(({path,width})=>path.slice(1).map((end,i)=>({start:path[i],end,width})));
   const cells=new Map(), forest=[];
@@ -80,11 +87,14 @@ function makeForest() {
     }
     if(crowded)continue;
 
-    const margin=radius*.88+2;
-    const protectedGround=protectedAreas.some(({poly,left,right,top,bottom})=>
-      x>left-margin && x<right+margin && y>top-margin && y<bottom+margin &&
-      (inside(x,y,poly) || poly.some((point,i)=>segmentDistance(x,y,point,poly[(i+1)%poly.length])<margin)));
-    if(protectedGround || paths.some(({start,end,width})=>segmentDistance(x,y,start,end)<width/2+margin+3))continue;
+    const pathMargin=radius*.88+2;
+    const protectedGround=protectedAreas.some(({poly,keepCanopy,height,left,right,top,bottom})=>{
+      // The sprite extends above and beyond the trunk, and the building rises above its footprint.
+      const margin=keepCanopy?radius*2.52+height*1.12+1.5:pathMargin;
+      return x>left-margin && x<right+margin && y>top-margin && y<bottom+margin &&
+        (inside(x,y,poly) || poly.some((point,i)=>segmentDistance(x,y,point,poly[(i+1)%poly.length])<margin));
+    });
+    if(protectedGround || paths.some(({start,end,width})=>segmentDistance(x,y,start,end)<width/2+pathMargin+3))continue;
 
     const tree={x,y,radius,style:Math.floor(random()*12),aspect:.83+random()*.30};
     const key=row*columns+col;
@@ -438,7 +448,7 @@ function makeScene(canvas) {
         ctx.fillStyle=fill;ctx.fill();
         if(edge){ctx.lineWidth=.55;ctx.strokeStyle=edge;ctx.stroke();}
       }
-      disk(courtX,courtY,20.5,'#c1b392','#857c61');
+      disk(courtX,courtY,18.1,'#c1b392','#857c61');
       disk(courtX,courtY,15.9,'#7e8f6e','#ae9f7f');
       disk(courtX,courtY,9.5,'#a9a588','#e4d4ae');
       disk(courtX,courtY,1.6,'#d5c5a3');
@@ -463,18 +473,22 @@ function makeScene(canvas) {
         disk(x-.85,y-.6,r*.55,'#81956c');
       }
       ctx.beginPath();ctx.setLineDash([1.3,1.55]);ctx.lineWidth=.58;ctx.strokeStyle='#e9dabc';
-      tracePath(ctx,[[392,1166],[406,1173],[427,1173],[453,1172],[468,1171]]);
+      tracePath(ctx,[[411,1173],[427,1173],[453,1172],[468,1171]]);
       ctx.stroke();ctx.setLineDash([]);
 
       const pavedPaths=pathGeometry.filter(path=>path.paved);
       for(const outline of [true,false]){
-        for(const {path,width} of pavedPaths){
+        for(const {path,width,main} of pavedPaths){
+          ctx.lineCap=main?'butt':'round';
           ctx.beginPath();tracePath(ctx,path);
           ctx.lineWidth=width+(outline?1.55:0);
           ctx.strokeStyle=outline?'#827565':scale>1.65?paving:'#d5cbb1';
           ctx.stroke();
         }
       }
+      const landing=[[401.8,1172.6],[409,1172.2],[410.1,1177.6],[402.4,1178.5]];
+      surface(landing,scale>1.65?paving:'#d5cbb1','#9b8d73',.38);
+      ctx.lineCap='round';
       if(scale>1.35){
         const main=pavedPaths.find(path=>path.main).path;
         for(const index of [1,2,3,9,11,14,16,18]){
@@ -1112,7 +1126,9 @@ function makeScene(canvas) {
       shape(poly,roof,top,'#6d6054',.65);
     }
     function drawVisitorAccess(){
-      const railPoint=(t,offset)=>[394+12*t+offset,1112-75*t+offset*.16];
+      const {south,north}=porticoAxis;
+      const dxAxis=north[0]-south[0],dyAxis=north[1]-south[1],lengthAxis=Math.hypot(dxAxis,dyAxis);
+      const railPoint=(t,offset)=>[south[0]+dxAxis*t-dyAxis/lengthAxis*offset,south[1]+dyAxis*t+dxAxis/lengthAxis*offset];
       const bay=(a,b,left,right)=>[railPoint(a,left),railPoint(b,left),railPoint(b,right),railPoint(a,right)];
       const slate='#b88d76',stone='#c6ad97',canvasWall='#b09b88',glass='#75908a';
       for(const {poly,height,color,service} of visitorCampus.roofs){
@@ -1173,7 +1189,7 @@ function makeScene(canvas) {
       const [x,y]=arrivalCourt.center;
       const arc=(t,r)=>[x+Math.cos(t)*r,y+Math.sin(t)*r];
       for(let i=0;i<12;i++){
-        const a=(.63+i*.104)*Math.PI,b=(.63+(i+1)*.104)*Math.PI;
+        const a=(.66+i*.084)*Math.PI,b=(.66+(i+1)*.084)*Math.PI;
         visitorVolume([arc(a,21.8),arc(b,21.8),arc(b,17.6),arc(a,17.6)],2.45,2.92,i%3===1?'#ae7b65':'#a16e5c',stone);
         const [px,py]=arc(a,18.3);
         visitorVolume(measuredRectangle(px,py,.69,.69,a*180/Math.PI),0,2.5,stone,stone);
