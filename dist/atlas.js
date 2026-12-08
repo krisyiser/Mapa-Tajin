@@ -171,7 +171,7 @@ function select(site, focus=false) {
         note.append(' El ancho y el número de peldaños, la inclinación de los taludes y el volumen de las cornisas se dibujan de forma aproximada.');
       }
       if(detailsKey && !arroyoProfiles[site.surface]){
-        note.append(' El número de peldaños y las dimensiones finas de los rasgos dibujados son aproximados.');
+        note.append(' La planta y el desnivel siguen la envolvente visible donde hay fotogrametría. El trazado de los tramos, el número de peldaños y el remate son aproximados.');
       }
       body.append(note);
     }

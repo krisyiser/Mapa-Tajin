@@ -2,9 +2,9 @@
 const facadeDetails = {
   '2': {levels:2, access:[['west',2,7]], niches:'all', detail:'Dos cuerpos bajos, escalinata dividida y tablero de nichos.'},
   '3': {access:[['west',1,9]], summit:'platform', detail:'Plataforma superior y acceso en la cara que mira hacia la Plaza de los Nichos. El perfil se ajustó a la superficie visible.'},
-  '4': {levels:2,access:[['south',2,11],['north',1,8]],niches:'north',detail:'Doble acceso inferior hacia la plaza; cuerpo superior con escalinata central. La fachada norte conserva tablero y nichos.'},
-  '5': {levels:3,access:[['east',2,12],['west',2,8]],platform:true,niches:'lower-upper',summit:'patio',detail:'Plataforma baja y basamento principal de tres cuerpos. Talud intermedio, fajas de nichos y descansos en el acceso oriental.'},
-  '6': {access:[['east',1,4],['west',1,4]],bank:'north',detail:'Graderío en el flanco de la cancha y acceso lateral por ambos extremos.'},
+  '4': {levels:2,access:[['south',2,11,{end:.5}],['south',1,6,{start:.5}],['north',1,8]],niches:'north',detail:'Doble acceso inferior hacia la plaza; cuerpo superior con escalinata central. La fachada norte conserva tablero y nichos.'},
+  '5': {levels:3,access:[['east',2,12,{end:.23,platform:true}],['east',2,10,{start:.23}],['west',2,8,{end:.23,platform:true}],['west',2,7,{start:.23}]],platform:true,niches:'lower-upper',summit:'patio',detail:'Plataforma baja y basamento principal de tres cuerpos. Talud intermedio, fajas de nichos y descansos en el acceso oriental.'},
+  '6': {access:[['east',1,4,{end:.56}],['west',1,4,{end:.56}]],bank:'north',detail:'Graderío en el flanco de la cancha y acceso lateral por ambos extremos.'},
   '7': {levels:2, bank:'south',detail:'Dos cuerpos bajos y paramento hacia la cancha 7–8.'},
   '10': {summit:'platform',detail:'Plataforma superior irregular y taludes ajustados a la superficie conservada.'},
   '11': {bank:'south',summit:'rooms',niches:'south',detail:'Talud, andador y vestigios de cuartos abiertos. La vista indica la fábrica sin recrear la pintura mural.'},

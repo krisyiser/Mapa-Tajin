@@ -539,8 +539,29 @@ function makeScene(canvas) {
       const cardinal={north:[0,-1],south:[0,1],east:[1,0],west:[-1,0]};
       const silhouette=profile.measuredPlan?null:individualSilhouettes[key];
       const graduated=profile.levels?[...Array(profile.levels+1)].map((_,i)=>i/profile.levels):[0,.26,.62,1];
-      const [fractions,rings]=silhouette??[graduated,graduated.map(t=>inset(1-t*.43))];
-      const footprint=rings[0];
+      const [fractions,rawRings]=silhouette??[graduated,graduated.map(t=>inset(1-t*.43))];
+      const footprint=rawRings[0];
+      const center=centroid(footprint);
+      const edges=footprint.map((p,i)=>p.map((n,j)=>footprint[(i+1)%footprint.length][j]-n));
+      const axis=edges.reduce((a,b)=>Math.hypot(...a)>Math.hypot(...b)?a:b);
+      const length=Math.hypot(...axis);
+      const u=axis.map(v=>v/length),v=[-u[1],u[0]];
+      const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+      const projectPlan=(p,basis)=>dot([p[0]-center[0],p[1]-center[1]],basis);
+      const span=(ring,basis)=>{
+        const values=ring.map(p=>projectPlan(p,basis));
+        return Math.max(...values)-Math.min(...values);
+      };
+      // Photogrammetric crowns can drift sideways when sampled at different heights.
+      // Retain the footprint and measured size changes on its fixed plan axes.
+      const rings=silhouette?rawRings.map((ring,i)=>{
+        if(!i)return footprint;
+        const x=span(ring,u)/span(footprint,u),y=span(ring,v)/span(footprint,v);
+        return footprint.map(p=>{
+          const a=projectPlan(p,u)*x,b=projectPlan(p,v)*y;
+          return [center[0]+a*u[0]+b*v[0],center[1]+a*u[1]+b*v[1]];
+        });
+      }):rawRings;
       const area=footprint.reduce((sum,[x,y],i)=>{
         const [nx,ny]=footprint[(i+1)%footprint.length];
         return sum+x*ny-nx*y;
@@ -570,64 +591,76 @@ function makeScene(canvas) {
         shape([b,c,v,q],illustrated?'#854332':'#725d46');
         shape([d,u,v,c],shadow);
       }
-      function stair(direction,count,totalWidth,falseStair){
-        const {i,normal,length}=edgeFor(direction);
+      function stair(direction,count,totalWidth,options={}){
+        if(options===true)options={end:.67};
+        const {i,normal}=edgeFor(direction);
         const j=(i+1)%footprint.length;
-        const width=Math.min(.87,totalWidth/length);
+        const tangent=[-normal[1],normal[0]];
+        const start=options.start??0,end=options.end??1;
+        const faceAt=t=>{
+          const upper=Math.max(1,fractions.findIndex(f=>f>=t));
+          const local=(t-fractions[upper-1])/(fractions[upper]-fractions[upper-1]);
+          return [vector(rings[upper-1][i],rings[upper][i],local),vector(rings[upper-1][j],rings[upper][j],local)];
+        };
+        const range=t=>faceAt(t).map(p=>dot(p,tangent)).sort((a,b)=>a-b);
+        const [lo,hi]=range(start),[topLo,topHi]=range(end);
+        const left=Math.max(lo,topLo),right=Math.min(hi,topHi);
+        const available=right-left;
+        if(available<.65)return;
+        const width=Math.min(totalWidth,available*.88);
         const gap=count>1?width*.13:0;
         const half=(width-(count-1)*gap)/count/2;
-        const stepCount=Math.min(68,Math.max(4,Math.round(rise/.32)));
-        const stairSteps=falseStair?Math.ceil(stepCount*.67):stepCount;
-        const end=stairSteps/stepCount;
-        for(let k=0;k<count;k++){
-          const position=(k-(count-1)/2)*(2*half+gap);
-          const line=(t,side,z=t*rise)=>{
-            const upper=Math.max(1,fractions.findIndex(f=>f>=t));
-            const local=(t-fractions[upper-1])/(fractions[upper]-fractions[upper-1]);
-            const edgeA=vector(rings[upper-1][i],rings[upper][i],local);
-            const edgeB=vector(rings[upper-1][j],rings[upper][j],local);
-            const out=2.45*(1-t)+.37*t;
-            return [...offset(vector(edgeA,edgeB,.5+position+side),normal,out),z];
-          };
-          for(let i=0;i<stairSteps;i++){
-            const lo=i/stepCount,hi=(i+1)/stepCount,z1=hi*rise;
-            const frontLeft=line(lo,-half,z1),frontRight=line(lo,half,z1);
-            const backLeft=line(hi,-half),backRight=line(hi,half);
-            const tread=[frontLeft,frontRight,backRight,backLeft];
-            shape([line(lo,-half),line(lo,half),frontRight,frontLeft],'#aa8d66');
+        const along=(left+right)/2;
+        const zStart=start*rise,zEnd=end*rise;
+        const stepCount=Math.min(68,Math.max(3,Math.round((zEnd-zStart)/.32)));
+        // Each flight follows a single plan axis. Its width and center never
+        // interpolate between the independently sampled edges of different tiers.
+        function wallAt(t,lateral){
+          const [a,b]=faceAt(t),u=dot(a,tangent),v=dot(b,tangent);
+          const fraction=Math.max(0,Math.min(1,(lateral-u)/(v-u||1)));
+          return dot(vector(a,b,fraction),normal);
+        }
+        for(let flight=0;flight<count;flight++){
+          const axis=along+(flight-(count-1)/2)*(2*half+gap);
+          const outside=(t,bias)=>Math.max(...[-half,0,half].map(side=>wallAt(t,axis+side)))+bias;
+          const foot=outside(start,options.start?1.05:2.1);
+          const terraceEdge=options.platform?dot([cx,cy],normal)+
+            (wallAt(0,axis)-dot([cx,cy],normal))*.93:null;
+          const head=options.platform?terraceEdge+.26:outside(end,.26);
+          const landing=(options.platform?terraceEdge:wallAt(end,axis))-.46;
+          const riseAt=t=>zStart+(zEnd-zStart)*t;
+          const world=(lateral,radial,z)=>[tangent[0]*lateral+normal[0]*radial,tangent[1]*lateral+normal[1]*radial,z];
+          const point=(t,side,z=riseAt(t))=>world(axis+side,foot+(head-foot)*t,z);
+          for(let k=0;k<stepCount;k++){
+            const a=k/stepCount,b=(k+1)/stepCount,z=riseAt(b);
+            const p=point(a,-half,z),q=point(a,half,z),r=point(b,half),s=point(b,-half);
+            const tread=[p,q,r,s];
+            shape([point(a,-half),point(a,half),q,p],'#aa8d66');
             shape(tread,highlight?'#ebba91':'#e0c899',0,illustrated?'#984d39':'#796950',.36);
             for(const side of [-half,half]){
-              shape([line(lo,side,0),line(lo,side,z1),line(hi,side),line(hi,side,0)],
+              shape([point(a,side,zStart),point(a,side,z),point(b,side),point(b,side,zStart)],
                 illustrated?'#aa644c':'#927b60');
             }
             register(site,tread);
           }
-          const cuts=[0,...fractions.slice(1,-1).filter(t=>t<end),end];
+          const deck=[point(1,-half),point(1,half),world(axis+half,landing,zEnd),world(axis-half,landing,zEnd)];
+          shape(deck,illustrated?'#efc598':'#d8c39c',0,illustrated?'#984d39':'#796950',.4);
+          register(site,deck);
           for(const side of [-1,1]){
-            const inner=half*side,outer=inner+side*Math.min(.048,.9/length);
-            const rail=(t,u)=>line(t,u,t*rise+.34);
-            for(let k=1;k<cuts.length;k++){
-              const lo=cuts[k-1],hi=cuts[k];
-              const cap=[rail(lo,inner),rail(lo,outer),rail(hi,outer),rail(hi,inner)];
-              shape(cap,highlight?'#d99f71':'#c7ab7d',0,illustrated?'#3e5b62':'#826f55',.52);
-              for(const f of [inner,outer]){
-                shape([line(lo,f),rail(lo,f),rail(hi,f),line(hi,f)],illustrated?'#4c6770':'#907953');
-              }
-              register(site,cap);
+            const inner=half*side,outer=inner+side*Math.min(.90,half*.29);
+            const rail=(t,w)=>point(t,w,riseAt(t)+.33);
+            const cap=[rail(0,inner),rail(0,outer),rail(1,outer),rail(1,inner)];
+            shape(cap,highlight?'#d99f71':'#c7ab7d',0,illustrated?'#3e5b62':'#826f55',.52);
+            for(const w of [inner,outer]){
+              shape([point(0,w),rail(0,w),rail(1,w),point(1,w)],illustrated?'#4c6770':'#907953');
             }
-            if(illustrated && falseStair){
+            if(illustrated && options.end===.67){
               for(let k=0;k<5;k++){
-                const t=.04+k*.106;
-                const motif=[[t,.2],[t+.065,.2],[t+.065,.8],[t+.02,.8],[t+.02,.47],[t+.047,.47]];
-                lineInSpace(motif.map(([u,v])=>line(u,inner+(outer-inner)*v,u*rise+.362)),'#324e57',.8);
+                const t=.08+k*.16;
+                const motif=[[t,.2],[t+.10,.2],[t+.10,.8],[t+.03,.8],[t+.03,.47],[t+.07,.47]];
+                lineInSpace(motif.map(([u,v])=>point(u,inner+(outer-inner)*v,riseAt(u)+.35)),'#324e57',.8);
               }
             }
-          }
-          if(profile.niches==='stair'){
-            const r=.65,h=.34;
-            const head=[line(r,-half,r*rise+h),line(r,half,r*rise+h),
-              line(r+.057,half,(r+.057)*rise+h),line(r+.057,-half,(r+.057)*rise+h)];
-            shape(head,'#8b6b4c',0,'#74563d',.55);
           }
         }
       }
@@ -736,7 +769,7 @@ function makeScene(canvas) {
         const z0=rise*fractions[i-1],z1=rise*fractions[i];
         const bands=profile.levels || profile.trim || profile.niches==='all' || profile.bank;
         const wallTop=bands?bottom.map((point,index)=>vector(point,top[index],.91)):top;
-        const cap=bands?z0+(z1-z0)*.81:z1;
+        const cap=bands?z0+(z1-z0)*.61:z1;
         solid(bottom,wallTop,z0,cap,highlight,site);
         if(bands){
           const cornice=bottom.map((point,index)=>vector(point,top[index],.88));
