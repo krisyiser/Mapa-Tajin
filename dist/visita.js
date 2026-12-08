@@ -1,5 +1,5 @@
 const visitorCards = {
-  'Museo de Sitio': ['Obra de Teodoro González de León. Para visitar la zona arqueológica, dirígete a la taquilla junto al corredor central.'],
+  'Museo de Sitio': ['El diseño arquitectónico del museo es obra de Teodoro González de León. En sus salas, relieves tallados, esculturas, piezas de cerámica y maquetas cuentan cómo se vivía en la antigua ciudad de El Tajín.'],
   'Taquilla': ['Aquí se compran los boletos para visitar la zona arqueológica de El Tajín. La taquilla está junto al corredor del museo.'],
   'Puente de acceso': ['Este pequeño puente cruza el arroyo en el camino que llega al conjunto de la Plaza del Arroyo desde la taquilla.', 'El pavimento claro te permite seguir el acceso desde el museo hasta la plaza.', 'La ubicación puntual, el pavimento y los detalles del puente son orientativos.'],
   'Pirámide de los Nichos': ['En esta pirámide, los nichos, pequeños huecos rectangulares, dan ritmo a siete niveles escalonados. El recuento tradicional de 365 ha dado pie a una posible relación con el año solar.', 'Mira cómo el borde de piedra que sobresale sobre cada hilera deja los nichos en sombra. La gran escalinata mira al este.'],

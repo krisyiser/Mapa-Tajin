@@ -13,6 +13,7 @@ const accessSites=[
     refs:[visitorPlan,arrivalSketch,orthoReference,
       ['Estado de apertura del museo · Sistema de Información Cultural','https://sic.cultura.gob.mx/ficha.php?table=museo&table_id=601'],
       ['Trabajos de rehabilitación del Museo de Sitio · INAH','https://www.inah.gob.mx/boletines/reabriran-los-museos-de-sitio-de-el-tajin-y-fuerte-de-san-juan-de-ulua-en-veracruz-con-inversion-de-6-5-millones'],
+      ['Salas y colección arqueológica · INAH','https://lugares.inah.gob.mx/es/node/4512'],
       ['Autoría del Museo de Sitio · INAH','https://www.inah.gob.mx/museos/256-museo-de-sitio-de-el-tajin'],
       ['Plantas y cortes del conjunto · Biblioteca UNAM','https://tesiunamdocumentos.dgb.unam.mx/ptd2009/mayo/0643651/0643651.pdf#page=38']]},
   {name:'Baños',type:'Servicios',center:[372,1091],shapes:[],measured:visitorCampus.roofs.find(roof=>roof.service==='restrooms').poly,access:'restrooms',locationOnly:true,
