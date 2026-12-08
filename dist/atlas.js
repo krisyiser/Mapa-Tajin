@@ -259,9 +259,21 @@ function worldDelta(dx,dy) {
   const v=dx/scale,w=dy/scale/.67,c=Math.cos(angle),s=Math.sin(angle);
   return [c*v+s*w,-s*v+c*w];
 }
+// Camera bounds follow the visitor area, widening around the northern complexes.
+const explorationLimits=[
+  [100,255,550], [220,245,715], [330,255,765], [430,235,675],
+  [560,240,595], [700,275,570], [855,280,550], [1000,335,500],
+  [1120,320,510], [1220,350,515]
+];
 function constrainCenter(){
-  camera.cx=Math.min(900,Math.max(0,camera.cx));
-  camera.cy=Math.min(1215,Math.max(50,camera.cy));
+  camera.cy=Math.max(explorationLimits[0][0],Math.min(explorationLimits.at(-1)[0],camera.cy));
+  const next=explorationLimits.findIndex(([y],index)=>index>0 && y>=camera.cy);
+  const [fromY,fromLeft,fromRight]=explorationLimits[next-1];
+  const [toY,toLeft,toRight]=explorationLimits[next];
+  const progress=(camera.cy-fromY)/(toY-fromY);
+  const left=fromLeft+(toLeft-fromLeft)*progress;
+  const right=fromRight+(toRight-fromRight)*progress;
+  camera.cx=Math.max(left,Math.min(right,camera.cx));
 }
 function pan(dx,dy) {
   const [x,y]=worldDelta(dx,dy);
