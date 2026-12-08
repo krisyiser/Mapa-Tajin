@@ -5,7 +5,14 @@ const sources = {
 };
 const visitorPlan=['Plano superior del Museo de Sitio · INAH','https://lugares.inah.gob.mx/sites/default/files/museos/museo_sitio_tajin_ver.pdf'];
 const routePlan=['Plano del acceso turístico · INAH','https://historico.inah.gob.mx/images/zonas_arqueologicas/veracruz/tajin/20220408_plano_digital_tajin.pdf'];
+const arrivalSketch=['Croquis de llegada, estacionamiento y sanitarios · INAH','https://lugares.inah.gob.mx/sites/default/files/zonasf/193_tajin.pdf'];
 const accessSites=[
+  {name:'Estacionamiento',type:'Servicios',center:[437,1178],shapes:[],measured:parkingArea,access:'parking',
+    refs:[arrivalSketch,orthoReference]},
+  {name:'Museo de Sitio',type:'Servicios',center:[418,1071],shapes:[],measured:visitorCampus.roofs.find(roof=>roof.service==='museum').poly,access:'museum',
+    refs:[visitorPlan,arrivalSketch,orthoReference]},
+  {name:'Baños',type:'Servicios',center:[372,1091],shapes:[],measured:visitorCampus.roofs.find(roof=>roof.service==='restrooms').poly,access:'restrooms',
+    refs:[visitorPlan,arrivalSketch]},
   {name:'Taquilla',type:'Servicios',center:[391,1084],shapes:[],measured:visitorCampus.booth.poly,access:'ticket',
     refs:[visitorPlan,routePlan,orthoReference]},
   {name:'Puente de acceso',type:'Acceso',center:[443,853.5],shapes:[],measured:bridgeFootprint,access:'bridge',

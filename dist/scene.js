@@ -54,7 +54,7 @@ function makeForest() {
     return seed/4294967296;
   };
   const plots=[
-    clearPolygon,visitorCampus.apron,...visitorCampus.roofs.map(roof=>roof.poly),
+    clearPolygon,visitorCampus.apron,parkingArea,...visitorCampus.roofs.map(roof=>roof.poly),
     ...Object.values(complexes).flat().map(part=>part.poly),
     ...sites.flatMap(site=>[...(site.measured?[site.measured]:[]),...(site.shapes??[]).map(points)])
   ];
@@ -65,8 +65,8 @@ function makeForest() {
   const paths=pathGeometry.flatMap(({path,width})=>path.slice(1).map((end,i)=>({start:path[i],end,width})));
   const cells=new Map(), forest=[];
   const cellSize=20, columns=46;
-  for(let i=0;i<17000;i++){
-    const x=7+886*random(),y=7+1121*random();
+  for(let i=0;i<18400;i++){
+    const x=7+886*random(),y=i<17000?7+1121*random():1128+104*random();
     const cover=.74+.14*Math.sin(x*.024+y*.009)*Math.cos(y*.028-x*.015)
       +.12*Math.sin(x*.038-y*.048)+.10*Math.sin(y*.084+x*.044);
     if(random()>cover)continue;
@@ -187,6 +187,7 @@ function makeScene(canvas) {
   const ctx=canvas.getContext('2d');
   const terrainTexture=makeTerrainTexture();
   const forest=makeForest(), treeSprites=makeTreeSprites();
+  const accessByKind=new Map(accessSites.map(site=>[site.access,site]));
   const grainTile=document.createElement('canvas');
   grainTile.width=grainTile.height=128;
   const grainContext=grainTile.getContext('2d');
@@ -252,7 +253,7 @@ function makeScene(canvas) {
     ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
     ctx.fillStyle='#93aa98';
     ctx.shadowColor='#4a5a3c3b';ctx.shadowBlur=26;ctx.shadowOffsetY=12;
-    ctx.fillRect(0,0,900,1135);ctx.shadowColor='transparent';
+    ctx.fillRect(0,0,900,1240);ctx.shadowColor='transparent';
     ctx.restore();
     {
       shape(clearPolygon,'#d7dbb2',0,illustrated?'#8b8a61':null,.85);
@@ -424,10 +425,46 @@ function makeScene(canvas) {
       visitorCampus.apron.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
       ctx.closePath();ctx.fill();ctx.stroke();
 
-      const access=pathGeometry.find(path=>path.paved);
-      ctx.beginPath();tracePath(ctx,access.path);
-      ctx.lineWidth=access.width+1.65;ctx.strokeStyle='#827565';ctx.stroke();
-      ctx.lineWidth=access.width;ctx.strokeStyle=scale>1.65?paving:'#d5cbb1';ctx.stroke();
+      ctx.beginPath();
+      parkingArea.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+      ctx.closePath();
+      ctx.fillStyle='#a59f91';ctx.strokeStyle='#736d62';ctx.lineWidth=1;ctx.fill();ctx.stroke();
+      if(scale>1.2){
+        ctx.save();ctx.clip();
+        ctx.strokeStyle='#e9e0cb';ctx.lineWidth=.42;
+        for(const [left,row] of [[396,1156],[408,1171],[408,1191]]){
+          ctx.beginPath();
+          for(let x=left;x<472;x+=3){
+            ctx.moveTo(x,row-(x-left)*.018);
+            ctx.lineTo(x+.2,row+4.5-(x-left)*.018);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      const pavedPaths=pathGeometry.filter(path=>path.paved);
+      for(const outline of [true,false]){
+        for(const {path,width} of pavedPaths){
+          ctx.beginPath();tracePath(ctx,path);
+          ctx.lineWidth=width+(outline?1.55:0);
+          ctx.strokeStyle=outline?'#827565':scale>1.65?paving:'#d5cbb1';
+          ctx.stroke();
+        }
+      }
+      if(scale>1.35){
+        const main=pavedPaths.find(path=>path.main).path;
+        for(const index of [1,2,3,9,11,14,16,18]){
+          const [x,y]=main[index];
+          const [nextX,nextY]=main[index+1];
+          const [prevX,prevY]=main[index-1];
+          ctx.save();
+          ctx.translate(x,y);ctx.rotate(Math.atan2(nextY-prevY,nextX-prevX));
+          ctx.beginPath();ctx.moveTo(-.55,-.96);ctx.lineTo(.62,0);ctx.lineTo(-.55,.96);
+          ctx.lineWidth=.48;ctx.strokeStyle='#5b594a';ctx.stroke();
+          ctx.restore();
+        }
+      }
 
       const paths=pathGeometry.filter(p=>!p.paved);
       // First join all banks, then fill the network. This removes the cap and
@@ -1052,12 +1089,15 @@ function makeScene(canvas) {
       shape(poly,roof,top,'#6d6054',.65);
     }
     function drawVisitorAccess(){
-      for(const {poly,height,color} of visitorCampus.roofs)visitorVolume(poly,0,height,color,'#b5a093');
-      faceSite=accessSites[0];
+      for(const {poly,height,color,service} of visitorCampus.roofs){
+        faceSite=accessByKind.get(service)??null;
+        visitorVolume(poly,0,height,faceSite && faceSite===active?'#d1976b':color,'#b5a093');
+      }
+      faceSite=accessByKind.get('ticket');
       const booth=visitorCampus.booth;
       visitorVolume(booth.poly,0,booth.height,active===faceSite?'#e5c08d':booth.color,'#c2a486');
 
-      faceSite=accessSites[1];
+      faceSite=accessByKind.get('bridge');
       const {start,end,width}=entryBridge;
       const dx=end[0]-start[0],dy=end[1]-start[1],length=Math.hypot(dx,dy);
       const point=(t,offset)=>[start[0]+dx*t-dy/length*offset,start[1]+dy*t+dx/length*offset];
@@ -1130,7 +1170,7 @@ function makeScene(canvas) {
     }
     return {
       project,
-      locate:site=>project(...site.center,(site.access==='ticket'?visitorCampus.booth.height:buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2),
+      locate:site=>project(...site.center,(site.access==='ticket'?visitorCampus.booth.height:visitorCampus.roofs.find(roof=>roof.service && roof.service===site.access)?.height??buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2),
       hit:pick
     };
   }

@@ -27,7 +27,7 @@ function matches() {
   const term=normalize(get('#query').value.trim());
   return sites.filter(site=>(!filter ||
     (filter==='spaces'?['Plaza','Conjunto'].includes(site.type):(filter==='architecture'?['Edificio','Pirámide'].includes(site.type):categories[site.type][2]===filter))) &&
-    term.split(/\s+/).every(word=>normalize(site.name+' '+site.type).includes(word)));
+    term.split(/\s+/).every(word=>normalize(site.name+' '+site.type+(site.access==='restrooms'?' sanitarios aseos wc':'')).includes(word)));
 }
 function normalize(value) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -44,7 +44,7 @@ function paint() {
   const rendered=scene.draw(frame,sites,active);
   hitSite=mobility.visible?()=>null:rendered.hit;
   const occupied=[];
-  const order=[...new Set([active,...found.filter(site=>featured.has(site.name)),...found].filter(Boolean))];
+  const order=[...new Set([active,found.find(site=>site.access==='ticket'),...found.filter(site=>featured.has(site.name)),...found].filter(Boolean))];
   pins.forEach(pin=>{pin.hidden=true;});
   mobility.plot(rendered.project,width,height);
   for(const site of mobility.visible?[]:order){
@@ -58,15 +58,30 @@ function paint() {
     pin.classList.toggle('active',site===active);
     pin.classList.remove('compact');
     pin.style.left=x+'px';
+    let lift=0;
+    pin.style.setProperty('--pin-stem','5px');
     pin.style.top=(y-4)+'px';
     function bounds(){
       const half=pin.offsetWidth/2;
-      return [x-half,y-pin.offsetHeight-4,x+half,y-4];
+      return [x-half,y-pin.offsetHeight-4-lift,x+half,y-4-lift];
     }
     function overlaps([l,t,r,b]){
       return occupied.some(([left,top,right,bottom])=>l<right+4 && r>left-4 && t<bottom+3 && b>top-3);
     }
     let box=bounds();
+    if(site.access && site!==active && overlaps(box) && box[0]>=left && box[2]<=width-45){
+      for(const offset of [23,46]){
+        lift=offset;
+        const candidate=bounds();
+        if(candidate[1]>61 && !overlaps(candidate)){
+          box=candidate;
+          pin.style.top=(y-4-lift)+'px';
+          pin.style.setProperty('--pin-stem',(lift+5)+'px');
+          break;
+        }
+        lift=0;
+      }
+    }
     if(site!==active && (overlaps(box) || box[0]<left || box[2]>width-45)){
       pin.classList.add('compact');
       box=bounds();
@@ -190,7 +205,7 @@ function select(site, focus=false) {
       }
       if(site.access){
         camera.angle=-.42;
-        camera.zoom=site.access==='ticket'?(compactScreen.matches?3.25:3.65):3.8;
+        camera.zoom=site.access==='bridge'?3.8:site.access==='parking'?2.55:(compactScreen.matches?3.25:3.65);
       }
       if(site.type==='Pirámide'){
         camera.angle=.47;
@@ -224,7 +239,7 @@ function worldDelta(dx,dy) {
 function pan(dx,dy) {
   const [x,y]=worldDelta(dx,dy);
   camera.cx=Math.min(900,Math.max(0,camera.cx-x));
-  camera.cy=Math.min(1120,Math.max(50,camera.cy-y));
+  camera.cy=Math.min(1215,Math.max(50,camera.cy-y));
   redraw();
 }
 function zoom(ratio,point) {

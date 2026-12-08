@@ -1,4 +1,7 @@
 const visitorCards = {
+  'Estacionamiento': ['Desde el estacionamiento, sal por el lado oeste y toma el camino claro hacia el conjunto del museo. La taquilla está junto al corredor central.', 'Después de la taquilla, continúa por el mismo corredor hacia el norte. El puente está antes de entrar a la Plaza del Arroyo.', 'El perímetro del estacionamiento y el enlace peatonal son aproximados.'],
+  'Museo de Sitio': ['El museo ocupa el ala curva del conjunto de atención al visitante. La taquilla queda al otro lado del corredor central.', 'Desde la salida al corredor, cruza hacia la taquilla. Para ir al puente, sigue el corredor hacia la zona arqueológica.', 'La huella está cotejada con la ortofoto. La cubierta y el punto de salida son aproximados.'],
+  'Baños': ['El plano del INAH ubica los sanitarios en el ala de servicios, del mismo lado del corredor que la taquilla.', 'Vuelve al corredor central para encontrar la taquilla. Desde allí, sigue el camino claro hacia el puente de acceso.', 'El acceso exterior y la distribución dibujada del ala son orientativos.'],
   'Taquilla': ['La taquilla está en el conjunto de atención al visitante, junto al Museo de Sitio. Desde el corredor central sale el camino hacia la zona arqueológica.', 'En la maqueta, el ala curva del museo queda al otro lado del corredor. Sigue el camino empedrado hacia el puente.', 'La cubierta, la altura y los detalles exteriores se muestran de forma aproximada.'],
   'Puente de acceso': ['Este pequeño puente cruza el arroyo en el camino que llega al conjunto de la Plaza del Arroyo desde la taquilla.', 'El pavimento claro te permite seguir el acceso desde el museo hasta la plaza.', 'La ubicación puntual, el pavimento y los detalles del puente son orientativos.'],
   'Pirámide de los Nichos': ['En esta pirámide, los nichos, pequeños huecos rectangulares, dan ritmo a siete niveles escalonados. El recuento tradicional de 365 ha dado pie a una posible relación con el año solar.', 'Mira cómo el borde de piedra que sobresale sobre cada hilera deja los nichos en sombra. La gran escalinata mira al este.'],
@@ -42,6 +45,9 @@ const visitorCards = {
 };
 
 const visitorConnections = {
+  'Estacionamiento': 'Taquilla',
+  'Museo de Sitio': 'Taquilla',
+  'Baños': 'Taquilla',
   'Taquilla': 'Puente de acceso',
   'Puente de acceso': 'Plaza del Arroyo',
   'Pirámide de los Nichos': 'Edificio 11',
