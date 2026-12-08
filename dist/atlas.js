@@ -3,9 +3,8 @@ const get = selector => document.querySelector(selector);
 const canvas = get('#scene'), labels = get('#labels'), places = get('#places');
 const scene = makeScene(canvas);
 const home = {cx:458,cy:493,zoom:1,angle:-.48};
-let camera={...home}, mode='model', active=null, filter='', frame=null;
-let illustrated=true;
-let framePending=false, showContours=false, showPaths=true, hitSite=()=>null;
+let camera={...home}, active=null, filter='', frame=null;
+let framePending=false, showPaths=true, hitSite=()=>null;
 const pins=new Map(), pointers=new Map();
 const compactScreen=matchMedia('(max-width:680px)');
 const mobility=createMobility(point=>{
@@ -29,10 +28,8 @@ function normalize(value) {
 function paint() {
   framePending=false;
   const width=canvas.clientWidth, height=canvas.clientHeight, mobile=compactScreen.matches;
-  const base = ['model','survey'].includes(mode)
-    ? Math.min((width-(mobile?18:270))/550,(height-(mobile?125:100))/630)
-    : Math.min((width-(mobile?18:270))/650,(height-(mobile?105:80))/840);
-  const grecaFocus=mode==='model' && active?.name==='Gran Xicalcoliuhqui';
+  const base=Math.min((width-(mobile?18:270))/550,(height-(mobile?125:100))/630);
+  const grecaFocus=active?.name==='Gran Xicalcoliuhqui';
   frame={...camera,width,height,scale:Math.max(.3,base)*camera.zoom,
     anchorX:width/2+(mobile?0:grecaFocus?162:102),
     anchorY:height/2+(mobile?grecaFocus?-18:30:grecaFocus?-38:0)};
@@ -45,14 +42,14 @@ function paint() {
       banks.forEach(site=>visible.add(site));
     }
   }
-  const rendered=scene.draw(frame,mode,[...visible],active,showContours,showPaths,illustrated);
+  const rendered=scene.draw(frame,[...visible],active,showPaths);
   hitSite=mobility.visible?()=>null:rendered.hit;
   const occupied=[];
   const order=found.includes(active)?[active,...found.filter(site=>site!==active)]:found;
   pins.forEach(pin=>{pin.hidden=true;});
   mobility.plot(rendered.project,width,height);
   for(const site of mobility.visible?[]:order){
-    if(site===active && mode==='model' && ['Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'].includes(site.name))continue;
+    if(site===active && ['Tajín Chico','Conjunto de las Columnas','Gran Xicalcoliuhqui'].includes(site.name))continue;
     if(site.detailOnly && camera.zoom<2.45 && site!==active) continue;
     const pin=pins.get(site);
     const [x,y]=rendered.locate(site);
@@ -210,15 +207,15 @@ function select(site, focus=false) {
     if(focus){
       [camera.cx,camera.cy]=site.center;
       camera.zoom=Math.max(camera.zoom,site.detailOnly || site.surface ? 2.8 : complexes[site.name]?2.45:1.45);
-      if(['Tajín Chico','Conjunto de las Columnas','Edificio de las Pinturas','Gran Xicalcoliuhqui'].includes(site.name) && (mode==='model' || mode==='survey')){
+      if(['Tajín Chico','Conjunto de las Columnas','Edificio de las Pinturas','Gran Xicalcoliuhqui'].includes(site.name)){
         camera.angle=site.name==='Conjunto de las Columnas'?.46:site.name==='Gran Xicalcoliuhqui'?-.30:-.94;
         camera.zoom=site.type==='Conjunto'?(compactScreen.matches?2.6:3.75):4.6;
       }
-      if((arroyoProfiles[site.surface] || site.name==='Plaza del Arroyo') && (mode==='model' || mode==='survey')){
+      if((arroyoProfiles[site.surface] || site.name==='Plaza del Arroyo')){
         camera.angle=arroyoProfiles[site.surface]?.view??-.35;
         camera.zoom=site.surface?(compactScreen.matches?3.9:4.9):(compactScreen.matches?2.35:3.45);
       }
-      if(site.type==='Pirámide' && (mode==='model' || mode==='survey')){
+      if(site.type==='Pirámide'){
         camera.angle=.47;
         camera.zoom=Math.max(camera.zoom,compactScreen.matches?4.5:5.2);
       }
@@ -242,7 +239,7 @@ for(const site of sites){
 }
 function worldDelta(dx,dy) {
   const {angle,scale}=frame;
-  const v=dx/scale,w=dy/scale/(['model','survey'].includes(mode)?.67:1),c=Math.cos(angle),s=Math.sin(angle);
+  const v=dx/scale,w=dy/scale/.67,c=Math.cos(angle),s=Math.sin(angle);
   return [c*v+s*w,-s*v+c*w];
 }
 function pan(dx,dy) {
@@ -265,17 +262,6 @@ function local(clientX,clientY){
   const rect=canvas.getBoundingClientRect();
   return {x:clientX-rect.left,y:clientY-rect.top};
 }
-function setMode(next){
-  const previousWasOblique=['model','survey'].includes(mode);
-  mode=next;
-  const oblique=['model','survey'].includes(next);
-  if(oblique!==previousWasOblique) camera.angle=oblique?home.angle:0;
-  get('#survey').setAttribute('aria-pressed',String(mode==='survey'));
-  document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
-  get('#finish').hidden=mode!=='model';
-  get('#credit').textContent={model:illustrated?'Acabado ilustrado · color interpretativo':'Maqueta interpretativa · INEGI / INAH', survey:'Superficie visible · UNAM · 2023', photo:sources.photoLabel, relief:'INEGI · Modelo de terreno de 5 m'}[mode];
-  redraw();
-}
 get('#query').addEventListener('input',renderList);
 get('#collapse').onclick=()=>collapse(!get('#exploreBody').hidden);
 get('#dismiss').onclick=()=>select(null);
@@ -284,27 +270,13 @@ get('#plus').onclick=()=>zoom(1.25);get('#minus').onclick=()=>zoom(.8);
 get('#left').onclick=()=>{camera.angle-=Math.PI/9;redraw();};
 get('#right').onclick=()=>{camera.angle+=Math.PI/9;redraw();};
 get('#north').onclick=()=>{camera.angle=0;redraw();};
-get('#contours').onclick=()=>{
-  showContours=!showContours;
-  get('#contours').setAttribute('aria-pressed',String(showContours));
-  get('#contourKey').hidden=!showContours;
-  redraw();
-};
-get('#finish').onclick=()=>{
-  illustrated=!illustrated;
-  get('#finish').textContent=illustrated?'Ilustrado':'Piedra';
-  get('#finish').setAttribute('aria-pressed',String(illustrated));
-  setMode('model');
-};
-get('#survey').onclick=()=>setMode(mode==='survey'?'model':'survey');
 get('#paths').onclick=()=>{
   showPaths=!showPaths;
   get('#pathKey').hidden=!showPaths;
   get('#paths').setAttribute('aria-pressed',String(showPaths));
   redraw();
 };
-get('#home').onclick=()=>{camera={...home,angle:['model','survey'].includes(mode)?home.angle:0};select(null);};
-document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>setMode(button.dataset.mode));
+get('#home').onclick=()=>{camera={...home};select(null);};
 document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
   filter=button.dataset.filter;
   document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
@@ -349,6 +321,5 @@ for(const eventName of ['pointerup','pointercancel','lostpointercapture'])canvas
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 new ResizeObserver(redraw).observe(canvas);
 compactScreen.addEventListener('change',e=>collapse(e.matches));
-scene.images.forEach(image=>image.addEventListener('load',redraw));
 collapse(compactScreen.matches);renderList();
 

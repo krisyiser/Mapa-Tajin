@@ -24,28 +24,6 @@ function sample(x,y) {
 function centroid(poly) {
   return poly.reduce(([x,y],[px,py]) => [x+px/poly.length,y+py/poly.length],[0,0]);
 }
-function meshTriangles(data) {
-  const [x0,y0,step,width,values]=data;
-  const triangles=[];
-  const rows=values.length/width;
-  function vertex(i,j) {return [x0+i*step,y0+j*step,values[j*width+i]/4];}
-  function triangle(a,b,c) {
-    if(a[2]<0 || b[2]<0 || c[2]<0 || a[2]+b[2]+c[2]<.9) return;
-    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
-    const vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
-    const determinant=ux*vy-uy*vx;
-    const dx=(uz*vy-uy*vz)/determinant,dy=(ux*vz-uz*vx)/determinant;
-    const light=(-.50*dx+.63*dy)/Math.hypot(1,dx,dy);
-    triangles.push({points:[a,b,c],center:centroid([a,b,c]),light});
-  }
-  for(let y=0;y<rows-1;y++) for(let x=0;x<width-1;x++){
-    const a=vertex(x,y),b=vertex(x+1,y),c=vertex(x,y+1),d=vertex(x+1,y+1);
-    triangle(a,b,c);
-    triangle(d,c,b);
-  }
-  return triangles;
-}
-const meshes=new Map(Object.entries(buildingSurfaces).map(([id,data])=>[id,meshTriangles(data)]));
 const clearPolygon = points(clearing);
 const pathGeometry=mappedPaths.map(({line,...style})=>({path:points(line),...style}));
 function tracePath(ctx,path){
@@ -76,35 +54,43 @@ for(let row=0;row<22;row++) for(let col=0;col<19;col++) {
   const x=32+col*45+seed*15, y=30+row*48+Math.sin(col*71+row)*18;
   if(seed>-.54 && !nearPath(x,y) && !inside(x,y,clearPolygon) && !archaeologicalSurfaces.some(poly=>inside(x,y,poly)) && (x<345 || x>520 || y<160)) trees.push([x,y,4+Math.abs(seed)*6]);
 }
-function makeContours() {
-  const rows=elevation.length, cols=elevation[0].length;
-  const dx=900/(cols-1), dy=1100/(rows-1);
-  const contours=new Map();
-  function crossings(corners, level) {
-    return corners.flatMap(([x,y,z],i)=>{
-      const [nx,ny,nz]=corners[(i+1)%4];
-      if((z>=level)===(nz>=level)) return [];
-      const fraction=(level-z)/(nz-z);
-      return [[x+(nx-x)*fraction,y+(ny-y)*fraction]];
-    });
+function makeTerrainTexture(){
+  const tile=document.createElement('canvas');
+  const w=450,h=550;
+  tile.width=w;tile.height=h;
+  const ctx=tile.getContext('2d');
+  const data=ctx.createImageData(w,h);
+  const rows=elevation.length,cols=elevation[0].length;
+  const dx=900/(cols-1),dy=1100/(rows-1);
+  const grid=elevation.map((row,y)=>row.map((z,x)=>{
+    const west=row[Math.max(0,x-1)],east=row[Math.min(cols-1,x+1)];
+    const north=elevation[Math.max(0,y-1)][x],south=elevation[Math.min(rows-1,y+1)][x];
+    const a=(east-west)/(2*dx),b=(south-north)/(2*dy);
+    const light=(.74+.51*a+.43*b)/Math.hypot(1,a,b);
+    return [light-.74,Math.hypot(a,b),z];
+  }));
+  const interpolate=(x,y,k)=>{
+    const a=x|0,b=y|0,c=Math.min(cols-1,a+1),d=Math.min(rows-1,b+1);
+    const u=x-a,v=y-b;
+    return (grid[b][a][k]*(1-u)+grid[b][c][k]*u)*(1-v)+
+      (grid[d][a][k]*(1-u)+grid[d][c][k]*u)*v;
+  };
+  let seed=5673;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const u=x*(cols-1)/(w-1),v=y*(rows-1)/(h-1);
+    const light=interpolate(u,v,0),slope=interpolate(u,v,1),z=interpolate(u,v,2);
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const grit=((seed>>>24)/255-.5)*Math.min(.08,.125*slope);
+    const contrast=light*1.27-.115*slope+grit;
+    const tone=contrast<0?[44,61,52]:[255,231,175];
+    const offset=(y*w+x)*4;
+    data.data.set(tone,offset);
+    data.data[offset+3]=Math.round(255*Math.min(.53,Math.abs(contrast)+Math.min(.10,Math.abs(z-131)/600)));
   }
-  for(let row=0;row<rows-1;row++) for(let col=0;col<cols-1;col++){
-    const x=col*dx,y=row*dy;
-    const corners=[[x,y,elevation[row][col]],[x+dx,y,elevation[row][col+1]],
-      [x+dx,y+dy,elevation[row+1][col+1]],[x,y+dy,elevation[row+1][col]]];
-    const heights=corners.map(point=>point[2]);
-    for(let level=Math.ceil((Math.min(...heights)+.001)/5)*5;level<=Math.max(...heights);level+=5){
-      const edges=crossings(corners,level-.001);
-      if(!edges.length) continue;
-      const paths=contours.get(level)??[];
-      const midpoint=heights.reduce((sum,z)=>sum+z,0)/4;
-      if(edges.length===4 && (heights[0]>=level)===(midpoint>=level)) edges.push(edges.shift());
-      for(let i=0;i<edges.length;i+=2) paths.push([edges[i],edges[i+1]]);
-      contours.set(level,paths);
-    }
-  }
-  return contours;
+  ctx.putImageData(data,0,0);
+  return tile;
 }
+
 const illustratedFills={
   '#d7dbb2':'#f1d49b','#b9c598':'#e9be83','#dddcbf':'#f6dfac',
   '#c1c499':'#dcc18b','#dad6b0':'#f0d8a8','#9cab76':'#e6c795','#c2c99f':'#e4c696',
@@ -116,9 +102,7 @@ const illustratedFills={
 };
 function makeScene(canvas) {
   const ctx=canvas.getContext('2d');
-  const image=new Image(), relief=new Image();
-  image.src='inegi.webp'; relief.src='relieve.webp';
-  let contourLines;
+  const terrainTexture=makeTerrainTexture();
   const grainTile=document.createElement('canvas');
   grainTile.width=grainTile.height=128;
   const grainContext=grainTile.getContext('2d');
@@ -131,8 +115,8 @@ function makeScene(canvas) {
   const grain=ctx.createPattern(grainTile,'repeat');
   const renderDepth=makeDepthRenderer();
   const arroyoModels=new Map();
-  function draw(camera, mode, matches, active, showContours, showPaths, ink=false) {
-    const illustrated=ink && mode==='model';
+  function draw(camera,matches,active,showPaths) {
+    const illustrated=true;
     const {width,height,cx,cy,anchorX,anchorY,scale,angle}=camera;
     if(!width || !height) return {project:()=>[0,0],locate:()=>[0,0],hit:()=>null};
     const dpr=Math.min(window.devicePixelRatio || 1,2);
@@ -140,9 +124,8 @@ function makeScene(canvas) {
       canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
     }
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
-    const survey=mode==='survey', model=mode==='model'||survey;
-    const tilt=model?.67:1, c=Math.cos(angle), s=Math.sin(angle);
-    const zScale=model?Math.sqrt(1-tilt*tilt):0;
+    const tilt=.67,c=Math.cos(angle),s=Math.sin(angle);
+    const zScale=Math.sqrt(1-tilt*tilt);
     function project(x,y,z=0) {
       return [anchorX+scale*(c*(x-cx)-s*(y-cy)),anchorY+scale*(tilt*(s*(x-cx)+c*(y-cy))-z*zScale)];
     }
@@ -170,15 +153,11 @@ function makeScene(canvas) {
     const [ox,oy]=project(0,0);
     ctx.save();
     ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
-    ctx.fillStyle=illustrated?'#8ea99a':model?'#c7d2b5':'#cbd2c1';
-    ctx.shadowColor='#4a5a3c3b';ctx.shadowBlur=model?26:0;ctx.shadowOffsetY=model?12:0;
+    ctx.fillStyle='#93aa98';
+    ctx.shadowColor='#4a5a3c3b';ctx.shadowBlur=26;ctx.shadowOffsetY=12;
     ctx.fillRect(0,0,900,1100);ctx.shadowColor='transparent';
-    const base=mode==='photo'?image:relief;
-    if(base.complete && base.naturalWidth){
-      ctx.globalAlpha=illustrated?.31:model?.54:1;ctx.drawImage(base,0,0,900,1100);ctx.globalAlpha=1;
-    }
     ctx.restore();
-    if(model){
+    {
       shape(clearPolygon,'#d7dbb2',0,illustrated?'#8b8a61':null,.85);
       ctx.save();
       ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
@@ -212,6 +191,10 @@ function makeScene(canvas) {
       }
       ctx.restore();
       shape(points('363,462 447,456 463,486 456,545 387,559 359,524'),'#dddcbf');
+      ctx.save();
+      ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
+      ctx.drawImage(terrainTexture,0,0,900,1100);
+      ctx.restore();
       const canopy=illustrated?trees.flatMap(([x,y,r])=>{
         const grove=[[x,y,r]];
         if(r>6){
@@ -259,17 +242,6 @@ function makeScene(canvas) {
         ctx.fillStyle='#a5b983aa';ctx.beginPath();ctx.ellipse(px-r*scale*.19,py-r*scale*1.27,r*scale*.54,r*scale*.55,-.25,0,Math.PI*2);ctx.fill();
       });
     }
-    if(showContours){
-      contourLines ??= makeContours();
-      for(const [level,segments] of contourLines){
-        ctx.beginPath();
-        segments.forEach(([a,b])=>{ctx.moveTo(...project(...a));ctx.lineTo(...project(...b));});
-        const major=level%20===0;
-        ctx.strokeStyle=mode==='photo'?(major?'#fff8dca9':'#fff8dc62'):(major?'#6c6949a3':'#756c4b63');
-        ctx.lineWidth=major?1.15:.65;
-        ctx.stroke();
-      }
-    }
     const hitAreas=[];
     const register=(site,poly,z=0)=>{
       if(!collect)hitAreas.push([site,poly.map(([x,y,h])=>project(x,y,h??z))]);
@@ -285,23 +257,20 @@ function makeScene(canvas) {
     }
     matches.forEach(site=>{
       const spec=art[site.name];
-      const mesh=meshes.get(site.surface);
+      const metrics=buildingSurfaces[site.surface];
       const parts=complexes[site.name];
       if(parts){
         for(const [index,part] of parts.entries()){
           const {poly,kind,rise,tiers}=part;
           const id=site.name==='Tajín Chico'?'chico-'+index:site.name==='Gran Xicalcoliuhqui'?'greca-'+index:null;
-          const measuredPart=meshes.get(id);
+          const measuredPart=buildingSurfaces[id];
           if(kind==='joined-wall'){
-            if(model && !survey && site.name==='Conjunto de las Columnas')masses.push({poly,site,grecaPart:part});
+            if(site.name==='Conjunto de las Columnas')masses.push({poly,site,grecaPart:part});
             else uncertainty(site,poly,false);
             continue;
           }
           if(kind.startsWith('greca-')){
-            if(!model || survey){
-              if(survey && part.anchored && measuredPart)masses.push({poly,site,mesh:measuredPart});
-              else uncertainty(site,poly,false);
-            }else if(kind==='greca-court'){
+            if(kind==='greca-court'){
               shape(poly,illustrated?'#d7b487':'#c5af8a',0,'#8d6a4e',.95);
               uncertainty(site,poly,false);
             }else{
@@ -309,26 +278,15 @@ function makeScene(canvas) {
             }
             continue;
           }
-          if(!model){
-            if(kind==='stone' || kind==='mound') {
-              register(site,poly);
-              shape(poly,site===active?'#e7ab6f66':'#f9ebba26',0,site===active?'#fbe3a7':'#fff6d8',1);
-            }
-          } else if(kind==='stone' || kind==='mound') {
-            const usable=measuredPart && (site.name==='Tajín Chico' ? index>=3&&index<=8 : index===2);
-            if(usable && survey) {
-              masses.push({poly,site,mesh:measuredPart});
-            } else if(!usable && (id?.startsWith('chico-') && index>=9)) {
+          if(kind==='stone' || kind==='mound'){
+            const isChico=site.name==='Tajín Chico',isColumns=site.name==='Conjunto de las Columnas';
+            if(isChico && index>=9){
               uncertainty(site,poly);
-            } else if(site.name==='Conjunto de las Columnas' || !survey) {
-              const measured=id?chicoMeasured[id]:null;
-              const isColumns=site.name==='Conjunto de las Columnas';
-              const profileKey=isColumns?'columnas-'+index:id;
-              const architectural=(usable && site.name==='Tajín Chico') || (isColumns && index>=2 && index<=4);
-              masses.push({poly:measured?.poly??poly,rise:measured?.rise??(usable?buildingSurfaces[id][7]:rise),tiers,site,
-                kind:architectural?'architectural':kind,profileKey});
-            } else {
-              uncertainty(site,poly);
+            }else{
+              const measured=chicoMeasured[id];
+              const architectural=(isChico && measuredPart) || (isColumns && index>=2 && index<=4);
+              masses.push({poly:measured?.poly??poly,rise:measured?.rise??measuredPart?.[7]??rise,tiers,site,
+                kind:architectural?'architectural':kind,profileKey:isColumns?'columnas-'+index:id});
             }
           } else {
             register(site,poly);
@@ -354,30 +312,24 @@ function makeScene(canvas) {
       }
       const polygons=site.measured?[site.measured]:site.shapes.map(points);
       polygons.forEach(poly=>{
-        if(site.bank && model && !survey) {
+        if(site.bank) {
           uncertainty(site,poly);
           masses.push({poly,site,bank:site.bank});
           return;
         }
-        if(site.bank && survey && mesh) {
-          masses.push({poly,site,mesh});
-          return;
-        }
-        if(site.trace && model && !survey){
+        if(site.trace){
           masses.push({poly,site,trace:site.trace});
           return;
         }
-        if(site.limited || (!spec && !mesh && !site.court)) {uncertainty(site,poly);return;}
-        if(!model) {register(site,poly);shape(poly,site===active?'#e7ab6f66':'#f9ebba26',0,site===active?'#fbe3a7':'#fff6d8',site===active?2.5:1.2);return;}
+        if(site.limited || (!spec && !metrics && !site.court)) {uncertainty(site,poly);return;}
         if(site.court) {
           register(site,poly);
           shape(poly,site===active?'#d7aa79':'#cab996',0,'#ab936a',1);
           return;
         }
-        if(mesh) {
-          if(survey) masses.push({poly,site,mesh});
-          else if(arroyoProfiles[site.surface]){
-            const key=site.surface+(illustrated?'-ink':'-stone');
+        if(metrics) {
+          if(arroyoProfiles[site.surface]){
+            const key=site.surface;
             if(!arroyoModels.has(key)){
               arroyoModels.set(key,buildArroyo(site.center,buildingSurfaces[site.surface],arroyoProfiles[site.surface],illustrated));
             }
@@ -407,8 +359,8 @@ function makeScene(canvas) {
       // First join all banks, then fill the network. This removes the cap and
       // double outline where a branch meets the main path.
       for(const [color,extra] of [
-        [mode==='photo'?'#62472dba':illustrated?'#956947aa':'#a18b63aa',1.08],
-        [mode==='photo'?'#f8e5bddb':illustrated?'#e3bd87':'#deca9f',0]
+        ['#956947aa',1.08],
+        ['#e3bd87',0]
       ]){
         for(const {path,width,fadeEnd,fadeStart} of paths){
           ctx.beginPath();tracePath(ctx,path);ctx.lineWidth=width+extra;
@@ -440,7 +392,7 @@ function makeScene(canvas) {
         }
       }
       ctx.setLineDash([4.3,3.5]);ctx.lineCap='butt';
-      ctx.strokeStyle=mode==='photo'?'#fff0bd':'#9c7651';ctx.lineWidth=1.25;
+      ctx.strokeStyle='#9c7651';ctx.lineWidth=1.25;
       for(const {path,approximate} of pathGeometry){
         if(!approximate)continue;
         ctx.beginPath();tracePath(ctx,path);ctx.stroke();
@@ -901,28 +853,12 @@ function makeScene(canvas) {
       accesses.forEach(args=>stair(...args));
       if(key)uncertainty(site,footprint.map(p=>vector([cx,cy],p,1.027)),false);
     }
-    function structure({poly,rise,tiers,site,spec,kind,mesh,profileKey}) {
-      if(mesh){
-        register(site,poly);
-        const highlighted=site===active;
-        for(const {points,light} of mesh){
-          const shade=Math.round(light*57);
-          const color=highlighted?[211,160,113]:[186,164,125];
-          const paint='rgb('+color.map(channel=>Math.max(0,Math.min(255,channel+shade))).join(',')+')';
-          shape(points,paint);
-        }
-        return;
-      }
+    function structure({poly,rise,tiers,site,spec,kind,profileKey}) {
       const highlight=site===active;
       const [midX,midY]=centroid(poly);
       const inset=k=>poly.map(([x,y])=>[midX+(x-midX)*k,midY+(y-midY)*k]);
-      if(kind==='architectural' || (kind==='mound' && !survey)){
+      if(kind==='architectural' || kind==='mound'){
         architecture(poly,rise,site,highlight,profileKey);
-        return;
-      }
-      if(kind==='mound'){
-        const slope=[1,.83,.64,.43];
-        slope.slice(1).forEach((width,i)=>solid(inset(slope[i]),inset(width),rise*i/3,rise*(i+1)/3,highlight,site));
         return;
       }
       if(tiers===1) {solid(poly,inset(.93),0,rise,highlight,site);return;}
@@ -1034,7 +970,7 @@ function makeScene(canvas) {
       register(site,cap);
       if(!anchored)uncertainty(site,poly,false);
     }
-    if(model){
+    {
       for(const {poly,rise} of masses){
         if(rise>=3)shape(poly.map(([x,y])=>[x+rise*.34,y+rise*.4]),'#4c463629');
       }
@@ -1089,10 +1025,10 @@ function makeScene(canvas) {
     }
     return {
       project,
-      locate:site=>project(...site.center,model?(buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2:0),
+      locate:site=>project(...site.center,(buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2),
       hit:pick
     };
   }
-  return {draw,images:[image,relief]};
+  return {draw};
 }
 
