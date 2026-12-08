@@ -20,3 +20,5 @@
 #finish{position:absolute;top:68px;right:24px;padding:6px 13px;border:1px solid #a26b4b;border-radius:20px;background:var(--cream);color:#684538;font-weight:700;font-size:.8rem;box-shadow:var(--shadow)}
 #finish[aria-pressed=true]{background:#873e30;color:#fff3d9;border-color:#723228}
 @media(max-width:680px){#finish{top:49px;right:10px;font-size:.7rem;padding:4px 10px}}
+
+#pathKey{border-right:1px solid var(--line);padding-right:8px}@media(max-width:680px){#pathKey{display:none}}

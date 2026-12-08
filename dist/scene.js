@@ -47,7 +47,15 @@ function meshTriangles(data) {
 }
 const meshes=new Map(Object.entries(buildingSurfaces).map(([id,data])=>[id,meshTriangles(data)]));
 const clearPolygon = points(clearing);
-const pathGeometry=mappedPaths.map(({line,width})=>({path:points(line),width}));
+const pathGeometry=mappedPaths.map(({line,...style})=>({path:points(line),...style}));
+function tracePath(ctx,path){
+  ctx.moveTo(...path[0]);
+  for(let i=1;i<path.length-1;i++){
+    const [x,y]=path[i],[nx,ny]=path[i+1];
+    ctx.quadraticCurveTo(x,y,(x+nx)/2,(y+ny)/2);
+  }
+  ctx.lineTo(...path.at(-1));
+}
 function nearPath(x,y) {
   return pathGeometry.some(({path,width})=>path.slice(1).some(([ex,ey],i)=>{
     const [sx,sy]=path[i], dx=ex-sx,dy=ey-sy;
@@ -221,23 +229,6 @@ function makeScene(canvas) {
         ctx.fillStyle='#a5b983aa';ctx.beginPath();ctx.ellipse(px-r*scale*.19,py-r*scale*1.27,r*scale*.54,r*scale*.55,-.25,0,Math.PI*2);ctx.fill();
       });
     }
-    if(showPaths) {
-      ctx.save();
-      ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
-      for(const {width,path} of pathGeometry){
-        ctx.beginPath();
-        ctx.moveTo(...path[0]);
-        for(let i=1;i<path.length-1;i++){
-          const [x,y]=path[i],[nx,ny]=path[i+1];
-          ctx.quadraticCurveTo(x,y,(x+nx)/2,(y+ny)/2);
-        }
-        ctx.lineTo(...path.at(-1));
-        ctx.lineCap='round';ctx.lineJoin='round';
-        ctx.strokeStyle=mode==='photo'?'#f5dfaae0':illustrated?'#a16d4eaa':'#ad9c76ad';ctx.lineWidth=width+1.2;ctx.stroke();
-        ctx.strokeStyle=mode==='photo'?'#f9eedcba':illustrated?'#fce4b2':'#e9ddbe';ctx.lineWidth=width;ctx.stroke();
-      }
-      ctx.restore();
-    }
     if(showContours){
       contourLines ??= makeContours();
       for(const [level,segments] of contourLines){
@@ -386,6 +377,54 @@ function makeScene(canvas) {
       });
     });
 
+    if(showPaths) {
+      ctx.save();
+      ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
+      ctx.lineCap='round';ctx.lineJoin='round';
+      const paths=pathGeometry.filter(p=>!p.approximate);
+      // First join all banks, then fill the network. This removes the cap and
+      // double outline where a branch meets the main path.
+      for(const [color,extra] of [
+        [mode==='photo'?'#62472dba':illustrated?'#956947aa':'#a18b63aa',1.08],
+        [mode==='photo'?'#f8e5bddb':illustrated?'#e3bd87':'#deca9f',0]
+      ]){
+        for(const {path,width,fadeEnd} of paths){
+          ctx.beginPath();tracePath(ctx,path);ctx.lineWidth=width+extra;
+          if(fadeEnd){
+            const [x,y]=path.at(-2),[endX,endY]=path.at(-1);
+            const fade=ctx.createLinearGradient(x,y,endX,endY);
+            fade.addColorStop(0,color);fade.addColorStop(1,color.slice(0,7)+'00');
+            ctx.strokeStyle=fade;
+          }else ctx.strokeStyle=color;
+          ctx.stroke();
+        }
+      }
+      if(illustrated && scale>2.15){
+        ctx.lineWidth=.36;ctx.strokeStyle='#a5784b90';
+        for(const {path,width,fadeEnd} of paths){
+          ctx.beginPath();
+          const segments=fadeEnd?path.slice(0,-2):path;
+          for(let i=1;i<segments.length;i++){
+            const [x,y]=segments[i-1],[a,b]=segments[i],length=Math.hypot(a-x,b-y);
+            for(let d=2.4;d<length-1;d+=3.5){
+              const t=d/length;
+              const u=x+(a-x)*t,v=y+(b-y)*t;
+              const jitter=Math.sin(d*6.1+i*11)*width*.24;
+              const ox=(y-b)/length*jitter,oy=(a-x)/length*jitter;
+              ctx.moveTo(u+ox,v+oy);ctx.lineTo(u+ox+.50,v+oy-.22);
+            }
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.setLineDash([4.3,3.5]);ctx.lineCap='butt';
+      ctx.strokeStyle=mode==='photo'?'#fff0bd':'#9c7651';ctx.lineWidth=1.25;
+      for(const {path,approximate} of pathGeometry){
+        if(!approximate)continue;
+        ctx.beginPath();tracePath(ctx,path);ctx.stroke();
+      }
+      ctx.restore();
+    }
     function solid(bottom,top,lo,hi,highlight,site,cornice=false) {
       const faces=bottom.map((p,i)=>{
         const j=(i+1)%bottom.length;

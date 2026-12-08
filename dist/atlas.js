@@ -287,6 +287,7 @@ get('#finish').onclick=()=>{
 get('#survey').onclick=()=>setMode(mode==='survey'?'model':'survey');
 get('#paths').onclick=()=>{
   showPaths=!showPaths;
+  get('#pathKey').hidden=!showPaths;
   get('#paths').setAttribute('aria-pressed',String(showPaths));
   redraw();
 };
