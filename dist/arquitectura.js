@@ -19,8 +19,8 @@ const facadeDetails = {
   '20': {detail:'Siete cuerpos de talud bajo y tres escalinatas hacia el oriente. Los macizos de las escaleras tienen tres nichos y los basales seis según el estudio. Se indican dos templos y un altar como huellas aproximadas.'},
   '22': {summit:'platform',detail:'Cuerpo estrecho con plataforma longitudinal; la geometría recoge su diferencia de anchura y altura frente al Edificio 15.'},
   '23': {summit:'platform',detail:'Basamento contiguo al Edificio 3. Su planta y corona se ajustaron por separado a la ortofoto y al perfil.'},
-  '24': {bank:'north',detail:'Flanco bajo del Juego de Pelota Norte, con perfil de paramento y graderío hacia el pasillo.'},
-  '25': {bank:'south',detail:'Flanco opuesto del Juego de Pelota Norte, con perfil de paramento y graderío orientado hacia la cancha.'},
+  '24': {bankToward:[461,425],detail:'Flanco bajo del Juego de Pelota Norte. La banqueta se orienta hacia el pasillo. Su perfil y alzado se representan de forma aproximada.'},
+  '25': {bankToward:[461,425],detail:'Flanco opuesto del Juego de Pelota Norte. La banqueta mira al pasillo desde este lado. Su perfil y alzado se representan de forma aproximada.'},
   '26': {detail:'Basamento menor con planta asimétrica y corona recortada según la superficie visible.'},
   '27': {detail:'Basamento estrecho, con talud y corona ajustados a su propia sección fotogramétrica.'},
   'I': {levels:2,access:[['north',1,5]], summit:'rooms',detail:'Basamento de dos cuerpos bajos, con la planta publicada por el INAH. Los muros se muestran abiertos.'}

@@ -34,7 +34,7 @@ const sites = [
       ['Edificio 40','Huella aproximada de 29 × 17 m y desnivel conservado modelado de 2,4 m. Se representa el basamento bajo.'],
       ['Edificio 41','Huella aproximada de 43 × 42 m y desnivel conservado modelado de 8,5 m. Los dos templos documentados se marcan con recintos bajos; sus alzados son aproximados.']
     ], refs:[['Levantamiento 2019 · Pascual, Barba y Cerritos','https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2'],['Pascual Soto · El Conjunto Palaciego, capítulo 7','https://www.academia.edu/119559230'],pinaReference],
-    info:'Conjunto de la parte alta del sitio que incluye el edificio asociado al gobernante Trece Conejo. La plaza comunica el basamento bajo del 40, los dos templos del 41 y el pórtico del 42. Los contornos discontinuos señalan alzados aproximados.'},
+    info:'Conjunto de la parte alta del sitio que incluye el edificio asociado al gobernante Trece Conejo. La plaza comunica el basamento bajo del 40, los dos templos del 41 y el pórtico del 42. Los descansos conectan las escalinatas del 42 con la plataforma. Los contornos discontinuos señalan alzados aproximados, incluidos los muros del recinto.'},
   courtNorte,
   ...studiedCourts,
   {name:'Gran Xicalcoliuhqui', type:'Conjunto', center:[663,294],
@@ -46,7 +46,7 @@ const sites = [
       ['Patios y basamentos','Los espacios abiertos y los edificios bajos siguen las huellas del plano. Los tonos de suelo, el pavimento y los alzados interiores son interpretativos.'],
       ['Canchas','El INAH documenta dos. Los pasillos se dibujan entre pares de huellas con medidas aproximadas. La identificación del segundo par es provisional.']
     ], refs:[pinaReference,['Ficha de la Gran Xicalcoliuhqui · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2264'],['Croquis oficial · INAH','https://lugares.inah.gob.mx/sites/default/files/zonasf/193_tajin.pdf'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255'],mecateReference],
-    info:'El muro gira en ángulos hasta dibujar una greca. La maqueta distingue el tramo recto con apoyo fotogramétrico, los retornos, los patios y los basamentos bajos. El borde discontinuo señala las partes aproximadas.'},
+    info:'El muro gira en ángulos hasta dibujar una greca. La maqueta distingue el tramo recto con apoyo fotogramétrico, los retornos, los patios y los basamentos bajos. El borde discontinuo señala las partes aproximadas. La unión de los tramos en los giros se representa de forma esquemática.'},
   ...buildingSites.filter(site=>site!==buildingFive)
 ];
 

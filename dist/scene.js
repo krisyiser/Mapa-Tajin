@@ -271,6 +271,11 @@ function makeScene(canvas) {
           const {poly,kind,rise,tiers}=part;
           const id=site.name==='Tajín Chico'?'chico-'+index:site.name==='Gran Xicalcoliuhqui'?'greca-'+index:null;
           const measuredPart=meshes.get(id);
+          if(kind==='joined-wall'){
+            if(model && !survey && site.name==='Conjunto de las Columnas')masses.push({poly,site,grecaPart:part});
+            else uncertainty(site,poly,false);
+            continue;
+          }
           if(kind.startsWith('greca-')){
             if(!model || survey){
               if(survey && part.anchored && measuredPart)masses.push({poly,site,mesh:measuredPart});
@@ -627,7 +632,7 @@ function makeScene(canvas) {
           const terraceEdge=options.platform?dot([cx,cy],normal)+
             (wallAt(0,axis)-dot([cx,cy],normal))*.93:null;
           const head=options.platform?terraceEdge+.26:outside(end,.26);
-          const landing=(options.platform?terraceEdge:wallAt(end,axis))-.46;
+          const landing=side=>(options.platform?terraceEdge:wallAt(end,axis+side))-.52;
           const riseAt=t=>zStart+(zEnd-zStart)*t;
           const world=(lateral,radial,z)=>[tangent[0]*lateral+normal[0]*radial,tangent[1]*lateral+normal[1]*radial,z];
           const point=(t,side,z=riseAt(t))=>world(axis+side,foot+(head-foot)*t,z);
@@ -643,7 +648,12 @@ function makeScene(canvas) {
             }
             register(site,tread);
           }
-          const deck=[point(1,-half),point(1,half),world(axis+half,landing,zEnd),world(axis-half,landing,zEnd)];
+          const deck=[point(1,-half),point(1,half),world(axis+half,landing(half),zEnd),world(axis-half,landing(-half),zEnd)];
+          const support=deck.map(([x,y])=>[x,y,zStart]);
+          for(const i of [1,2,3]){
+            const j=(i+1)%deck.length;
+            shape([support[i],support[j],deck[j],deck[i]],illustrated?'#aa644c':'#927b60');
+          }
           shape(deck,illustrated?'#efc598':'#d8c39c',0,illustrated?'#984d39':'#796950',.4);
           register(site,deck);
           for(const side of [-1,1]){
@@ -767,7 +777,7 @@ function makeScene(canvas) {
       for(let i=1;i<rings.length;i++){
         const bottom=rings[i-1],top=rings[i];
         const z0=rise*fractions[i-1],z1=rise*fractions[i];
-        const bands=profile.levels || profile.trim || profile.niches==='all' || profile.bank;
+        const bands=profile.levels || profile.trim || profile.niches==='all' || profile.bank || profile.bankToward;
         const wallTop=bands?bottom.map((point,index)=>vector(point,top[index],.91)):top;
         const cap=bands?z0+(z1-z0)*.61:z1;
         solid(bottom,wallTop,z0,cap,highlight,site);
@@ -809,8 +819,15 @@ function makeScene(canvas) {
           for(let n=1;n<spacing;n++)panel((u,v,lift)=>surface(edge.i,u,v,lift),n/spacing,Math.min(.21/spacing,.065));
         }
       }
-      if(profile.bank){
-        const edge=edgeFor(profile.bank), a=footprint[edge.i],b=footprint[(edge.i+1)%footprint.length];
+      if(profile.bank || profile.bankToward){
+        const edge=profile.bankToward?wallEdges.reduce((best,edge)=>{
+          const score=({normal,length})=>{
+            const [x,y]=profile.bankToward;
+            return Math.max(0,normal[0]*(x-cx)+normal[1]*(y-cy))**2*length;
+          };
+          return score(edge)>score(best)?edge:best;
+        }):edgeFor(profile.bank);
+        const a=footprint[edge.i],b=footprint[(edge.i+1)%footprint.length];
         for(let step=0;step<4;step++){
           const low=step*.052,high=low+.052;
           const strip=[vector(a,[cx,cy],low),vector(b,[cx,cy],low),
@@ -901,20 +918,20 @@ function makeScene(canvas) {
       uncertainty(site,poly);
       for(const ring of rings)register(site,ring);
     }
-    function showGreca({poly,site,grecaPart:{kind,rise,tiers,anchored}}){
+    function showGreca({poly,site,grecaPart:{kind,rise,tiers,anchored,endRises,caps}}){
       const [a,b,c,d]=poly;
       const lerp=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
-      const ring=(inset,z)=>{
+      const ring=(inset,fraction)=>{
         const edge=[lerp(a,d,inset),lerp(b,c,inset)];
         const back=[lerp(c,b,inset),lerp(d,a,inset)];
-        return [...edge,...back].map(p=>[...p,z]);
+        return [...edge,...back].map((p,i)=>[...p,fraction*(endRises?.[i===0||i===3?0:1]??rise)]);
       };
       const stone=illustrated?['#c16746','#a74434','#c24030','#efb27d']:['#a08b6b','#90785b','#aa9473','#ddc9a1'];
       const ink=illustrated?'#6d3e32':'#6e5a43';
-      const sections=kind==='greca-wall'
-        ? [ring(0,0),ring(.23,rise*.53),ring(.23,rise*.82),ring(.16,rise)]
+      const sections=kind==='greca-wall'||kind==='joined-wall'
+        ? [ring(0,0),ring(.23,.53),ring(.23,.82),ring(.16,1)]
         : kind==='greca-bank'
-          ? [ring(0,0),ring(.11,rise*.42),ring(.25,rise*.82),ring(.32,rise)]
+          ? [ring(0,0),ring(.11,.42),ring(.25,.82),ring(.32,1)]
           : null;
       if(!sections){
         const center=centroid(poly);
@@ -930,6 +947,7 @@ function makeScene(canvas) {
       for(let level=0;level<sections.length-1;level++){
         const lo=sections[level],hi=sections[level+1];
         for(let i=0;i<4;i++){
+          if(caps && ((i===3 && !caps[0]) || (i===1 && !caps[1])))continue;
           const j=(i+1)%4;
           faces.push({quad:[lo[i],lo[j],hi[j],hi[i]],level,edge:i});
         }

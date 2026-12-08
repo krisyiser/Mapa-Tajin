@@ -24,12 +24,29 @@ function alignGreca(poly) {
   const norm=u*u+v*v,c=(u*dx+v*dy)/norm,s=(u*dy-v*dx)/norm;
   return poly.map(([x,y])=>[wx+c*(x-ax)-s*(y-ay),wy+s*(x-ax)+c*(y-ay)]);
 }
-function walls(poly,width,rise) {
-  return poly.slice(1).map(([x,y],index)=>{
-    const [a,b]=poly[index], length=Math.hypot(x-a,y-b);
-    const dx=(b-y)/length*width/2,dy=(x-a)/length*width/2;
-    return stone([[a+dx,b+dy],[x+dx,y+dy],[x-dx,y-dy],[a-dx,b-dy]],rise);
+function wallStrips(path,width,heights,kind,anchored=false) {
+  const normals=path.slice(1).map(([x,y],i)=>{
+    const dx=x-path[i][0],dy=y-path[i][1],length=Math.hypot(dx,dy);
+    return [-dy/length,dx/length];
   });
+  const joints=path.map((point,i)=>{
+    const a=normals[i-1]??normals[i],b=normals[i]??normals[i-1];
+    const factor=1+a[0]*b[0]+a[1]*b[1];
+    const offset=[(a[0]+b[0])/factor*width/2,(a[1]+b[1])/factor*width/2];
+    return [point.map((n,axis)=>n+offset[axis]),point.map((n,axis)=>n-offset[axis])];
+  });
+  const rises=path.map((_,i)=>{
+    if(anchored && i<=1)return heights[0];
+    return ((heights[i-1]??heights[i])+(heights[i]??heights[i-1]))/2;
+  });
+  return heights.map((rise,i)=>{
+    const [a,d]=joints[i],[b,c]=joints[i+1];
+    return {poly:[a,b,c,d],kind,rise,endRises:[rises[i],rises[i+1]],
+      caps:[i===0,i===heights.length-1],anchored:anchored && i===0};
+  });
+}
+function walls(poly,width,rise) {
+  return wallStrips(poly,width,poly.slice(1).map(()=>rise),'joined-wall');
 }
 const chico=[
   surface([[421,220],[439,208],[487,232],[509,253],[494,287],[487,308],[496,327],[465,343],[437,326],[431,302],[447,272],[431,253]],'terrace'),
@@ -60,22 +77,7 @@ const columns=[
   ...walls(alignColumns([[272,955],[388,985],[477,1028],[566,1060]]),3.5,1.6)
 ];
 function grecaWalls(points,width,heights,firstRun=false) {
-  const path=alignGreca(points);
-  const normals=path.slice(1).map(([x,y],i)=>{
-    const dx=x-path[i][0],dy=y-path[i][1],length=Math.hypot(dx,dy);
-    return [-dy/length,dx/length];
-  });
-  const miters=path.map((point,i)=>{
-    const a=normals[i-1]??normals[i],b=normals[i]??normals[i-1];
-    const denominator=1+a[0]*b[0]+a[1]*b[1];
-    return [(a[0]+b[0])/denominator,(a[1]+b[1])/denominator];
-  });
-  const offset=(i,side)=>path[i].map((n,axis)=>n+miters[i][axis]*side*width/2);
-  return heights.map((rise,i)=>({
-    poly:[offset(i,1),offset(i+1,1),offset(i+1,-1),offset(i,-1)],
-    kind:'greca-wall',rise,
-    anchored:firstRun && i===0
-  }));
+  return wallStrips(alignGreca(points),width,heights,'greca-wall',firstRun);
 }
 function grecaPassage(left,right){
   const near=(a,b)=>a.reduce((best,p,i)=>{
