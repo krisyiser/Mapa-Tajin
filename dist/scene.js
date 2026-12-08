@@ -180,7 +180,37 @@ function makeScene(canvas) {
     ctx.restore();
     if(model){
       shape(clearPolygon,'#d7dbb2',0,illustrated?'#8b8a61':null,.85);
-      shape(points('393,682 464,682 481,699 469,780 402,790 385,746'),'#b9c598');
+      ctx.save();
+      ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
+      function groundPatch(x,y,rx,ry,tint){
+        ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+        const color=ctx.createRadialGradient(0,0,.12,0,0,1);
+        color.addColorStop(0,tint);
+        color.addColorStop(.56,tint.slice(0,7)+'63');
+        color.addColorStop(1,tint.slice(0,7)+'00');
+        ctx.fillStyle=color;ctx.fillRect(-1,-1,2,2);ctx.restore();
+      }
+      groundPatch(433,718,59,54,illustrated?'#d3b37aa1':'#9aa775a1');
+      groundPatch(432,731,44,43,illustrated?'#b8ad7459':'#98aa776b');
+      groundPatch(464,684,20,14,illustrated?'#d4b486a1':'#b9b493a1');
+      groundPatch(458,771,19,16,illustrated?'#d4b486a1':'#b9b493a1');
+      if(scale>2){
+        // Sparse, uneven fragments evoke the documented partial flagstone
+        // exposure without implying a continuous paving or a surveyed extent.
+        const patches=[[415,688,8,4],[454,714,4,5],[437,752,7,3]];
+        for(const [x,y,rx,ry] of patches){
+          for(let row=-ry;row<=ry;row+=1.9)for(let col=-rx;col<=rx;col+=2.7){
+            if((col/rx)**2+(row/ry)**2>.76 || Math.sin(col*3.1+row*5.3)>.43)continue;
+            const a=x+col+Math.cos(row*4)*.45,b=y+row;
+            ctx.fillStyle=illustrated?'#ac8e6244':'#77785c3f';
+            ctx.strokeStyle=illustrated?'#96765142':'#797b6544';ctx.lineWidth=.15;
+            ctx.beginPath();ctx.moveTo(a,b+.16);ctx.lineTo(a+1.85,b);
+            ctx.lineTo(a+2.11,b+1.02);ctx.lineTo(a+.22,b+1.29);
+            ctx.closePath();ctx.fill();ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
       shape(points('363,462 447,456 463,486 456,545 387,559 359,524'),'#dddcbf');
       const canopy=illustrated?trees.flatMap(([x,y,r])=>{
         const grove=[[x,y,r]];
@@ -360,15 +390,7 @@ function makeScene(canvas) {
         }
         if(spec.kind==='plaza' || spec.kind==='complex') {
           register(site,poly);
-          shape(poly,spec.kind==='plaza'?'#9cab76':'#c2c99f',0,site===active?'#a45336':'#8c9a6f',site===active?2:1);
-          if(illustrated && spec.kind==='plaza' && scale>2){
-            ctx.save();ctx.clip();
-            ctx.beginPath();ctx.strokeStyle='#986b4b43';ctx.lineWidth=.62;
-            for(let y=675;y<768;y+=4)for(let x=390+(y%8===3?3:0);x<480;x+=6){
-              ctx.moveTo(...project(x,y));ctx.lineTo(...project(x+5.7,y+.25));ctx.lineTo(...project(x+5.3,y+2.8));
-            }
-            ctx.stroke();ctx.restore();
-          }
+          if(spec.kind==='complex')shape(poly,'#c2c99f',0,site===active?'#a45336':'#8c9a6f',site===active?2:1);
           return;
         }
         const painting=site.name==='Edificio de las Pinturas';
@@ -388,10 +410,10 @@ function makeScene(canvas) {
         [mode==='photo'?'#62472dba':illustrated?'#956947aa':'#a18b63aa',1.08],
         [mode==='photo'?'#f8e5bddb':illustrated?'#e3bd87':'#deca9f',0]
       ]){
-        for(const {path,width,fadeEnd} of paths){
+        for(const {path,width,fadeEnd,fadeStart} of paths){
           ctx.beginPath();tracePath(ctx,path);ctx.lineWidth=width+extra;
-          if(fadeEnd){
-            const [x,y]=path.at(-2),[endX,endY]=path.at(-1);
+          if(fadeEnd || fadeStart){
+            const [x,y]=fadeStart?path[1]:path.at(-2),[endX,endY]=fadeStart?path[0]:path.at(-1);
             const fade=ctx.createLinearGradient(x,y,endX,endY);
             fade.addColorStop(0,color);fade.addColorStop(1,color.slice(0,7)+'00');
             ctx.strokeStyle=fade;
@@ -401,9 +423,9 @@ function makeScene(canvas) {
       }
       if(illustrated && scale>2.15){
         ctx.lineWidth=.36;ctx.strokeStyle='#a5784b90';
-        for(const {path,width,fadeEnd} of paths){
+        for(const {path,width,fadeEnd,fadeStart} of paths){
           ctx.beginPath();
-          const segments=fadeEnd?path.slice(0,-2):path;
+          const segments=path.slice(fadeStart?2:0,fadeEnd?-2:undefined);
           for(let i=1;i<segments.length;i++){
             const [x,y]=segments[i-1],[a,b]=segments[i],length=Math.hypot(a-x,b-y);
             for(let d=2.4;d<length-1;d+=3.5){
