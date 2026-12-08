@@ -91,118 +91,26 @@ function renderList() {
   }
   redraw();
 }
-function crossSection(site,data) {
-  const [x0,y0,step,columns,values,,width,rise]=data;
-  const poly=points(site.shapes[0]);
-  const edge=poly.map(([x,y],i)=>{
-    const [nx,ny]=poly[(i+1)%poly.length];
-    return [nx-x,ny-y];
-  }).sort((a,b)=>Math.hypot(...b)-Math.hypot(...a))[0];
-  const magnitude=Math.hypot(...edge);
-  const direction=[-edge[1]/magnitude,edge[0]/magnitude];
-  const [cx,cy]=site.center;
-  const samples=[];
-  for(let d=-width*.65;d<=width*.65;d+=step/2){
-    const col=Math.round((cx+d*direction[0]-x0)/step);
-    const row=Math.round((cy+d*direction[1]-y0)/step);
-    const value=col>=0 && col<columns && row>=0?values[row*columns+col]:-1;
-    samples.push([d,value>=0?value/4:null]);
-  }
-  const first=samples.findIndex(([,height])=>height!==null);
-  const last=samples.findLastIndex(([,height])=>height!==null);
-  if(last-first<3)return null;
-  const slice=samples.slice(first,last+1);
-  const box=document.createElement('figure');box.className='section';
-  const graph=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  graph.setAttribute('viewBox','0 0 300 64');
-  graph.setAttribute('aria-hidden','true');
-  const guide=document.createElementNS(graph.namespaceURI,'path');
-  guide.setAttribute('d','M8 48H292');
-  guide.setAttribute('class','section-baseline');
-  const profile=document.createElementNS(graph.namespaceURI,'path');
-  let joined=false;
-  const path=slice.map(([,height],index)=>{
-    if(height===null){joined=false;return '';}
-    const command=joined?'L':'M';joined=true;
-    return command+(8+284*index/(slice.length-1)).toFixed(1)+' '+(47-height*37/Math.max(4,rise+1)).toFixed(1);
-  }).join(' ');
-  profile.setAttribute('d',path);
-  profile.setAttribute('class','section-profile');
-  graph.append(guide,profile);
-  const caption=document.createElement('figcaption');
-  caption.textContent='Perfil transversal de la superficie visible · altura ampliada en la gráfica';
-  box.append(graph,caption);
-  return box;
-}
 function select(site, focus=false) {
   active=site;
   const detail=get('#details'), body=get('#detailBody');
   detail.hidden=!site;
   body.replaceChildren();
   if(site){
+    const [description,highlight,approximation]=visitorCards[site.name];
     const title=document.createElement('h2');title.textContent=site.name;
-    const desc=document.createElement('p');desc.textContent=site.info;
-    const meta=document.createElement('small');meta.textContent=site.type+' · Terreno ≈ '+sample(...site.center)+' m';
-    body.append(meta,title,desc);
-    if(site.dimensions){
-      const dimensions=document.createElement('p');
-      dimensions.className='dimensions';dimensions.textContent=site.dimensions;body.append(dimensions);
-    }
-    const metrics=buildingSurfaces[site.surface];
-    if(metrics){
-      const [, , , , , length,width,rise]=metrics;
-      const measurements=document.createElement('p');measurements.className='dimensions';
-      measurements.textContent='Huella aprox. '+length+' × '+width+' m · desnivel visible aprox. '+rise+' m';
-      body.append(measurements);
-      const section=crossSection(site,metrics);
-      if(section)body.append(section);
-    }
-    if(site.evidence){
-      const evidence=document.createElement('p');evidence.className='architectural-note';
-      evidence.textContent=site.evidence;body.append(evidence);
-      if(site.trace){
-        const note=document.createElement('p');
-        note.textContent=site.trace.note;
-        body.append(note);
-      }
-    } else if(!metrics && (site.limited || site.surface)){
-      const evidence=document.createElement('p');evidence.className='dimensions';
-      evidence.textContent='Huella aproximada · alzado sin verificación suficiente';
-      body.append(evidence);
-    }
-    const detailsKey=site.surface??(site.name==='Edificio de las Pinturas'?'I':null);
-    const architecturalNote=facadeDetails[detailsKey]?.detail;
-    if(architecturalNote){
-      const note=document.createElement('p');note.className='architectural-note';
-      const title=document.createElement('strong');title.textContent='En la maqueta. ';
-      note.append(title,architecturalNote);
-      if(arroyoProfiles[site.surface]){
-        note.append(' El ancho y el número de peldaños, la inclinación de los taludes y el volumen de las cornisas se dibujan de forma aproximada.');
-      }
-      if(detailsKey && !arroyoProfiles[site.surface]){
-        note.append(' La planta y el desnivel siguen la envolvente visible donde hay fotogrametría. El trazado de los tramos, el número de peldaños y el remate son aproximados.');
-      }
-      body.append(note);
-    }
-    if(site.components){
-      const comparison=document.createElement('details');comparison.className='components';
-      const summary=document.createElement('summary');summary.textContent=site.componentLabel??'Medidas por edificio';
-      const list=document.createElement('dl');
-      for(const [label,description] of site.components){
-        const title=document.createElement('dt');title.textContent=label;
-        const text=document.createElement('dd');text.textContent=description;
-        list.append(title,text);
-      }
-      comparison.append(summary,list);body.append(comparison);
-    }
-    if(site.refs){
-      const references=document.createElement('div');references.className='references';
-      const evidence=metrics?[...site.refs,mecateReference]:site.refs;
-      evidence.forEach(([label,url])=>{
-        const link=document.createElement('a');link.textContent=label;link.href=url;
-        link.target='_blank';link.rel='noopener';references.append(link);
-      });
-      body.append(references);
+    const intro=document.createElement('p');intro.textContent=description;
+    const point=document.createElement('div');point.className='visit-highlight';
+    const label=document.createElement('strong');label.textContent='En qué fijarte';
+    const copy=document.createElement('p');copy.textContent=highlight;
+    point.append(label,copy);
+    body.append(title,intro,point);
+    const note=approximation??(site.surface || site.components || site.name==='Pirámide de los Nichos' ||
+      site.name==='Edificio de las Pinturas' ? 'Algunos detalles de la maqueta son aproximados.' : '');
+    if(note){
+      const precision=document.createElement('p');
+      precision.className='visit-note';precision.textContent=note;
+      body.append(precision);
     }
     if(focus){
       [camera.cx,camera.cy]=site.center;
@@ -265,7 +173,39 @@ function local(clientX,clientY){
 get('#query').addEventListener('input',renderList);
 get('#collapse').onclick=()=>collapse(!get('#exploreBody').hidden);
 get('#dismiss').onclick=()=>select(null);
-get('#sourceOpen').onclick=()=>get('#sources').showModal();
+get('#sourceOpen').onclick=()=>{
+  const dialog=get('#sources');
+  const catalog=get('#sourceCatalog');
+  if(!catalog.hasChildNodes()){
+    for(const site of sites){
+      const record=document.createElement('details');
+      const title=document.createElement('summary');title.textContent=site.name;
+      record.append(title);
+      const metrics=buildingSurfaces[site.surface];
+      const notes=[site.dimensions,site.evidence,site.trace?.note];
+      if(metrics){
+        const [, , , , , length,width,rise]=metrics;
+        notes.push('Huella aprox. '+length+' × '+width+' m · desnivel visible aprox. '+rise+' m');
+      }
+      if(site.components){
+        for(const [label,description] of site.components) notes.push(label+' · '+description);
+      }
+      for(const description of notes.filter(Boolean)){
+        const note=document.createElement('p');note.textContent=description;record.append(note);
+      }
+      const links=document.createElement('ul');
+      const refs=new Map(site.refs.map(([label,url])=>[url,label]));
+      if(metrics && !refs.has(mecateReference[1])) refs.set(mecateReference[1],mecateReference[0]);
+      for(const [url,label] of refs){
+        const item=document.createElement('li');
+        const link=document.createElement('a');link.href=url;link.textContent=label;
+        link.target='_blank';link.rel='noopener';item.append(link);links.append(item);
+      }
+      record.append(links);catalog.append(record);
+    }
+  }
+  dialog.showModal();
+};
 get('#plus').onclick=()=>zoom(1.25);get('#minus').onclick=()=>zoom(.8);
 get('#left').onclick=()=>{camera.angle-=Math.PI/9;redraw();};
 get('#right').onclick=()=>{camera.angle+=Math.PI/9;redraw();};

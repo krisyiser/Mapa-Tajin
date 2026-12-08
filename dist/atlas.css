@@ -13,9 +13,12 @@
 @media(max-width:680px){.brand{top:9px;left:9px;width:auto;padding:8px 11px}.brand span{display:none}.brand h1{font-size:1.8rem;margin:0 0 3px}.brand p{font-size:.72rem}.explore{top:75px;left:9px;width:min(228px,68vw)}#places{max-height:28dvh}.controls{right:9px}.controls button{width:34px;height:35px}.card{left:9px;bottom:46px;width:min(360px,calc(100vw - 57px));padding-top:11px}.card h2{font-size:1.12rem}.mapfoot{left:9px;right:9px;bottom:8px;font-size:.65rem}.pin{font-size:.68rem}}
 .pin::after{content:"";position:absolute;top:100%;left:50%;width:2px;height:5px;background:#fffdf3;border-radius:1px;box-shadow:0 1px 2px #39433055}.pin.active::after{background:#314e3b}
 #scene.over-site{cursor:pointer}#scene.dragging{cursor:grabbing}.controls button[aria-pressed=true]{background:var(--green);color:var(--cream)}@media(max-width:680px){.credit{flex-wrap:wrap;justify-content:flex-end}}
-.dimensions{font-weight:720;color:#495743}.references{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:9px;font-size:.76rem}.card{max-height:38dvh;overflow:auto}dialog{max-height:85dvh}
-.section{margin:8px 0 2px;background:#f2efe2;border-radius:6px;padding:0 7px 5px}.section svg{display:block;width:100%;height:54px}.section-baseline{fill:none;stroke:#919783;stroke-dasharray:4 3}.section-profile{fill:none;stroke:#7b4c35;stroke-width:2}.section figcaption{font-size:.7rem;color:#525c50;line-height:1.25}
-.components{margin:8px 0;color:#495743;font-size:.79rem}.components summary{cursor:pointer;font-weight:700}.components dl{margin:7px 0}.components dt{font-weight:680}.components dd{margin:0 0 5px}
+.card{max-height:38dvh;overflow:auto}dialog{max-height:85dvh}
+.visit-highlight{margin-top:12px;padding:9px 11px;border-left:3px solid #8d5336;border-radius:0 7px 7px 0;background:#f4ead7}
+.visit-highlight strong{font-size:.78rem;color:#643e2a}.visit-highlight p{margin-top:3px}
+.card .visit-note{font-size:.78rem;color:#505b4e;margin-top:9px}
+#sourceCatalog details{border-top:1px solid var(--line);padding:7px 0}
+#sourceCatalog summary{cursor:pointer;font-weight:650}#sourceCatalog p,#sourceCatalog ul{margin:.4em 0;font-size:.9rem}
 
 
 
