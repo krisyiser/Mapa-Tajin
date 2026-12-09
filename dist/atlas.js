@@ -42,7 +42,7 @@ const overviewGeometry=[
   ...Object.values(complexes).flat().map(({poly,rise})=>({poly,rise:rise??0})),
   ...sites.flatMap(site=>
     (site.measured?[site.measured]:(site.shapes??[]).map(points))
-      .map(poly=>({poly,rise:buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0}))),
+      .map(poly=>({poly,rise:modelRise(site)}))),
   ...pathGeometry.map(({path})=>({poly:path,rise:0}))
 ];
 function fitOverview(width,height,mobile){
@@ -434,6 +434,7 @@ canvas.addEventListener('keydown',event=>{
   const action=actions[event.key];
   if(action){event.preventDefault();action();}
 });
+const formatHeight=value=>new Intl.NumberFormat('es-MX',{maximumFractionDigits:2}).format(value).replace('.',',');
 const formatArea=new Intl.NumberFormat('es-MX',{maximumFractionDigits:0});
 function groundArea(poly){
   const twice=poly.reduce((sum,[x,y],i)=>{
@@ -474,7 +475,23 @@ get('#sourceOpen').onclick=()=>{
           }
         }
       }
-      if(metrics)notes.push('Desnivel visible en fotogrametría: aprox. '+metrics[7]+' m.');
+      const elevation=elevationProfiles[site.surface];
+      if(elevation){
+        notes.push('Altura modelada del basamento: '+formatHeight(elevation.rise)+' m'+(elevation.documentedRise?' (medida publicada).':' aprox.'));
+        if(elevation.sample && !elevation.limited)notes.push((site.surface==='5'?'Desnivel de la terraza a la parte alta, según la muestra':'Desnivel observado en la muestra fotogramétrica')+
+          ': '+formatHeight(elevation.sample)+' m aprox.');
+        if(elevation.limited)notes.push('La cobertura parcial o el desnivel del terreno limita la lectura del corte. El talud y la altura conservada son aproximados.');
+        if(elevation.published && !elevation.documentedRise)notes.push('Altura aproximada publicada en el estudio de fachadas: '+formatHeight(elevation.published)+' m.');
+        if(['3','23'].includes(site.surface))notes.push('La bibliografía describe el Edificio 3 como más alto. La muestra no resuelve esa diferencia entre las dos bases.');
+        if(['17','27'].includes(site.surface))notes.push('El corte y la descripción documentan una banqueta, un talud y tres gradas en el flanco de la cancha. Su alzado individual es aproximado.');
+        else if(elevation.bodies)notes.push(elevation.bodies+' cuerpos descritos en la bibliografía'+(site.surface==='5'?' sobre la plataforma de 2,55 m.':'.'));
+        else notes.push('El número y la altura individual de los cuerpos representados son interpretativos.');
+      }
+      if(site.bank)notes.push('Altura orientativa del perfil de la cancha: '+formatHeight(site.bank.rise)+' m. El corte documenta el orden de los planos y las gradas.');
+      if(site.trace)notes.push('Relieve del plano conservado como huella orientativa. La altura de la construcción sigue sin verificar.');
+      if(site.model?.kind==='remains')notes.push('Alzado ilustrativo: '+formatHeight(site.model.rise)+' m. La muestra no separa el muro del terreno en este punto.');
+      if(site.name==='Edificio de las Pinturas')notes.push('Basamento de uno o dos cuerpos según la etapa, de acuerdo con el INAH. La maqueta dibuja dos y usa una altura esquemática de 2,5 m para el basamento.');
+      if(site.name==='Pirámide de los Nichos')notes.push('Desnivel observado en la muestra: alrededor de 17,4 m. Se mantienen 18 m y siete niveles de referencia en la maqueta.');
       if(site.components){
         for(const [label,description] of site.components) notes.push(label+' · '+description);
       }

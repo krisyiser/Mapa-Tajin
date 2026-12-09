@@ -6,7 +6,7 @@ const arroyoProfiles={
     {edge:0,centers:[0],width:.26,divider:true,blocks:[[.85,4]]},
     {edge:2,centers:[0],width:.28,divider:true,blocks:[[.85,4]]}
   ],wallNiches:true,crown:2},
-  '18':{levels:7,top:[.52,.77],doors:[
+  '18':{longY:true,levels:7,top:[.52,.77],doors:[
     {edge:3,centers:[-.26,0,.26],width:.15,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
   ],baseNiches:8,crown:3},
   '19':{levels:18,top:[.44,.45],doors:[
@@ -15,7 +15,7 @@ const arroyoProfiles={
     {edge:2,centers:[0],width:.24,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
     {edge:3,centers:[0],width:.22}
   ],crown:1},
-  '20':{levels:7,top:[.46,.75],doors:[
+  '20':{longY:true,levels:7,top:[.46,.75],doors:[
     {edge:1,centers:[-.25,0,.25],width:.15,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
   ],baseNiches:6,crown:3}
 };
@@ -48,7 +48,6 @@ function buildArroyo(footprint,rise,profile,illustrated){
   };
   const side=(edge,along,depth,z)=>
     [[along,-depth,z],[depth,along,z],[-along,depth,z],[-depth,-along,z]][edge];
-  const depthRadius=edge=>edge%2?rx:ry;
   const widthRadius=edge=>edge%2?ry:rx;
   const outward=(edge,point,d)=>{
     const vector=[[0,-1],[1,0],[0,1],[-1,0]][edge];
@@ -70,7 +69,10 @@ function buildArroyo(footprint,rise,profile,illustrated){
     const j=(edge+1)%4;
     add([lower[edge],lower[j],upper[j],upper[edge]],color);
   }
-  const dimensions=t=>[rx*mix(1,profile.top[0],t),ry*mix(1,profile.top[1],t)];
+  const dimensions=t=>{
+    const [x,y]=profile.bands?envelopeAt(profile.bands,t):profile.top.map(value=>mix(1,value,t));
+    return [rx*x,ry*y];
+  };
   for(let tier=0;tier<profile.levels;tier++){
     const base=tier/profile.levels,top=(tier+1)/profile.levels;
     const z0=base*rise,z1=top*rise,h=z1-z0;
@@ -94,19 +96,18 @@ function buildArroyo(footprint,rise,profile,illustrated){
   add(top,colors.floor);
   for(const access of profile.doors){
     const {edge,centers,width,divider,blocks=[]}=access;
-    const radius=depthRadius(edge);
-    const radialTop=radius*profile.top[edge%2?0:1];
     const radiusAlong=widthRadius(edge);
-    const alongTop=radiusAlong*profile.top[edge%2?1:0];
+    const frontAxis=edge%2?0:1, alongAxis=1-frontAxis;
     const stairWidth=radiusAlong*2*width;
     const steps=Math.round(rise/.33);
-    const radial=(t)=>mix(radius+2.6,radialTop-.13,t);
+    const bottom=dimensions(0),top=dimensions(1);
+    const radial=t=>mix(bottom[frontAxis]+2.6,top[frontAxis]-.13,t);
     function point(t,u,z){
       return side(edge,2*u*radiusAlong,radial(t),z);
     }
     for(const center of centers){
       // All runs, rails and niche blocks live in the same building coordinate system.
-      const axis=t=>center*mix(1,alongTop/radiusAlong,t);
+      const axis=t=>center*mix(bottom[alongAxis],top[alongAxis],t)/radiusAlong;
       const half=width*.5;
       const lanes=divider?[[-half,-half*.28],[half*.28,half]]:[[-half,half]];
       for(const [left,right] of lanes){
@@ -126,8 +127,12 @@ function buildArroyo(footprint,rise,profile,illustrated){
       if(divider)railPositions.push([-half*.28,half*.28]);
       for(const [left,right] of railPositions){
         const rail=(t,u,h)=>point(t,axis(t)+u,t*rise+h);
-        add([rail(0,left,.51),rail(0,right,.51),rail(1,right,.35),rail(1,left,.35)],colors.rail);
-        for(const side of [left,right])add([rail(0,side,0),rail(0,side,.51),rail(1,side,.35),rail(1,side,0)],colors.railSide);
+        for(let i=1;i<profileStops.length;i++){
+          const a=profileStops[i-1],b=profileStops[i];
+          const low=mix(.51,.35,a),high=mix(.51,.35,b);
+          add([rail(a,left,low),rail(a,right,low),rail(b,right,high),rail(b,left,high)],colors.rail);
+          for(const side of [left,right])add([rail(a,side,0),rail(a,side,low),rail(b,side,high),rail(b,side,0)],colors.railSide);
+        }
       }
       const nicheBlocks=profile.baseNiches?[[.024,profile.baseNiches],...blocks]:blocks;
       for(const [t,count] of nicheBlocks){

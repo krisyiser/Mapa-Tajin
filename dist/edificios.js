@@ -116,11 +116,13 @@ const buildingSites=mappedBuildings.map(([number,outline,info])=>{
   const refs=[planReference];
   if(traced)refs.push(orthoReference,mecateReference);
   if([16,18,19,20].includes(number))refs.push(arroyoReference);
-  if([2,5,6,10,17,27].includes(number))refs.push(pinaReference);
+  if([2,3,4,5,6,10,12,15,17,23,27].includes(number))refs.push(pinaReference);
   if(number===5)refs.push(['El hallazgo de la escultura del Dios Tajín · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2268']);
   if(number===5)refs.push(['Fachada principal y anexos del Edificio 5 · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2276']);
   if(number===10)refs.push(['Escalinata del Edificio 10 · estudio UNAM','https://www.iifilologicas.unam.mx/estmesoam/uploads/Vol%C3%BAmenes/Volumen%2013/Mair_Sitton.pdf#page=13']);
   if(number===18)refs.push(...grecaTrailReferences);
+  if([3,23].includes(number))info+=' La monografía describe el Edificio 3 como más alto que el 23. En la muestra aérea la diferencia no se separa del desnivel de la base, así que sus alzados se representan con una misma altura aproximada.';
+  if([5,6,13,14,17,24,25,27].includes(number))refs.push(sectionReference);
   if(number===11)refs.push(['La pintura mural del Edificio 11 · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2272']);
   if(limited)refs.push(liraReference,orthoReference,mecateReference);
   if(bank){
