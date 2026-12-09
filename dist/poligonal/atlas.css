@@ -193,3 +193,42 @@ dialog{max-height:85dvh}
     background:transparent;border:0;border-radius:7px;color:#315b45;font-size:.83rem;font-weight:750;text-decoration:underline}
   .card[data-expanded=true]{max-height:46dvh}
 }
+
+.monument-view{position:absolute;inset:0}
+.monument-view[inert]{visibility:hidden}
+.territory{
+  position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,270px);
+  grid-template-rows:auto minmax(0,1fr);gap:12px 22px;padding:0 24px 18px;
+  background:#f1f3e9;overflow:auto
+}
+.territory-header{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:58px;border-bottom:1px solid #ccd4c5
+}
+.territory-header h1{margin:0;font:700 clamp(1.2rem,3vw,1.85rem)/1.1 Georgia,serif}
+.territory-header button,#openTerritory{
+  border:1px solid #335b49;border-radius:8px;background:#2b483b;color:#fff9e9;
+  padding:8px 10px;font-size:.82rem;font-weight:700;white-space:nowrap
+}
+#openTerritory{border-color:#759382;padding:5px 8px}
+#territoryMap{width:100%;height:100%;min-height:0;display:block}
+#decreeVertices circle,#coreLocation circle{fill:#244e3f;stroke:#fffdf5;stroke-width:1.4}
+#decreeVertices text,#coreLocation text{
+  font-size:12px;font-weight:800;fill:#203c30;paint-order:stroke;stroke:#f1f3e9;stroke-width:3;stroke-linejoin:round
+}
+#decreeVertices text{text-anchor:middle;dominant-baseline:middle}
+.territory-notes{align-self:center;font-size:.83rem;line-height:1.45}
+.territory-key{display:grid;gap:10px;margin:0 0 12px;padding:0;list-style:none}
+.territory-key li{display:flex;align-items:baseline;gap:8px}
+.territory-key small{display:block;color:#485747;font-size:.78rem}
+.territory-key i{width:22px;flex:none;border-top:3px solid #244e3f}
+.territory-key li+li i{border-top:2px dashed #76521f;background:#e7c685;height:6px}
+.territory-details summary{cursor:pointer;font-weight:650;color:#335941}
+.territory-details table{width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.territory-details th,.territory-details td{padding:1px 3px}
+@media(max-width:680px){
+  .territory{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(215px,1fr) auto;gap:8px;padding:0 11px 10px}
+  .territory-header{min-height:50px}
+  .territory-key{gap:5px;margin-bottom:6px}
+  .territory-notes{align-self:end}
+}

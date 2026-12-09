@@ -32,11 +32,51 @@
 </section>
 <script src="/poligonal/carga.js"></script>
 <main class="app" inert>
+<section id="territoryView" class="territory" aria-labelledby="territoryTitle">
+  <header class="territory-header">
+    <h1 id="territoryTitle" tabindex="-1">Poligonal de El Tajín</h1>
+    <button id="openMaqueta" type="button">Abrir maqueta</button>
+  </header>
+  <svg id="territoryMap" viewBox="0 0 396 496" role="img" aria-labelledby="boundaryTitle boundaryDescription">
+    <title id="boundaryTitle">Límite federal y zona de amortiguamiento de El Tajín</title>
+    <desc id="boundaryDescription">Vista orientada al norte, con los siete vértices numerados. El contorno interior discontinuo delimita el amortiguamiento aproximado.</desc>
+    <defs>
+      <pattern id="utmGrid" x="20" y="42" width="50" height="50" patternUnits="userSpaceOnUse">
+        <path d="M0 50V0H50" fill="none" stroke="#b7c0ae" stroke-opacity=".65"/>
+      </pattern>
+    </defs>
+    <rect width="396" height="496" rx="13" fill="url(#utmGrid)"/>
+    <path id="bufferArea" fill="#e7c685" fill-rule="evenodd"/>
+    <path id="bufferTrace" fill="#e8efe1" stroke="#76521f" stroke-width="2" stroke-dasharray="5 4"/>
+    <path id="federalBoundary" fill="none" stroke="#244e3f" stroke-width="3" stroke-linejoin="round"/>
+    <g id="decreeVertices"></g>
+    <g id="coreLocation" aria-hidden="true"></g>
+    <g fill="#244e3f" aria-hidden="true">
+      <path d="M37 24l-6 17 6-4 6 4z"/>
+      <text x="37" y="17" text-anchor="middle" font-size="12">N</text>
+      <path d="M18 476v6m0-3h50m0-3v6" fill="none" stroke="#244e3f" stroke-width="1.5"/>
+      <text x="18" y="470" font-size="11">500 m</text>
+    </g>
+  </svg>
+  <div class="territory-notes">
+    <ul class="territory-key">
+      <li><i aria-hidden="true"></i><span><strong>Límite federal</strong><small>Decreto del 30 de marzo de 2001 · 7 vértices</small></span></li>
+      <li><i aria-hidden="true"></i><span><strong>Amortiguamiento aproximado</strong><small>Franja sombreada. El borde interior se estimó a partir del plano publicado.</small></span></li>
+    </ul>
+    <details class="territory-details">
+      <summary>Coordenadas y fuentes</summary>
+      <p>Los vértices conservan las coordenadas UTM del decreto. El datum queda pendiente de confirmar. La alineación del plano de amortiguamiento es aproximada.</p>
+      <table aria-label="Vértices del decreto en metros"><thead><tr><th>Vértice</th><th>Este (m)</th><th>Norte (m)</th></tr></thead><tbody id="vertexCoordinates"></tbody></table>
+      <p><a href="https://sic.cultura.gob.mx/documentos/695.pdf#page=2" target="_blank" rel="noopener">Decreto federal</a> · <a href="https://dialnet.unirioja.es/descarga/libro/696505/1.pdf#page=56" target="_blank" rel="noopener">Plano de referencia</a></p>
+    </details>
+  </div>
+</section>
+<div id="monumentView" class="monument-view" inert>
 <canvas id="scene" tabindex="0" aria-describedby="mapKeys" aria-label="Mapa interactivo del núcleo monumental de El Tajín"></canvas>
 <div id="mobilityMarkers" aria-label="Señalamientos de movilidad" hidden></div>
 <div id="labels" aria-label="Monumentos en el mapa"></div>
 <header class="brand">
-  <h1>El Tajín</h1><span class="location">Poligonal · Mapa de trabajo</span>
+  <h1>El Tajín</h1><button id="openTerritory" type="button">Ver poligonal</button>
   <button id="mobilityToggle" type="button" aria-pressed="false" aria-controls="mobilityPanel"><b aria-hidden="true">!</b> <span>Movilidad</span></button>
 </header>
 <aside id="mobilityPanel" aria-label="Condiciones para la visita" hidden>
@@ -105,6 +145,7 @@
   </div>
 </template>
 <footer class="mapfoot"><div class="scale" aria-label="Escala horizontal"><div id="scale"></div><span id="scaleText"></span></div><div class="credit"><span id="pathKey">Acceso sur · recorrido orientativo</span><span id="credit">Terreno INEGI · colores interpretativos</span><button id="helpOpen">Ayuda</button><button id="sourceOpen">Fuentes</button></div></footer>
+</div>
 </main>
 <dialog id="help" aria-labelledby="helpTitle">
 <form method="dialog"><button class="x" aria-label="Cerrar ayuda">×</button></form>
@@ -132,5 +173,6 @@
 <h3>Referencias y medidas por lugar</h3><div id="sourceCatalog"></div>
 </dialog>
 <script defer src="/poligonal/elevacion.js"></script><script defer src="/poligonal/conjuntos.js"></script><script defer src="/poligonal/superficies.js"></script><script defer src="/poligonal/edificios.js"></script><script defer src="/poligonal/alzados.js"></script><script defer src="/poligonal/arquitectura.js"></script><script defer src="/poligonal/siluetas.js"></script><script defer src="/poligonal/datos.js"></script><script defer src="/poligonal/interiores.js"></script><script defer src="/poligonal/arroyo.js"></script><script defer src="/poligonal/profundidad.js"></script><script defer src="/poligonal/scene.js"></script><script defer src="/poligonal/movilidad.js"></script><script defer src="/poligonal/visita.js"></script><script defer src="/poligonal/atlas.js"></script>
+<script defer src="/poligonal/territorio.js"></script>
 </body>
 </html>
