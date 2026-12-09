@@ -457,6 +457,11 @@ get('#sourceOpen').onclick=()=>{
       const metrics=buildingSurfaces[site.surface];
       const facade=facadeEvidence[site.name];
       const notes=[site.dimensions,site.evidence,site.trace?.note,site.footprintBasis,facade];
+      const interior=interiorEvidence[site.name];
+      if(interior){
+        const [recorded,approximate]=interior;
+        notes.push('Evidencia de planta y fábrica. '+recorded,'Representación aproximada. '+approximate);
+      }
       const parts=complexes[site.name];
       const footprints=site.measured?[site.measured]:(site.shapes??[]).map(points);
       if(footprints.length && !site.access){

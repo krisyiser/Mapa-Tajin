@@ -50,8 +50,8 @@ function walls(poly,width,rise) {
 }
 const chico=[
   surface([[421,220],[439,208],[487,232],[509,253],[494,287],[487,308],[496,327],[465,343],[437,326],[431,302],[447,272],[431,253]],'terrace'),
-  surface([[442,242],[469,252],[455,273],[458,294],[448,307],[438,290],[443,267]]),
-  surface([[451,288],[482,297],[479,305],[466,319],[450,311]]),
+  surface([[438,233],[448,239],[467,242],[457,254],[444,272],[438,269],[432,258]],'open-court'),
+  surface([[463,289],[477,290],[489,294],[486,302],[475,307],[462,303]],'plan-court'),
   stone([[439,219],[450,223],[455,229],[468,230],[478,239],[474,247],[459,241],[451,238],[434,231]],2.7),
   stone([[480,235],[503,250],[487,272],[468,261]],4),
   stone([[463,258],[486,271],[476,285],[456,292],[443,282]],3.8),
@@ -69,7 +69,7 @@ const chicoMeasured={
 };
 const columns=[
   surface(alignColumns([[115,866],[231,685],[355,351],[416,169],[596,188],[641,355],[618,524],[711,630],[673,803],[596,978],[411,933],[262,901]]),'terrace'),
-  surface(alignColumns([[267,862],[365,634],[423,414],[546,427],[585,592],[665,691],[606,796],[564,949]])),
+  surface(alignColumns([[267,862],[365,634],[423,414],[546,427],[585,592],[665,691],[606,796],[564,949]]),'open-court'),
   mound(alignColumns([[651,356],[900,387],[994,473],[981,589],[909,615],[673,564],[606,518],[617,424]]),9.5),
   stone(alignColumns([[754,624],[817,643],[786,772],[743,801],[713,766],[728,703]]),2.4,1),
   mound(alignColumns([[710,809],[828,821],[871,896],[813,1028],[759,1072],[612,1023],[623,934],[659,851]]),8.5),
@@ -103,16 +103,16 @@ const grecaCourtEast=[
 ];
 const greca=[
   surface(alignGreca([[243,844],[291,782],[339,821],[425,758],[537,834],[415,996]]),'terrace'),
-  surface(alignGreca([[463,856],[506,849],[484,887],[435,954],[423,944],[453,890]]),'patio'),
+  surface(alignGreca([[463,856],[506,849],[484,887],[435,954],[423,944],[453,890]]),'plan-court'),
   ...grecaWalls([[243,844],[415,996],[537,834],[425,758],[354,849],[337,834],[370,797]],3.3,[1,1.55,1.65,1.45,1.25,1.2],true),
   ...grecaWalls([[243,844],[291,782],[333,818],[339,829],[323,851],[308,840]],2.8,[1.35,1.35,1.15,1.2,1.08]),
   ...grecaCourtWest.map(poly=>({...stone(alignGreca(poly),1.05),kind:'greca-bank'})),
-  {...stone(alignGreca([[427,837],[440,848],[417,874],[402,862]]),1.35),kind:'greca-platform',tiers:2},
-  {...stone(alignGreca([[441,882],[455,895],[441,912],[426,900]]),.9),kind:'greca-platform'},
-  {...stone(alignGreca([[386,899],[408,916],[392,938],[370,920]]),1.55),kind:'greca-platform',tiers:2},
-  ...grecaCourtEast.map(poly=>({...stone(alignGreca(poly),.82),kind:'greca-bank'})),
+  surface(alignGreca([[427,837],[440,848],[417,874],[402,862]]),'greca-trace'),
+  surface(alignGreca([[441,882],[455,895],[441,912],[426,900]]),'greca-trace'),
+  surface(alignGreca([[386,899],[408,916],[392,938],[370,920]]),'greca-trace'),
+  ...grecaCourtEast.map(poly=>surface(alignGreca(poly),'greca-trace')),
   ...[grecaCourtWest,grecaCourtEast].map(([a,b])=>surface(alignGreca(grecaPassage(a,b)),'greca-court')),
-  surface(alignGreca([[390,839],[406,827],[425,840],[398,879],[377,862]]),'patio')
+  surface(alignGreca([[390,839],[406,827],[425,840],[398,879],[377,862]]),'plan-court')
 ];
 const complexes = {
   'Tajín Chico':chico,
@@ -176,22 +176,22 @@ const bridgeFootprint=measuredRectangle(443,853.5,Math.hypot(2,15),entryBridge.w
 
 const partNames={
   'Tajín Chico':[
-    {name:'Patio norte',point:[449,259]}, {name:'Patio sur',point:[457,303]},
-    {name:'Edificio A',point:[455,231],rise:5.5},
-    {name:'Edificio B',point:[486,252],rise:5},
-    {name:'Edificio C',point:[465,275],rise:4.8},
-    {name:'Edificio I',point:[474,317],rise:2.5}
+    {name:'Plazoleta de A, B y C',point:[448,251]}, {name:'Plaza junto al I · aprox.',point:[474,298]},
+    {name:'Edificio A',point:[454,227],rise:5.5},
+    {name:'Edificio B',point:[487,247],rise:5},
+    {name:'Edificio C',point:[468,276],rise:4.8},
+    {name:'Edificio I',point:[480,316],rise:2.5}
   ],
   'Conjunto de las Columnas':[
     {name:'Plaza',point:alignColumns([[430,698]])[0]},
     {name:'42 · Pórtico',point:alignColumns([[800,480]])[0],rise:9.5},
-    {name:'40 · Basamento',point:alignColumns([[767,713]])[0],rise:2.4},
-    {name:'41 · Templos gemelos',point:alignColumns([[764,931]])[0],rise:8.5}
+    {name:'40 · Galería en planta',point:alignColumns([[767,713]])[0],rise:2.4},
+    {name:'41 · Huellas de templos',point:alignColumns([[764,931]])[0],rise:8.5}
   ],
   'Gran Xicalcoliuhqui':[
     {name:'Tramo con fotogrametría',point:[682,313],rise:1},
-    {name:'Patio principal',point:alignGreca([[464,886]])[0]},
-    {name:'Patio interior',point:alignGreca([[397,858]])[0]},
+    {name:'Espacio abierto · aprox.',point:alignGreca([[464,886]])[0]},
+    {name:'Patio interior · aprox.',point:alignGreca([[397,858]])[0]},
     {name:'Cancha · planta aprox.',point:alignGreca([[441,813]])[0]},
     {name:'Posible segunda cancha',point:alignGreca([[359,931]])[0]}
   ]

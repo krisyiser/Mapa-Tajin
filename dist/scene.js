@@ -58,7 +58,9 @@ function makeForest() {
     ...flagstoneAreas.map(poly=>({poly,keepCanopy:false})),
     ...[visitorCampus.apron,parkingArea,arrivalCourtGround].map(poly=>({poly,keepCanopy:true,height:0})),
     ...visitorCampus.roofs.map(({poly,height})=>({poly,keepCanopy:true,height})),
-    ...Object.values(complexes).flat().map(({poly,rise})=>({poly,keepCanopy:true,height:rise??1})),
+    ...Object.values(complexes).flat().map(({poly,rise,kind})=>({
+      poly,keepCanopy:kind!=='greca-trace',height:rise??1
+    })),
     ...sites.flatMap(site=>{
       const height=site.access==='ticket'?visitorCampus.booth.height
         : (modelRise(site)||(site.trace?2:4));
@@ -404,8 +406,8 @@ function makeScene(canvas) {
             continue;
           }
           if(kind.startsWith('greca-')){
-            if(kind==='greca-court'){
-              shape(poly,illustrated?'#d7b487':'#c5af8a',0,'#8d6a4e',.95);
+            if(kind==='greca-court' || kind==='greca-trace'){
+              shape(poly,kind==='greca-trace'?'#ad98714f':'#b9b58a',0);
               uncertainty(site,poly,false);
             }else{
               masses.push({poly,site,grecaPart:part});
@@ -424,7 +426,10 @@ function makeScene(canvas) {
             }
           } else {
             register(site,poly);
-            shape(poly,kind==='terrace'?'#c1c499':'#dad6b0',0,site===active?'#9e5e40':'#978f6b',site===active?1.5:.7);
+            const ground=kind==='terrace'?'#c1c499':kind==='open-court'?'#aeb484':'#dad6b0';
+            if(kind==='plan-court')ctx.setLineDash([4,3]);
+            shape(poly,ground,0,site===active?'#9e5e40':'#978f6b',site===active?1.5:.7);
+            if(kind==='plan-court')ctx.setLineDash([]);
             if(illustrated && kind==='patio' && scale>2){
               ctx.save();
               ctx.clip();
@@ -465,7 +470,7 @@ function makeScene(canvas) {
           if(arroyoProfiles[site.surface]){
             const key=site.surface;
             if(!arroyoModels.has(key)){
-              arroyoModels.set(key,buildArroyo(poly,modelRise(site),{...arroyoProfiles[site.surface],bands:elevationProfiles[key].bands},illustrated));
+              arroyoModels.set(key,buildArroyo(poly,modelRise(site),{...arroyoProfiles[site.surface],bands:elevationProfiles[key].bands,interior:interiorLayouts[key]},illustrated));
             }
             const {faces,footprint}=arroyoModels.get(key);
             const apron=footprint.map(([x,y])=>[x+(x-site.center[0])*.025,y+(y-site.center[1])*.025]);
@@ -968,10 +973,10 @@ function makeScene(canvas) {
         }
       }
       function summit() {
-        if(!profile.summit && !profile.crown)return;
+        if(!interiorLayouts[key] && profile.crown!=='columns')return;
         const top=rings.at(-1);
         const [mx,my]=centroid(top);
-        const long=top.map((a,i)=>{
+        const long=key==='I'?[poly[1][0]-poly[0][0],poly[1][1]-poly[0][1]]:top.map((a,i)=>{
           const b=top[(i+1)%top.length];
           return [b[0]-a[0],b[1]-a[1]];
         }).sort((a,b)=>Math.hypot(...b)-Math.hypot(...a))[0];
@@ -981,84 +986,33 @@ function makeScene(canvas) {
         const length=Math.max(...longitudinal)-Math.min(...longitudinal);
         const breadth=Math.max(...transversal)-Math.min(...transversal);
         const place=(u,v)=>[mx+ux*u*length-uy*v*breadth,my+uy*u*length+ux*v*breadth];
-        if(profile.crown){
-          const detail=illustrated?'#734133':'#877157';
-          function room(u,v,wide,deep,height,open){
-            const outline=[place(u-wide/2,v-deep/2),place(u+wide/2,v-deep/2),
-              place(u+wide/2,v+deep/2),place(u-wide/2,v+deep/2)];
-            if(!outline.every(point=>inside(...point,top)))return;
-            shape(outline,illustrated?'#f2cf9d':'#ddd3b8',rise,detail,.7);
-            const [mx,my]=centroid(outline);
-            for(const i of [0,1,2,3]){
-              if(i===open)continue;
-              const a=outline[i],b=outline[(i+1)%4];
-              const strip=[a,b,vector(b,[mx,my],.14),vector(a,[mx,my],.14)];
-              solid(strip,strip,rise,rise+height,false,site,true);
-            }
-            ctx.setLineDash([2.5,2]);
-            shape(outline,null,rise+height,detail,.75);
-            ctx.setLineDash([]);
-          }
-          if(profile.crown==='openA')room(0,0,19.5/length,8.2/breadth,.9,2);
-          if(profile.crown==='openB')room(0,0,9/length,.32,.64,2);
-          if(profile.crown==='paintings'){
-            room(-.19,0,.33,.48,.72,2);
-            room(.16,0,.30,.48,.62,2);
-          }
-          if(profile.crown==='twins'){
-            const [x,y]=centroid(top);
-            const centerOf=(u)=>place(u,0)[1];
-            const north=centerOf(-1)<y?-1:1;
-            room(north*.23,0,.25,.50,.77,2);
-            room(-north*.20,0,.34,.55,.9,2);
-          }
-          if(profile.crown==='columns'){
-            room(-.10,0,.50,.51,.60,1);
-            const xs=top.map(([x])=>x);
-            const xmin=Math.min(...xs),xmax=Math.max(...xs);
-            let row=[];
-            for(const fraction of [.77,.70,.63,.56]){
-              const x=xmin+(xmax-xmin)*fraction;
-              const crossings=top.flatMap(([a,b],i)=>{
-                const [c,d]=top[(i+1)%top.length];
-                return (a<=x && x<c)||(c<=x && x<a)?[b+(d-b)*(x-a)/(c-a)]:[];
-              }).sort((a,b)=>a-b);
-              if(crossings.length<2)continue;
-              const north=crossings[0]+1;
-              const south=crossings.at(-1)-1;
-              if(south-north<10)continue;
-              row=[.05,.19,.33,.67,.81,.95].map(t=>[x,north+(south-north)*t]);
-              break;
-            }
-            for(const [x,y] of row){
-              const ring=Array.from({length:10},(_,i)=>[x+.55*Math.cos(i*Math.PI/5),y+.55*Math.sin(i*Math.PI/5)]);
-              for(let drum=0;drum<3;drum++){
-                const level=rise+drum*.32;
-                solid(ring,ring,level,level+.32,false,site,drum===2);
-              }
-            }
-          }
-          return;
+        const layout=interiorLayouts[key];
+        if(layout){
+          for(const face of interiorFaces(layout,place,rise,[length,breadth]))faces.push({...face,site});
         }
-        if(profile.summit==='platform') {
-          shape(top.map(([x,y])=>[mx+.79*(x-mx),my+.79*(y-my)]),'#bdac87',rise+.05,'#88745066',.7);
-          return;
-        }
-        const rooms={
-          twins:[[-.21,-.12,.05,.14],[.08,-.12,.30,.14]],
-          single:[[-.25,-.24,.25,.22]],
-          rooms:[[-.32,-.16,-.10,.17],[-.09,-.16,.10,.17],[.11,-.16,.32,.17]],
-          patio:[[-.26,-.24,.26,.23]]
-        }[profile.summit];
-        for(const [left,top,right,bottom] of rooms){
-          const corners=[place(left,top),place(right,top),place(right,bottom),place(left,bottom)];
-          if(!corners.every(([x,y])=>inside(x,y,rings.at(-1))))continue;
-          const inset=.95;
-          shape(corners,'#b3a180',rise+.04);
-          for(const i of [0,1,3]){
-            const a=corners[i],b=corners[(i+1)%4];
-            const [u,v]=[a,b].map(p=>vector([mx,my],p,inset));
-            solid([a,b,v,u],[a,b,v,u],rise,rise+(profile.summit==='patio'?.9:1.2),highlight,site);
+        if(profile.crown==='columns'){
+          const xs=top.map(([x])=>x);
+          const xmin=Math.min(...xs),xmax=Math.max(...xs);
+          let row=[];
+          for(const fraction of [.77,.70,.63,.56]){
+            const x=xmin+(xmax-xmin)*fraction;
+            const crossings=top.flatMap(([a,b],i)=>{
+              const [c,d]=top[(i+1)%top.length];
+              return (a<=x && x<c)||(c<=x && x<a)?[b+(d-b)*(x-a)/(c-a)]:[];
+            }).sort((a,b)=>a-b);
+            if(crossings.length<2)continue;
+            const north=crossings[0]+1;
+            const south=crossings.at(-1)-1;
+            if(south-north<10)continue;
+            row=[.05,.19,.33,.67,.81,.95].map(t=>[x,north+(south-north)*t]);
+            break;
+          }
+          for(const [x,y] of row){
+            const ring=Array.from({length:10},(_,i)=>[x+.55*Math.cos(i*Math.PI/5),y+.55*Math.sin(i*Math.PI/5)]);
+            for(let drum=0;drum<3;drum++){
+              const level=rise+drum*.32;
+              solid(ring,ring,level,level+.32,false,site,drum===2);
+            }
           }
         }
       }

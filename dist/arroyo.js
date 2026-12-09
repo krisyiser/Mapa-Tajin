@@ -4,19 +4,19 @@
 const arroyoProfiles={
   '16':{levels:5,top:[.62,.45],doors:[0,2].map(edge=>({
     edge,centers:[0],width:.28,divider:.45,blocks:[[.86,4],[.90,1,-.48],[.90,1,.48]]
-  })),wallNiches:true,crown:2},
-  '18':{longY:true,levels:7,top:[.52,.77],doors:[
+  })),wallNiches:true},
+  '18':{levels:7,top:[.52,.77],doors:[
     {edge:3,centers:[-.23,0,.23],width:.12,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
-  ],baseNiches:8,crown:3},
+  ],baseNiches:8},
   '19':{levels:18,top:[.44,.45],doors:[
     {edge:0,centers:[0],width:.28,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
     {edge:1,centers:[0],width:.22},
     {edge:2,centers:[0],width:.28,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
     {edge:3,centers:[0],width:.22}
-  ],crown:1},
-  '20':{longY:true,levels:7,top:[.46,.75],doors:[
+  ]},
+  '20':{levels:7,top:[.46,.75],doors:[
     {edge:1,centers:[-.23,0,.23],width:.12,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
-  ],baseNiches:6,crown:3}
+  ],baseNiches:6}
 };
 
 function buildArroyo(footprint,rise,profile,illustrated){
@@ -156,22 +156,9 @@ function buildArroyo(footprint,rise,profile,illustrated){
     }
   }
   const [tx,ty]=dimensions(1);
-  const patches=profile.crown===1?[[0,.53,.43]]:
-    profile.crown===2?[[-.48,.34,.41],[.48,.34,.41]]:
-      [[-.58,.26,.40],[0,.15,.24],[.58,.26,.40]];
-  for(const [along,w,d] of patches){
-    const [x,y]=profile.longY?[0,along*ty]:[along*tx,0];
-    const [hx,hy]=profile.longY?[d*tx,w*ty]:[w*tx,d*ty];
-    const box=ring(hx,hy,rise).map(([u,v,z])=>[u+x,v+y,z]);
-    for(let i=0;i<4;i++){
-      if(i===2)continue;
-      const a=box[i],b=box[(i+1)%4];
-      const c=[mix(b[0],x,.18),mix(b[1],y,.18),rise];
-      const d=[mix(a[0],x,.18),mix(a[1],y,.18),rise];
-      const strip=[a,b,c,d],t=strip.map(([x,y,z])=>[x,y,z+.75]);
-      for(let edge=0;edge<4;edge++)frame(edge,strip,t,colors.wall[edge]);
-      add(t,colors.trim[i]);
-    }
+  if(profile.interior){
+    const place=(u,v)=>world([2*u*tx,2*v*ty,rise]).slice(0,2);
+    faces.push(...interiorFaces(profile.interior,place,rise,[1,1]));
   }
   return {faces,footprint:ring(rx,ry,0).map(world)};
 }

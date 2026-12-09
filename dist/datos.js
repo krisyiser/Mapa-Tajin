@@ -38,24 +38,25 @@ const sites = [
   {name:'Tajín Chico', type:'Conjunto', center:[464,270],
     shapes:[], dimensions:'Medidas publicadas para A, B y C · paleta interpretativa',
     components:[
-      ['Edificio A','Basamento de 35 × 22 m y 5,5 m de alto. Paneles remetidos, escalinata falsa y alfardas con grecas. El recinto abierto de arriba sigue la planta publicada de 19,5 × 8,2 m; el alzado es aproximado.'],
-      ['Edificio B','Basamento de 30 × 16 m y 5 m de alto. Faja de paneles y cornisa. La altura del recinto superior es aproximada.'],
-      ['Edificio C','Frente de 28 m y basamento de 4,8 m de alto. Dos cuerpos con grecas y cornisas. El fondo de 23 m y el patrón gráfico de las grecas son aproximados.'],
-      ['Edificio I','Basamento de 20 × 12,5 m. Recintos abiertos de alzado aproximado.'],
+      ['Edificio A','Recinto superior de 19,5 × 8,2 m según la planta publicada. Se separan los arranques conservados de los tramos aproximados de las ampliaciones.'],
+      ['Edificio B','Basamento de 30 × 16 m y 5 m de alto. Recinto alargado de unos 9 m de largo descrito en la monografía. La distribución fina y las alturas de los muros son aproximadas.'],
+      ['Edificio C','Frente de 28 m y basamento de 4,8 m de alto. Dos cuerpos con grecas y cornisas. Se dibuja un recinto alto abierto a partir de las huellas visibles. El ancho del basamento y el cierre del recinto son aproximados.'],
+      ['Edificio I','Basamento de 20 × 12,5 m. Banquetas y tramos transversales cotejados con la planta del INAH. Las alturas son aproximadas.'],
+      ['Plazoletas','Espacio abierto entre A, B y C y una plaza menor hacia el Edificio I. El límite de la segunda se dibuja con línea discontinua.'],
       ['Basamentos menores','Huellas y alzados aproximados, indicados con borde discontinuo.']
     ], refs:[inahPanorama('039','Camino, taludes y escalones de la terraza · INAH'),pinaReference,liraReference,['Complejo de Tajín Chico · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2274'],['Conservación de los relieves del Edificio A · INAH','https://conservacion.inah.gob.mx/pdf/publicaciones/pub_ant/pub_ant%2871791%29-1669.pdf#page=58'],['Grecas del Edificio C · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2265'],['Ortofoto fotogramétrica UNAM','https://www.mecate.esteticas.unam.mx/el-tajin.html'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255']],
     info:'Conjunto de edificios sobre una terraza elevada al norte de la Pirámide de los Nichos. A, B y C conservan perfiles distintos en torno a los patios. Las líneas discontinuas indican recintos y muros de alzado aproximado.'},
   {name:'Edificio de las Pinturas', type:'Edificio', center:[480,316],
-    shapes:[], measured:measuredRectangle(480,316,20,12.5,-53), dimensions:'Basamento de 20 × 12,5 m · alzado aproximado', refs:[['Técnica pictórica en El Tajín · INAH','https://revistas.inah.gob.mx/index.php/cr/article/download/12560/13686/25075'],['Ficha arquitectónica INAH','https://tajinedificioi.inah.gob.mx/index.php?a=edificio&c=publico&id=NA%3D%3D']],
+    shapes:[], measured:measuredRectangle(480,316,20,12.5,-53), dimensions:'Basamento de 20 × 12,5 m · alzado aproximado', refs:[['Planta de los cambios y muros del Edificio I · INAH','https://tajinedificioi.inah.gob.mx/img/multimedia_etapas/1752247651.JPG'],['Planta de la etapa antigua · INAH','https://tajinedificioi.inah.gob.mx/img/multimedia_etapas/1752247579.JPG'],['Técnica pictórica en El Tajín · INAH','https://revistas.inah.gob.mx/index.php/cr/article/download/12560/13686/25075'],['Ficha arquitectónica INAH','https://tajinedificioi.inah.gob.mx/index.php?a=edificio&c=publico&id=NA%3D%3D']],
     info:'El Edificio I de Tajín Chico conserva pintura mural. Su posición se contrastó con el plano de conservación y la ortofoto de la UNAM.'},
   {name:'Conjunto de las Columnas', type:'Conjunto', center:[345,170],
     shapes:[], dimensions:'Plantas del levantamiento 1:1 000 · alzados aproximados',
     components:[
-      ['Edificio 42','Huella aproximada de 63 × 42 m y desnivel conservado modelado de 9,5 m. Los accesos oriental y occidental y el pórtico con tambores están documentados. El remate abierto es esquemático.'],
-      ['Edificio 40','Huella aproximada de 29 × 17 m y desnivel conservado modelado de 2,4 m. Se representa el basamento bajo.'],
-      ['Edificio 41','Huella aproximada de 43 × 42 m y desnivel conservado modelado de 8,5 m. Los dos templos documentados se marcan con recintos bajos; sus alzados son aproximados.']
+      ['Edificio 42','Huella aproximada de 63 × 42 m y desnivel conservado modelado de 9,5 m. Se distingue el pórtico del recinto superior. La huella de este último se dibuja discontinua porque su cierre y alzado son aproximados.'],
+      ['Edificio 40','Huella aproximada de 29 × 17 m y desnivel conservado modelado de 2,4 m. La galería de cuartos está documentada por excavación. Sus divisiones se indican con trazos aproximados en planta.'],
+      ['Edificio 41','Huella aproximada de 43 × 42 m y desnivel conservado modelado de 8,5 m. Los dos templos documentados se representan mediante huellas discontinuas. Su separación exacta y el alzado siguen por confirmar.']
     ], refs:[['Levantamiento 2019 · Pascual, Barba y Cerritos','https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2'],['Pascual Soto · El Conjunto Palaciego, capítulo 7','https://www.academia.edu/119559230'],pinaReference],
-    info:'Conjunto de la parte alta del sitio que incluye el edificio asociado al gobernante Trece Conejo. La plaza comunica el basamento bajo del 40, los dos templos del 41 y el pórtico del 42. Los descansos conectan las escalinatas del 42 con la plataforma. Los contornos discontinuos señalan alzados aproximados, incluidos los muros del recinto.'},
+    info:'Conjunto de la parte alta del sitio que incluye el edificio asociado al gobernante Trece Conejo. La plaza deja un paso estrecho entre el Edificio 40 y el 42. Se distinguen la galería del 40, las huellas de los templos del 41 y el pórtico del 42. Los contornos discontinuos señalan alzados aproximados, incluidos los muros del recinto.'},
   courtNorte,
   ...studiedCourts,
   {name:'Gran Xicalcoliuhqui', type:'Conjunto', center:[663,294],
@@ -64,8 +65,8 @@ const sites = [
     components:[
       ['Tramo recto · unos 114 m','Huella alineada con la ortofoto y la fotogrametría. El modelo usa un desnivel visible de alrededor de 1 m. El talud, el tablero con nichos y la cornisa del sector sureste se dibujan de forma esquemática.'],
       ['Giros y retornos','Trazado ajustado al plano CNCPC–INAH. El ancho y la altura de los tramos discontinuos son aproximados.'],
-      ['Patios y basamentos','Los espacios abiertos y los edificios bajos siguen las huellas del plano. Los tonos de suelo, el pavimento y los alzados interiores son interpretativos.'],
-      ['Canchas','El INAH documenta dos. Los pasillos se dibujan entre pares de huellas con medidas aproximadas. La identificación del segundo par es provisional.']
+      ['Patios y basamentos','Los límites deducidos de los espacios abiertos y de los basamentos se dibujan en planta. La vegetación dificulta verificar los cierres y las alturas.'],
+      ['Canchas','El INAH documenta dos. El primer par de flancos se dibuja con volumen bajo esquemático. El segundo queda con huellas discontinuas y su identificación es provisional.']
     ], refs:[inahPanorama('036','Escalinata y vano adintelado · INAH'),...grecaTrailReferences,pinaReference,['Ficha de la Gran Xicalcoliuhqui · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2264'],['Croquis oficial · INAH','https://lugares.inah.gob.mx/sites/default/files/zonasf/193_tajin.pdf'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255'],mecateReference],
     info:'El muro gira en ángulos hasta dibujar una greca. La maqueta distingue el tramo recto con apoyo fotogramétrico, los retornos, los patios y los basamentos bajos. El borde discontinuo señala las partes aproximadas. La unión de los tramos en los giros se representa de forma esquemática.'},
   ...centralRemains,
