@@ -1,4 +1,9 @@
 [build]
   base = "."
-  command = "test -f dist/index.html"
+  command = "test -f dist/index.html && test -f dist/poligonal/index.html"
   publish = "dist"
+
+[[redirects]]
+  from = "/poligonal"
+  to = "/poligonal/index.html"
+  status = 200
