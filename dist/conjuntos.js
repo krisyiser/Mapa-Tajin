@@ -114,7 +114,58 @@ const greca=[
   ...[grecaCourtWest,grecaCourtEast].map(([a,b])=>surface(alignGreca(grecaPassage(a,b)),'greca-court')),
   surface(alignGreca([[390,839],[406,827],[425,840],[398,879],[377,862]]),'plan-court')
 ];
+// Traces registered on the two orthophotos. Local rises approximate the
+// differences at each wall; they do not represent a single absolute elevation.
+function retainingRun(toe,crest,heights){
+  return toe.slice(1).map((end,i)=>({
+    kind:'north-retaining',poly:[toe[i],end,crest[i+1],crest[i]],rise:Math.max(heights[i],heights[i+1]),
+    endRises:heights.slice(i,i+2)
+  }));
+}
+function terraceStair(foot,head,width,rise,steps){
+  const dx=head[0]-foot[0],dy=head[1]-foot[1],length=Math.hypot(dx,dy);
+  const side=[-dy/length*width/2,dx/length*width/2];
+  const corner=(point,sign)=>point.map((value,axis)=>value+side[axis]*sign);
+  return {kind:'north-stair',poly:[corner(foot,1),corner(foot,-1),corner(head,-1),corner(head,1)],rise,steps};
+}
+const northTerraces=[
+  // Side of the Pyramid and the angular return behind the ball court.
+  surface([[345,461],[369,446],[395,421],[408,397],[434,372],[450,355],[468,372],
+    [489,383],[503,386],[504,411],[491,425],[474,412],[464,399],[446,393],
+    [431,411],[410,431],[386,450],[366,462]],'terrace'),
+  ...retainingRun([[349,459],[371,451],[391,434],[408,412],[426,398],[444,381],[454,372]],
+    [[345,454],[367,442],[385,424],[401,403],[419,387],[436,370],[450,355]],
+    [1.25,1.5,2.05,2.8,3.5,4.75,5.2]),
+  ...retainingRun([[454,372],[467,393],[481,408],[493,418],[504,411]],
+    [[450,355],[478,380],[490,386],[501,388],[504,393]],
+    [5.2,4.85,3.85,3.0,2.1]),
+  surface([[394,394],[415,375],[430,362],[437,369],[427,389],[408,410],[399,420]],'open-court'),
+  // The west platform and a short ledge are separate from the main retaining run.
+  {...stone([[384,380],[414,354],[426,362],[403,386],[394,397],[385,393]],3.6,2),kind:'north-platform'},
+  {...stone([[418,351],[426,343],[435,345],[433,352],[425,359]],1.25),kind:'north-platform'},
+  // Close to the I, the stone rectangle on the orthophoto is a separate body.
+  {...stone([[427,324],[449,305],[456,313],[437,331],[431,332]],2.4,2),kind:'north-platform'},
+  ...retainingRun([[438,338],[451,343],[464,344],[474,343]],
+    [[441,333],[454,337],[465,339],[474,338]],[2.1,2.15,1.5,1.25]),
+  // Broken alignments behind Edificio 4, visible as low exposed masonry.
+  ...[
+    [[413,416],[418,412],[428,418],[425,422]],
+    [[430,424],[433,421],[446,428],[445,432]],
+    [[423,409],[427,405],[435,410],[433,414]],
+    [[438,415],[441,412],[454,420],[452,424]]
+  ].map(poly=>({...stone(poly,.45),kind:'north-platform'})),
+  terraceStair([425,401],[416,391],4.2,3.5,13),
+  terraceStair([487,420],[484,410],3.6,3.4,11),
+  terraceStair([451,346],[454,337],3.4,2.15,8),
+  // Lira López labels S, T and U farther back. Vegetation obscures these
+  // footprints, so they remain on the ground plane as orientative traces.
+  surface([[393,333],[413,318],[433,339],[412,357]],'north-trace'),
+  surface([[316,311],[359,309],[360,351],[320,353]],'north-trace'),
+  surface([[382,309],[389,304],[397,312],[389,319]],'north-trace'),
+  surface([[304,468],[329,465],[345,454],[349,459],[331,470],[303,473]],'north-trace')
+];
 const complexes = {
+  'Terrazas al norte de los Nichos':northTerraces,
   'Tajín Chico':chico,
   'Conjunto de las Columnas':columns,
   'Gran Xicalcoliuhqui':greca
@@ -175,6 +226,12 @@ const entryBridge={start:[442,861],end:[444,846],width:5.2};
 const bridgeFootprint=measuredRectangle(443,853.5,Math.hypot(2,15),entryBridge.width,-82.4);
 
 const partNames={
+  'Terrazas al norte de los Nichos':[
+    {name:'Muro junto a los Nichos',point:[377,444],rise:1.5},
+    {name:'Basamento occidental',point:[402,374],rise:3.6},
+    {name:'Escuadra de contención',point:[463,382],rise:4.6},
+    {name:'Plataforma junto al I',point:[440,321],rise:2.4}
+  ],
   'Tajín Chico':[
     {name:'Plazoleta de A, B y C',point:[448,251]}, {name:'Plaza junto al I · aprox.',point:[474,298]},
     {name:'Edificio A',point:[454,227],rise:5.5},

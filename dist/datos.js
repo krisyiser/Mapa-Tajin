@@ -57,6 +57,18 @@ const sites = [
       ['Edificio 41','Huella aproximada de 43 × 42 m y desnivel conservado modelado de 8,5 m. Los dos templos documentados se representan mediante huellas discontinuas. Su separación exacta y el alzado siguen por confirmar.']
     ], refs:[['Levantamiento 2019 · Pascual, Barba y Cerritos','https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2'],['Pascual Soto · El Conjunto Palaciego, capítulo 7','https://www.academia.edu/119559230'],pinaReference],
     info:'Conjunto de la parte alta del sitio que incluye el edificio asociado al gobernante Trece Conejo. La plaza deja un paso estrecho entre el Edificio 40 y el 42. Se distinguen la galería del 40, las huellas de los templos del 41 y el pórtico del 42. Los contornos discontinuos señalan alzados aproximados, incluidos los muros del recinto.'},
+  {name:'Terrazas al norte de los Nichos',type:'Conjunto',center:[424,397],shapes:[],detailOnly:true,
+    components:[
+      ['Muro y escuadra','El INAH documenta el muro de contención que separa la parte baja de Tajín Chico. La maqueta sigue la piedra expuesta junto a la Pirámide y el giro al norte de la cancha. Los anchos y perfiles son aproximados.'],
+      ['Basamentos y plataformas','Se incorporaron el basamento occidental, los restos bajos detrás del Edificio 4, una plataforma intermedia y el cuerpo alargado junto al Edificio I. Sus alturas y su identificación individual siguen por confirmar.'],
+      ['Escalinatas','El recorrido muestra cambios de nivel y escaleras en este sector. Los tramos dibujados tienen posición, alzado y peldaños orientativos.'],
+      ['Huellas del plano','Los candidatos S, T y U y la prolongación lateral bajo vegetación se señalan con líneas discontinuas.']
+    ],
+    refs:[planReference,liraReference,orthoReference,mecateReference,pinaReference,
+      ['Muro de contención que separa Tajín Chico · INAH','https://lugares.inah.gob.mx/es/node/6134'],
+      inahPanorama('027','Terrazas y pasos del núcleo norte · INAH'),
+      inahPanorama('039','Escalinatas y taludes hacia Tajín Chico · INAH'),
+      inahPanorama('040','Plataformas y piedra expuesta · INAH')]},
   courtNorte,
   ...studiedCourts,
   {name:'Gran Xicalcoliuhqui', type:'Conjunto', center:[663,294],

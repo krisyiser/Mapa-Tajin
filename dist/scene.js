@@ -58,7 +58,7 @@ function makeForest() {
     ...flagstoneAreas.map(poly=>({poly,keepCanopy:false})),
     ...[visitorCampus.apron,parkingArea,arrivalCourtGround].map(poly=>({poly,keepCanopy:true,height:0})),
     ...visitorCampus.roofs.map(({poly,height})=>({poly,keepCanopy:true,height})),
-    ...Object.values(complexes).flat().map(({poly,rise,kind})=>({
+    ...Object.values(complexes).flat().filter(({kind})=>kind!=='north-trace').map(({poly,rise,kind})=>({
       poly,keepCanopy:kind!=='greca-trace',height:rise??1
     })),
     ...sites.flatMap(site=>{
@@ -401,6 +401,14 @@ function makeScene(canvas) {
           const {poly,kind,rise,tiers}=part;
           const id=site.name==='Tajín Chico'?'chico-'+index:site.name==='Gran Xicalcoliuhqui'?'greca-'+index:null;
           const measuredPart=buildingSurfaces[id];
+          if(kind==='north-trace'){
+            uncertainty(site,poly,false);
+            continue;
+          }
+          if(kind.startsWith('north-')){
+            masses.push({poly,site,northPart:part});
+            continue;
+          }
           if(kind==='joined-wall'){
             masses.push({poly,site,grecaPart:part});
             continue;
@@ -1175,6 +1183,45 @@ function makeScene(canvas) {
       uncertainty(site,poly);
       for(const ring of rings)register(site,ring);
     }
+    function showNorth({poly,site,northPart:{kind,rise,endRises,tiers,steps}}){
+      const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+      const edge='#765a43';
+      if(kind==='north-platform'){
+        const center=centroid(poly);
+        const shrink=factor=>poly.map(p=>mix(center,p,factor));
+        solid(poly,shrink(.89),0,tiers===2?rise*.62:rise,site===active,site);
+        if(tiers===2)solid(shrink(.74),shrink(.62),rise*.62,rise,site===active,site);
+      }else if(kind==='north-stair'){
+        const [a,b,c,d]=poly;
+        for(let i=0;i<steps;i++){
+          const lo=i/steps,hi=(i+1)/steps;
+          const tread=[mix(a,d,lo),mix(b,c,lo),mix(b,c,hi),mix(a,d,hi)];
+          solid(tread,tread,0,rise*hi,site===active,site);
+        }
+      }else{
+        const [a,b,c,d]=poly;
+        const heights=endRises;
+        const band=(offset,z)=>[mix(a,d,offset),mix(b,c,offset)].map((p,i)=>[...p,heights[i]*z]);
+        const rings=[band(0,0),band(.33,.36),band(.75,.73),band(1,1)];
+        for(let i=1;i<rings.length;i++){
+          const [left,right]=rings[i-1],[upperLeft,upperRight]=rings[i];
+          const face=[left,right,upperRight,upperLeft];
+          shape(face,['#8c7251','#a88b61','#b49b74'][i-1],0,edge,.72);
+          register(site,face);
+          const count=Math.max(2,Math.round(Math.hypot(right[0]-left[0],right[1]-left[1])/2.1));
+          for(let j=1;j<count;j++){
+            const t=(j+(i===2?.28:0))/count;
+            const lower=mix(left,right,t),upper=mix(upperLeft,upperRight,t);
+            lineInSpace([lower,upper],'#725a43a0',.24);
+          }
+        }
+        const [left,right]=rings.at(-1);
+        shape([left,right,[...c,0],[...d,0]],'#a28a65',0,edge,.65);
+        const mid=p=>[p[0],p[1],p[2]+.04];
+        lineInSpace([mid(left),mid(right)],'#d0bda0',.40);
+      }
+      uncertainty(site,poly,false);
+    }
     function showGreca({poly,site,grecaPart:{kind,rise,tiers,anchored,endRises,caps,threshold}}){
       const [a,b,c,d]=poly;
       const lerp=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
@@ -1368,7 +1415,8 @@ function makeScene(canvas) {
       drawVisitorAccess();
       for(const mass of masses){
         faceSite=mass.site;
-        if(mass.grecaPart)showGreca(mass);
+        if(mass.northPart)showNorth(mass);
+        else if(mass.grecaPart)showGreca(mass);
         else if(mass.bank)showBank(mass);
         else if(mass.trace)showTerrainTrace(mass);
         else structure(mass);

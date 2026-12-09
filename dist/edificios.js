@@ -13,9 +13,6 @@ const centralRemains=[
   {name:'Altar de la Plaza de los Nichos',center:[398,485],shapes:['396,482 401,483 400,488 395,487'],
     model:{kind:'remains',rise:.85,tiers:2},refs:[planReference,pinaReference,inahPanorama('023','Altar frente a la Pirámide · INAH')],
     evidence:'Planta registrada de forma aproximada sobre el plano. El ancho y el alzado de la maqueta son estimados.'},
-  {name:'Vestigio al norte del Edificio 4',center:[414,387],shapes:['400,385 426,376 430,382 404,393'],
-    model:{kind:'remains',rise:.7},refs:[planReference,inahPanorama('027','Sector norte del núcleo monumental · INAH')],
-    evidence:'Ubicación y altura aproximadas. La identificación del basamento sigue abierta.'},
   {name:'Vestigio junto al Edificio 5',center:[444,532],shapes:['441,529 447,529 447,535 441,535'],
     model:{kind:'remains',rise:.45},refs:[planReference],
     evidence:'Huella registrada de forma aproximada sobre el plano. Su función y altura original quedan por confirmar.'}
@@ -44,8 +41,8 @@ const mappedBuildings=[
   [21,'327,638 337,636 347,709 338,712','Huella en el plano histórico. La vegetación reduce la certeza de su posición y altura.'],
   [22,'566,447 579,453 531,552 520,545','Basamento alargado al oriente del núcleo ceremonial.'],
   [23,'480,478 516,486 508,518 473,511','Basamento contiguo al Edificio 3, al oriente de la plaza central.'],
-  [24,'442,432 468,420 474,428 449,442','Flanco del Juego de Pelota Norte, numerado 24 en el plano de Reséndiz.'],
-  [25,'446,417 471,404 477,413 451,426','Flanco del Juego de Pelota Norte, numerado 25 en el plano de Reséndiz.'],
+  [24,'466,420 488,435 483,443 459,428','Flanco del Juego de Pelota Norte, numerado 24 en el plano de Reséndiz.'],
+  [25,'472,410 496,423 491,431 467,417','Flanco del Juego de Pelota Norte, numerado 25 en el plano de Reséndiz.'],
   [26,'481,661 510,662 505,689 478,683','Basamento bajo al noreste de la Plaza del Arroyo.'],
   [27,'509,608 530,619 520,660 501,654','Basamento al oriente del Edificio 17.'],
   [34,'329,802 365,791 371,802 334,814','Huella en planta de uno de los flancos de la cancha 34–35. La cobertura vegetal limita la verificación.'],
@@ -104,7 +101,7 @@ const terrainTraces={
 };
 // Perimeters redrawn against the INEGI orthophoto and the Mecate aerial view.
 const arroyoPublishedFronts={16:70,18:147,19:75,20:110};
-const tracedBuildingNumbers=new Set([2,3,4,5,6,10,11,12,13,14,15,16,17,18,19,20,22,23,26,27]);
+const tracedBuildingNumbers=new Set([2,3,4,5,6,10,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26,27]);
 const buildingSites=mappedBuildings.map(([number,outline,info])=>{
   const bank=studiedBanks.get(number), trace=terrainTraces[number];
   const limited=Boolean(bank || trace);
@@ -149,8 +146,8 @@ const courtSur={name:'Juego de Pelota Sur',type:'Juego de pelota',center:[397,56
   dimensions:'Cancha de 61,4 × 11 m según Piña Chan y Castillo Peña',
   info:'El pasillo central está entre los edificios 5 y 6. Sus banquetas conservan paneles esculpidos.',
   refs:[pinaReference,planReference,['El juego de pelota y sus relieves · INAH','https://lugares.inah.gob.mx/es/node/4343']]};
-const courtNorte={name:'Juego de Pelota Norte',type:'Juego de pelota',center:[461,425],
-  shapes:['444,423 468,411 474,419 450,432'],court:true,
-  dimensions:'Cancha estimada en planta · edificios 24 y 25',
+const courtNorte={name:'Juego de Pelota Norte',type:'Juego de pelota',center:[478,425],
+  shapes:['466,420 488,435 491,431 467,417'],court:true,
+  dimensions:'Edificios 24 y 25 · planta ajustada a la ortofoto · bordes aproximados',
   info:'Los dos flancos se muestran por separado con los números del plano. La cancha es el espacio entre ambos.',
-  refs:[planReference,pinaReference]};
+  refs:[planReference,liraReference,orthoReference,mecateReference,pinaReference]};
