@@ -223,7 +223,7 @@ dialog{max-height:85dvh}
 .territory-key small{display:block;color:#485747;font-size:.78rem}
 .territory-key i{width:22px;flex:none;border-top:3px solid #244e3f}
 .territory-key li+li i{border-top:2px dashed #76521f;background:#e7c685;height:6px}
-.territory-details summary{cursor:pointer;font-weight:650;color:#335941}
+.territory-details summary{width:fit-content;cursor:pointer;font-weight:650;color:#335941}
 .territory-details table{width:100%;text-align:right;font-variant-numeric:tabular-nums}
 .territory-details th,.territory-details td{padding:1px 3px}
 @media(max-width:680px){
