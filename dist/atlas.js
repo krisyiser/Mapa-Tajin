@@ -239,7 +239,7 @@ function select(site, focus=false) {
       extras.append(point);
     }
     const note=approximation??(site.surface || site.components || site.name==='Pirámide de los Nichos' ||
-      site.name==='Edificio de las Pinturas' ? 'Algunos detalles de la maqueta son aproximados.' : '');
+      site.name==='Edificio de las Pinturas' || site.footprintBasis ? 'El contorno o algunos detalles de la maqueta son aproximados.' : '');
     if(note){
       const precision=document.createElement('p');
       precision.className='visit-note';precision.textContent=note;
@@ -434,6 +434,17 @@ canvas.addEventListener('keydown',event=>{
   const action=actions[event.key];
   if(action){event.preventDefault();action();}
 });
+const formatArea=new Intl.NumberFormat('es-MX',{maximumFractionDigits:0});
+function groundArea(poly){
+  const twice=poly.reduce((sum,[x,y],i)=>{
+    const [nextX,nextY]=poly[(i+1)%poly.length];
+    return sum+x*nextY-nextX*y;
+  },0);
+  return Math.abs(twice)/2;
+}
+function printArea(poly){
+  return formatArea.format(groundArea(poly))+' m²';
+}
 get('#sourceOpen').onclick=()=>{
   const dialog=get('#sources');
   const catalog=get('#sourceCatalog');
@@ -443,11 +454,27 @@ get('#sourceOpen').onclick=()=>{
       const title=document.createElement('summary');title.textContent=site.name;
       record.append(title);
       const metrics=buildingSurfaces[site.surface];
-      const notes=[site.dimensions,site.evidence,site.trace?.note];
-      if(metrics){
-        const [, , , , , length,width,rise]=metrics;
-        notes.push('Huella aprox. '+length+' × '+width+' m · desnivel visible aprox. '+rise+' m');
+      const notes=[site.dimensions,site.evidence,site.trace?.note,site.footprintBasis];
+      const parts=complexes[site.name];
+      const footprints=site.measured?[site.measured]:(site.shapes??[]).map(points);
+      if(footprints.length && !site.access){
+        notes.push('Superficie aproximada del contorno dibujado: '+footprints.map(printArea).join(' + ')+'.');
       }
+      if(parts){
+        const terrace=parts.find(part=>part.kind==='terrace');
+        if(terrace)notes.push('Superficie aproximada de la terraza o recinto dibujado: '+printArea(terrace.poly)+'.');
+        if(site.name==='Tajín Chico'){
+          for(const [index,name] of [[3,'A'],[4,'B'],[5,'C']]){
+            notes.push('Edificio '+name+' · base dibujada: '+printArea(chicoMeasured['chico-'+index].poly)+'.');
+          }
+        }
+        if(site.name==='Conjunto de las Columnas'){
+          for(const [index,number] of [[2,42],[3,40],[4,41]]){
+            notes.push('Edificio '+number+' · huella aproximada dibujada: '+printArea(parts[index].poly)+'.');
+          }
+        }
+      }
+      if(metrics)notes.push('Desnivel visible en fotogrametría: aprox. '+metrics[7]+' m.');
       if(site.components){
         for(const [label,description] of site.components) notes.push(label+' · '+description);
       }

@@ -465,7 +465,7 @@ function makeScene(canvas) {
           if(arroyoProfiles[site.surface]){
             const key=site.surface;
             if(!arroyoModels.has(key)){
-              arroyoModels.set(key,buildArroyo(site.center,buildingSurfaces[site.surface],arroyoProfiles[site.surface],illustrated));
+              arroyoModels.set(key,buildArroyo(poly,buildingSurfaces[site.surface][7],arroyoProfiles[site.surface],illustrated));
             }
             const {faces,footprint}=arroyoModels.get(key);
             const apron=footprint.map(([x,y])=>[x+(x-site.center[0])*.025,y+(y-site.center[1])*.025]);
@@ -772,7 +772,7 @@ function makeScene(canvas) {
       const silhouette=profile.measuredPlan || profile.profileRings?null:individualSilhouettes[key];
       const graduated=profile.levels?[...Array(profile.levels+1)].map((_,i)=>i/profile.levels):[0,.26,.62,1];
       const [fractions,rawRings]=profile.profileRings?.(poly,rise)??silhouette??[graduated,graduated.map(t=>inset(1-t*.43))];
-      const footprint=rawRings[0];
+      const footprint=poly;
       const center=centroid(footprint);
       const edges=footprint.map((p,i)=>p.map((n,j)=>footprint[(i+1)%footprint.length][j]-n));
       const axis=edges.reduce((a,b)=>Math.hypot(...a)>Math.hypot(...b)?a:b);
@@ -788,7 +788,7 @@ function makeScene(canvas) {
       // Retain the footprint and measured size changes on its fixed plan axes.
       const rings=silhouette?rawRings.map((ring,i)=>{
         if(!i)return footprint;
-        const x=span(ring,u)/span(footprint,u),y=span(ring,v)/span(footprint,v);
+        const x=span(ring,u)/span(rawRings[0],u),y=span(ring,v)/span(rawRings[0],v);
         return footprint.map(p=>{
           const a=projectPlan(p,u)*x,b=projectPlan(p,v)*y;
           return [center[0]+a*u[0]+b*v[0],center[1]+a*u[1]+b*v[1]];

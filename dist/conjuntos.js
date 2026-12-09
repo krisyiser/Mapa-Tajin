@@ -55,17 +55,17 @@ const chico=[
   stone([[439,219],[450,223],[455,229],[468,230],[478,239],[474,247],[459,241],[451,238],[434,231]],2.7),
   stone([[480,235],[503,250],[487,272],[468,261]],4),
   stone([[463,258],[486,271],[476,285],[456,292],[443,282]],3.8),
-  stone([[458,298],[483,304],[477,313],[452,308]],1.4),
-  stone([[436,309],[450,313],[441,328],[429,324]],1.3),
-  stone([[475,329],[491,321],[495,327],[480,336]],1.2),
+  stone([[454,298],[466,302],[462,308],[450,303]],1.4),
+  stone([[444,301],[453,307],[437,326],[428,319]],1.3),
+  stone([[490,321],[498,317],[501,323],[493,329]],1.2),
   ...walls([[421,220],[434,253],[445,273],[431,304],[437,326],[465,343],[493,328]],2.4,1.25)
 ];
 // The measured model uses monograph dimensions where available. Survey overlays
 // retain the unmodified polygons used to extract the point clouds.
 const chicoMeasured={
-  'chico-3':{poly:measuredRectangle(455,231,35,22,29),rise:5.5},
-  'chico-4':{poly:measuredRectangle(486,252,30,16,-54),rise:5},
-  'chico-5':{poly:measuredRectangle(465,275,28,23,-54),rise:4.8}
+  'chico-3':{poly:measuredRectangle(454,227,35,22,29),rise:5.5},
+  'chico-4':{poly:measuredRectangle(487,247,30,16,-54),rise:5},
+  'chico-5':{poly:measuredRectangle(468,276,28,23,-54),rise:4.8}
 };
 const columns=[
   surface(alignColumns([[115,866],[231,685],[355,351],[416,169],[596,188],[641,355],[618,524],[711,630],[673,803],[596,978],[411,933],[262,901]]),'terrace'),

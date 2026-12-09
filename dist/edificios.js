@@ -23,31 +23,31 @@ const centralRemains=[
 
 // Photo-visible footprints, numbered by the published site plan.
 const mappedBuildings=[
-  [2,'399,495 413,497 412,513 397,510','Basamento adosado al norte de la plataforma del Edificio 5. La publicación arqueológica da aproximadamente 16 × 13 m de base y 3,75 m de altura.'],
-  [3,'443,472 477,478 469,513 437,506','Basamento al oriente de la Plaza de los Nichos, junto al Edificio 23.'],
-  [4,'413,424 451,444 439,468 397,455','Basamento al norte del conjunto central. En la fotogrametría se distingue su plataforma y el espacio superior.'],
-  [5,'374,501 423,509 431,546 422,554 368,550','Flanco norte del Juego de Pelota Sur. La monografía distingue una plataforma de 3 124 m² y 2,55 m de altura, además de tres cuerpos del edificio superior.'],
-  [6,'365,564 425,566 425,578 414,592 379,598 363,588','Flanco sur del Juego de Pelota Sur. Las excavaciones documentaron graderías y accesos en sus extremos.'],
+  [2,'399,494 412,496 410,512 397,510','Basamento adosado al norte de la plataforma del Edificio 5. La publicación arqueológica da aproximadamente 16 × 13 m de base y 3,75 m de altura.'],
+  [3,'444,470 479,478 470,512 436,504','Basamento al oriente de la Plaza de los Nichos, junto al Edificio 23.'],
+  [4,'411,423 447,443 433,472 391,456','Basamento al norte del conjunto central. En la fotogrametría se distingue su plataforma y el espacio superior.'],
+  [5,'373,498 426,505 433,513 430,553 367,553','Flanco norte del Juego de Pelota Sur. La monografía distingue una plataforma de 3 124 m² y 2,55 m de altura, además de tres cuerpos del edificio superior.'],
+  [6,'364,565 425,566 423,584 415,593 380,597 362,587','Flanco sur del Juego de Pelota Sur. Las excavaciones documentaron graderías y accesos en sus extremos.'],
   [7,'344,570 359,576 354,587 340,581','Uno de los dos basamentos de la cancha 7–8, al oeste del Edificio 6.'],
   [8,'343,589 357,593 352,606 337,601','Uno de los dos basamentos de la cancha 7–8, al oeste del Edificio 6.'],
-  [10,'310,532 346,540 335,563 301,554','Basamento del sector occidental de Tajín Grande.'],
-  [11,'329,503 359,508 356,527 322,520','Basamento del juego de pelota al poniente de la plaza de los Nichos. El INAH documenta pintura mural en una subestructura.'],
-  [12,'289,484 319,484 320,514 286,519','Basamento occidental de la plaza de los Nichos.'],
-  [13,'423,578 439,581 438,618 420,617','Flanco occidental de la cancha 13–14, entre la zona central y el Grupo del Arroyo.'],
-  [14,'447,579 460,582 459,622 445,620','Flanco oriental de la cancha 13–14.'],
-  [15,'463,520 483,522 479,561 457,561','Estructura al oriente del Edificio 5, en la parte central del sitio.'],
-  [16,'413,635 467,640 466,673 404,680','Basamento al norte de la Plaza del Arroyo. El estudio morfológico distingue cinco cuerpos y escalinatas al norte y al sur.'],
-  [17,'480,600 501,606 495,652 474,651','Basamento al noreste del Grupo del Arroyo.'],
-  [18,'481,690 513,699 511,736 503,773 467,766','Basamento al oriente de la Plaza del Arroyo. El estudio morfológico distingue siete cuerpos y restos de templos superiores.'],
-  [19,'395,759 449,774 440,817 382,807','Basamento al sur de la Plaza del Arroyo. La planta publicada documenta escalinatas en los cuatro lados.'],
-  [20,'360,674 396,682 391,739 354,743','Basamento al poniente de la Plaza del Arroyo según el plano de planta.'],
+  [10,'310,529 346,538 337,563 300,555','Basamento del sector occidental de Tajín Grande.'],
+  [11,'328,501 360,510 355,528 321,519','Basamento del juego de pelota al poniente de la plaza de los Nichos. El INAH documenta pintura mural en una subestructura.'],
+  [12,'287,481 320,481 320,515 285,518','Basamento occidental de la plaza de los Nichos.'],
+  [13,'423,578 439,581 438,619 419,617','Flanco occidental de la cancha 13–14, entre la zona central y el Grupo del Arroyo.'],
+  [14,'446,579 463,581 461,624 444,621','Flanco oriental de la cancha 13–14.'],
+  [15,'466,516 491,522 489,552 484,569 459,567 457,550','Estructura al oriente del Edificio 5, en la parte central del sitio.'],
+  [16,'414,633 468,640 468,674 407,680','Basamento al norte de la Plaza del Arroyo. El estudio morfológico distingue cinco cuerpos y escalinatas al norte y al sur.'],
+  [17,'480,600 502,607 497,653 474,651','Basamento al noreste del Grupo del Arroyo.'],
+  [18,'482,693 518,704 506,778 468,766','Basamento al oriente de la Plaza del Arroyo. El estudio morfológico distingue siete cuerpos y restos de templos superiores.'],
+  [19,'395,761 453,776 447,817 384,805','Basamento al sur de la Plaza del Arroyo. La planta publicada documenta escalinatas en los cuatro lados.'],
+  [20,'358,673 394,682 387,747 351,739','Basamento al poniente de la Plaza del Arroyo según el plano de planta.'],
   [21,'327,638 337,636 347,709 338,712','Huella en el plano histórico. La vegetación reduce la certeza de su posición y altura.'],
-  [22,'547,450 564,455 531,535 516,530','Basamento alargado al oriente del núcleo ceremonial.'],
-  [23,'481,481 514,487 509,518 474,513','Basamento contiguo al Edificio 3, al oriente de la plaza central.'],
+  [22,'566,447 579,453 531,552 520,545','Basamento alargado al oriente del núcleo ceremonial.'],
+  [23,'480,478 516,486 508,518 473,511','Basamento contiguo al Edificio 3, al oriente de la plaza central.'],
   [24,'442,432 468,420 474,428 449,442','Flanco del Juego de Pelota Norte, numerado 24 en el plano de Reséndiz.'],
   [25,'446,417 471,404 477,413 451,426','Flanco del Juego de Pelota Norte, numerado 25 en el plano de Reséndiz.'],
-  [26,'481,659 508,662 505,686 478,680','Basamento bajo al noreste de la Plaza del Arroyo.'],
-  [27,'507,605 521,611 520,655 505,653','Basamento al oriente del Edificio 17.'],
+  [26,'481,661 510,662 505,689 478,683','Basamento bajo al noreste de la Plaza del Arroyo.'],
+  [27,'509,608 530,619 520,660 501,654','Basamento al oriente del Edificio 17.'],
   [34,'329,802 365,791 371,802 334,814','Huella en planta de uno de los flancos de la cancha 34–35. La cobertura vegetal limita la verificación.'],
   [35,'333,769 370,757 374,768 338,782','Huella en planta del segundo flanco de la cancha 34–35. La cobertura vegetal limita la verificación.'],
   [36,'391,839 431,847 430,856 389,849','Basamento al sur del Grupo del Arroyo, documentado en el plano histórico.']
@@ -102,6 +102,9 @@ const terrainTraces={
     ],
     note:'Piña Chan y Castillo Peña usan el número 36 para la barrera que delimita Tajín Chico. La referencia de restauración de 1992 menciona esa barrera. Su correspondencia con esta huella del Arroyo queda sin comprobar.'}
 };
+// Perimeters redrawn against the INEGI orthophoto and the Mecate aerial view.
+const arroyoPublishedFronts={16:70,18:147,19:75,20:110};
+const tracedBuildingNumbers=new Set([2,3,4,5,6,10,11,12,13,14,15,16,17,18,19,20,22,23,26,27]);
 const buildingSites=mappedBuildings.map(([number,outline,info])=>{
   const bank=studiedBanks.get(number), trace=terrainTraces[number];
   const limited=Boolean(bank || trace);
@@ -109,7 +112,9 @@ const buildingSites=mappedBuildings.map(([number,outline,info])=>{
   const poly=bank?.poly??outline.split(' ').map(pair=>pair.split(',').map(Number));
   const center=poly.reduce(([x,y],[a,b])=>[x+a/poly.length,y+b/poly.length],[0,0]);
   const name='Edificio '+number;
+  const traced=tracedBuildingNumbers.has(number);
   const refs=[planReference];
+  if(traced)refs.push(orthoReference,mecateReference);
   if([16,18,19,20].includes(number))refs.push(arroyoReference);
   if([2,5,6,10,17,27].includes(number))refs.push(pinaReference);
   if(number===5)refs.push(['El hallazgo de la escultura del Dios Tajín · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2268']);
@@ -126,13 +131,16 @@ const buildingSites=mappedBuildings.map(([number,outline,info])=>{
   if(number===36)refs.push(pinaReference,restorationIndex);
   if(trace)info=number===21?'Franja alargada al poniente del Grupo del Arroyo. El croquis documenta su forma en planta. La vegetación oculta buena parte de sus bordes.':'Franja al sur del Grupo del Arroyo, numerada 36 en los planos de Lira López y Reséndiz. La vegetación dificulta precisar sus límites.';
   return {name,type:'Edificio',center,shapes:[outline],surface:limited && number!==7?null:String(number),measured:bank?.poly,bank,trace,
-    dimensions:trace?.dimensions,
-    evidence:number===5?'Basamento de 2,55 m y cuerpo principal de aproximadamente 31 × 25 m según la monografía. La huella dibujada abarca unos 2 640 m² frente a los 3 124 m² publicados para la plataforma. Sus límites, el alzado de los tres cuerpos y los accesos secundarios son aproximados.':number===10?'Alzado, ancho de la escalinata y tamaño de los nichos aproximados.':bank?'Perfil aproximado · el ancho del flanco se estimó del plano y la altura del dibujo es ilustrativa.':trace?'Relieve aproximado · la altura constructiva y los taludes arquitectónicos siguen sin verificar.':null,
+    footprintBasis:traced?'Borde visible cotejado con el plano y las ortofotos. Las esquinas cubiertas y el pie erosionado son aproximados.':
+      'Huella inferida del plano y las referencias disponibles. Perímetro aproximado.',
+    dimensions:trace?.dimensions??(arroyoPublishedFronts[number]?
+      'Frente publicado en el estudio morfológico: '+arroyoPublishedFronts[number]+' m. Es una longitud de fachada del estudio, distinta del área en planta y del borde conservado trazado.':null),
+    evidence:number===5?'Basamento de 2,55 m y cuerpo principal de aproximadamente 31 × 25 m según la monografía. La monografía publica 3 124 m² para la plataforma, con nueve accesos. El área de esta maqueta mide el borde exterior conservado, con esquinas aproximadas y sin contar vuelos de las escalinatas. El alzado y los accesos secundarios son aproximados.':number===10?'Alzado, ancho de la escalinata y tamaño de los nichos aproximados.':bank?'Perfil aproximado · el ancho del flanco se estimó del plano y la altura del dibujo es ilustrativa.':trace?'Relieve aproximado · la altura constructiva y los taludes arquitectónicos siguen sin verificar.':null,
     detailOnly:number!==5, limited, info, refs};
 });
 const buildingFive=buildingSites.find(site=>site.name==='Edificio 5');
-const courtSur={name:'Juego de Pelota Sur',type:'Juego de pelota',center:[397,557],shapes:[],
-  measured:measuredRectangle(397,557,61.4,11,2),court:true,
+const courtSur={name:'Juego de Pelota Sur',type:'Juego de pelota',center:[397,560],shapes:[],
+  measured:measuredRectangle(397,560,61.4,11,0),court:true,
   dimensions:'Cancha de 61,4 × 11 m según Piña Chan y Castillo Peña',
   info:'El pasillo central está entre los edificios 5 y 6. Sus banquetas conservan paneles esculpidos.',
   refs:[pinaReference,planReference,['El juego de pelota y sus relieves · INAH','https://lugares.inah.gob.mx/es/node/4343']]};

@@ -8,8 +8,8 @@ const facadeDetails = {
     // Broad lower terrace, then the smaller, offset main mass from the plan.
     profileRings(poly,rise){
       const terrace=poly.map(([x,y])=>[400+(x-400)*.965,528+(y-528)*.965]);
-      const main=[[382,512],[405,514],[410,536],[405,542],[380,538]];
-      const stories=[1,.81,.64,.51].map(scale=>main.map(([x,y])=>[395+(x-395)*scale,527+(y-527)*scale]));
+      const main=[[390,512],[411,515],[416,537],[411,543],[386,538]];
+      const stories=[1,.81,.64,.51].map(scale=>main.map(([x,y])=>[402+(x-402)*scale,527+(y-527)*scale]));
       const base=2.55/rise;
       return [[0,base,base+.002,...[.37,.7,1].map(t=>base+(1-base)*t)],[poly,terrace,...stories]];
     },

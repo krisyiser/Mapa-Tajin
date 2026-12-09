@@ -1,27 +1,26 @@
 'use strict';
 
-// Dimensions are the visible envelopes used by this atlas. Frontages in the
-// comparative archaeological drawings refer to larger architectural extents.
+// Each base uses its traced plan corners. The profiles describe the elevations.
 const arroyoProfiles={
-  '16':{angle:8,levels:5,top:[.62,.45],doors:[
+  '16':{levels:5,top:[.62,.45],doors:[
     {edge:0,centers:[0],width:.26,divider:true,blocks:[[.85,4]]},
     {edge:2,centers:[0],width:.28,divider:true,blocks:[[.85,4]]}
   ],wallNiches:true,crown:2},
-  '18':{angle:11,longY:true,levels:7,top:[.52,.77],doors:[
+  '18':{levels:7,top:[.52,.77],doors:[
     {edge:3,centers:[-.26,0,.26],width:.15,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
   ],baseNiches:8,crown:3},
-  '19':{angle:13,levels:18,top:[.44,.45],doors:[
+  '19':{levels:18,top:[.44,.45],doors:[
     {edge:0,centers:[0],width:.24,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
     {edge:1,centers:[0],width:.22},
     {edge:2,centers:[0],width:.24,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
     {edge:3,centers:[0],width:.22}
   ],crown:1},
-  '20':{angle:9,longY:true,levels:7,top:[.46,.75],doors:[
+  '20':{levels:7,top:[.46,.75],doors:[
     {edge:1,centers:[-.25,0,.25],width:.15,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
   ],baseNiches:6,crown:3}
 };
 
-function buildArroyo(center,metrics,profile,illustrated){
+function buildArroyo(footprint,rise,profile,illustrated){
   const colors=illustrated?{
     wall:['dc9166','b86146','c87957','e6a278'],trim:['bd4936','aa4031','ba4834','d85b41'],
     floor:'efcfa1',step:'e7b181',riser:'9c5845',rail:'7398a6',railSide:'4a6975',
@@ -31,11 +30,15 @@ function buildArroyo(center,metrics,profile,illustrated){
     floor:'ddc8aa',step:'ccb699',riser:'927b61',rail:'b0a38e',railSide:'8a7b66',
     frame:'b8a080',well:'514235',inner:'75604b',sill:'c4a983',end:'9f876a'
   };
-  const [, , , , ,length,width,rise]=metrics;
-  const [rx,ry]=(profile.longY?[width,length]:[length,width]).map(v=>v/2);
-  const a=profile.angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
-  const world=([x,y,z])=>[center[0]+x*c-y*s,center[1]+x*s+y*c,z];
+  const [nw,ne,se,sw]=footprint;
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const rx=(distance(nw,ne)+distance(sw,se))/4;
+  const ry=(distance(nw,sw)+distance(ne,se))/4;
   const mix=(a,b,t)=>a+(b-a)*t;
+  const world=([x,y,z])=>{
+    const u=(x/rx+1)/2,v=(y/ry+1)/2;
+    return [...nw.map((value,i)=>mix(mix(value,ne[i],u),mix(sw[i],se[i],u),v)),z];
+  };
   const faces=[];
   const add=(points,color)=>faces.push({points:points.map(world),color});
   const ring=(x,y,z)=>[[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];

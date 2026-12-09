@@ -1,5 +1,7 @@
 # Revisión del mapa de El Tajín frente al recorrido virtual del INAH
 
+La cifra de 2 640 m² del Edificio 5 corresponde al perímetro anterior. El [registro de huellas](REGISTRO-DE-HUELLAS.md) recoge la medición después del ajuste.
+
 Se revisaron los 46 panoramas y se contrastaron los rasgos exteriores con el croquis del INAH, la ortofoto de 2006 y la vista fotogramétrica empleada por la maqueta. Los panoramas comprueban rasgos visibles. Las medidas requieren un levantamiento o una fuente con escala, y la apertura de pasos y servicios requiere confirmación actual.
 
 | Panoramas | Sector y comparación con la maqueta | Pendiente de comprobación |
