@@ -121,6 +121,9 @@ const buildingSites=mappedBuildings.map(([number,outline,info])=>{
   if(number===5)refs.push(['Fachada principal y anexos del Edificio 5 · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2276']);
   if(number===10)refs.push(['Escalinata del Edificio 10 · estudio UNAM','https://www.iifilologicas.unam.mx/estmesoam/uploads/Vol%C3%BAmenes/Volumen%2013/Mair_Sitton.pdf#page=13']);
   if(number===18)refs.push(...grecaTrailReferences);
+  if([13,14].includes(number))refs.push(pinaReference);
+  const facadeScene={3:'027',4:'024',5:'020',6:'021',16:'014',18:'012',19:'013',20:'014'}[number];
+  if(facadeScene)refs.push(inahPanorama(facadeScene,'Comparación visual del sector · INAH'));
   if([3,23].includes(number))info+=' La monografía describe el Edificio 3 como más alto que el 23. En la muestra aérea la diferencia no se separa del desnivel de la base, así que sus alzados se representan con una misma altura aproximada.';
   if([5,6,13,14,17,24,25,27].includes(number))refs.push(sectionReference);
   if(number===11)refs.push(['La pintura mural del Edificio 11 · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2272']);

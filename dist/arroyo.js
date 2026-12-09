@@ -2,21 +2,20 @@
 
 // Each base uses its traced plan corners. The profiles describe the elevations.
 const arroyoProfiles={
-  '16':{levels:5,top:[.62,.45],doors:[
-    {edge:0,centers:[0],width:.26,divider:true,blocks:[[.85,4]]},
-    {edge:2,centers:[0],width:.28,divider:true,blocks:[[.85,4]]}
-  ],wallNiches:true,crown:2},
+  '16':{levels:5,top:[.62,.45],doors:[0,2].map(edge=>({
+    edge,centers:[0],width:.28,divider:.45,blocks:[[.86,4],[.90,1,-.48],[.90,1,.48]]
+  })),wallNiches:true,crown:2},
   '18':{longY:true,levels:7,top:[.52,.77],doors:[
-    {edge:3,centers:[-.26,0,.26],width:.15,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
+    {edge:3,centers:[-.23,0,.23],width:.12,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
   ],baseNiches:8,crown:3},
   '19':{levels:18,top:[.44,.45],doors:[
-    {edge:0,centers:[0],width:.24,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
+    {edge:0,centers:[0],width:.28,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
     {edge:1,centers:[0],width:.22},
-    {edge:2,centers:[0],width:.24,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
+    {edge:2,centers:[0],width:.28,blocks:[[.17,7],[.34,7],[.51,7],[.68,7]]},
     {edge:3,centers:[0],width:.22}
   ],crown:1},
   '20':{longY:true,levels:7,top:[.46,.75],doors:[
-    {edge:1,centers:[-.25,0,.25],width:.15,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
+    {edge:1,centers:[-.23,0,.23],width:.12,blocks:[[.17,3],[.37,3],[.56,3],[.74,3]]}
   ],baseNiches:6,crown:3}
 };
 
@@ -78,8 +77,9 @@ function buildArroyo(footprint,rise,profile,illustrated){
     const z0=base*rise,z1=top*rise,h=z1-z0;
     const lo=ring(...dimensions(base),z0);
     const [tx,ty]=dimensions(mix(base,top,.90));
-    const tablero=ring(tx,ty,z0+h*.48),rim=ring(tx,ty,z0+h*.80);
-    const cap=ring(tx+.16,ty+.16,z1);
+    const tablero=ring(tx,ty,z0+h*.48),rim=ring(tx,ty,z0+h*.84);
+    const projection=profile.levels===18?.10:.24;
+    const cap=ring(tx+projection,ty+projection,z1);
     const next=ring(...dimensions(top),z1);
     for(let edge=0;edge<4;edge++){
       frame(edge,lo,tablero,colors.wall[edge]);
@@ -109,7 +109,7 @@ function buildArroyo(footprint,rise,profile,illustrated){
       // All runs, rails and niche blocks live in the same building coordinate system.
       const axis=t=>center*mix(bottom[alongAxis],top[alongAxis],t)/radiusAlong;
       const half=width*.5;
-      const lanes=divider?[[-half,-half*.28],[half*.28,half]]:[[-half,half]];
+      const lanes=divider?[[-half,-half*divider],[half*divider,half]]:[[-half,half]];
       for(const [left,right] of lanes){
         for(let i=0;i<steps;i++){
           const a=i/steps,b=(i+1)/steps,za=a*rise,zb=b*rise;
@@ -124,7 +124,7 @@ function buildArroyo(footprint,rise,profile,illustrated){
       }
       const railWidth=Math.min(.035,1.22/(2*radiusAlong));
       const railPositions=[[-half-railWidth,-half],[half,half+railWidth]];
-      if(divider)railPositions.push([-half*.28,half*.28]);
+      if(divider)railPositions.push([-half*divider,half*divider]);
       for(const [left,right] of railPositions){
         const rail=(t,u,h)=>point(t,axis(t)+u,t*rise+h);
         for(let i=1;i<profileStops.length;i++){
@@ -135,9 +135,10 @@ function buildArroyo(footprint,rise,profile,illustrated){
         }
       }
       const nicheBlocks=profile.baseNiches?[[.024,profile.baseNiches],...blocks]:blocks;
-      for(const [t,count] of nicheBlocks){
-        const fraction=t<.04?.44:divider?.28:count===7?.41:.30;
-        const w=width*fraction,l=axis(t)-w,r=axis(t)+w,z=t*rise;
+      for(const [t,count,offset=0] of nicheBlocks){
+        const fraction=t<.04?.44:count===1?.082:divider?.22:count===7?.23:.22;
+        const center=axis(t)+offset*width;
+        const w=width*fraction,l=center-w,r=center+w,z=t*rise;
         const front=(u,h)=>outward(edge,point(t,u,z+h),.19);
         const h=Math.min(1.03,stairWidth*.13),back=Math.min(1,t+.025);
         const face=[front(l,.02),front(r,.02),front(r,h),front(l,h)];

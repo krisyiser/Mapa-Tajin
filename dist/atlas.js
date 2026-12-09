@@ -455,7 +455,8 @@ get('#sourceOpen').onclick=()=>{
       const title=document.createElement('summary');title.textContent=site.name;
       record.append(title);
       const metrics=buildingSurfaces[site.surface];
-      const notes=[site.dimensions,site.evidence,site.trace?.note,site.footprintBasis];
+      const facade=facadeEvidence[site.name];
+      const notes=[site.dimensions,site.evidence,site.trace?.note,site.footprintBasis,facade];
       const parts=complexes[site.name];
       const footprints=site.measured?[site.measured]:(site.shapes??[]).map(points);
       if(footprints.length && !site.access){

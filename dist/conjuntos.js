@@ -42,7 +42,7 @@ function wallStrips(path,width,heights,kind,anchored=false) {
   return heights.map((rise,i)=>{
     const [a,d]=joints[i],[b,c]=joints[i+1];
     return {poly:[a,b,c,d],kind,rise,endRises:[rises[i],rises[i+1]],
-      caps:[i===0,i===heights.length-1],anchored:anchored && i===0};
+      caps:[i===0,i===heights.length-1],anchored:anchored && i===0,threshold:kind==='greca-wall' && anchored && i===0?[.035,.065]:null};
   });
 }
 function walls(poly,width,rise) {
