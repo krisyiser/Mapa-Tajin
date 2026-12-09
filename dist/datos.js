@@ -23,6 +23,29 @@ const accessSites=[
   {name:'Puente de acceso',type:'Acceso',center:[443,853.5],shapes:[],measured:bridgeFootprint,access:'bridge',
     refs:[routePlan,['Recorrido y puente hacia la Plaza del Arroyo · Anales de Antropología, UNAM','https://repositorio.unam.mx/contenidos/38341'],orthoReference]}
 ];
+const surveyPlans=[
+  arrivalSketch,
+  ['Levantamiento Krotser e INAH, figura 1','https://www.latinamericanstudies.org/tajin/el-tajin.pdf#page=2'],
+  planReference,liraReference,orthoReference,mecateReference
+];
+const surveySites=[
+  {name:'Vestigios del poniente',center:[321,573],
+    components:[
+      ['Plataforma junto al Edificio 11','En la ortofoto de 2023 se distingue una franja paralela al edificio. Se dibuja como un relieve bajo. El contorno, la altura y su relación con el Edificio 11 son aproximados.'],
+      ['Edificio 9 y otros restos','Se indican la huella entre los edificios 10 y 7–8, la terraza detrás del sector y dos huellas menores cerca del Edificio 21 y de la cancha 34–35. Sus límites y alturas quedan por confirmar.']
+    ]},
+  {name:'Basamentos al oriente del Arroyo',center:[619,650],
+    components:[
+      ['Edificios 82 y 83','El plano general numera dos basamentos paralelos. Se alinearon con los edificios 16 a 20, 26 y 27 del sector. El bosque cubre esta franja en la ortofoto.'],
+      ['Huellas menores','Los planos también dibujan cinco formas menores en esta zona. Sus límites proceden del plano y su posición es orientativa.']
+    ]},
+  {name:'Vestigios alrededor de la Gran Greca',center:[607,413],
+    components:[
+      ['Edificio 33 y huella menor','Los planos ubican un basamento alargado fuera de la Gran Greca y una huella menor hacia Tajín Chico. Se dibujan con límites orientativos.'],
+      ['Basamentos y terraza al norte','Los trazos siguen los relieves del levantamiento y su disposición en el croquis. La correspondencia individual con las numeraciones 30, 31 y 31 bis queda por confirmar.']
+    ]}
+].map(site=>({...site,type:'Conjunto',shapes:[],detailOnly:true,refs:surveyPlans}));
+
 const sites = [
   ...accessSites,
   {name:'Pirámide de los Nichos', type:'Pirámide', center:[367,481],
@@ -43,7 +66,7 @@ const sites = [
       ['Edificio C','Frente de 28 m y basamento de 4,8 m de alto. Dos cuerpos con grecas y cornisas. Se dibuja un recinto alto abierto a partir de las huellas visibles. El ancho del basamento y el cierre del recinto son aproximados.'],
       ['Edificio I','Basamento de 20 × 12,5 m. Banquetas y tramos transversales cotejados con la planta del INAH. Las alturas son aproximadas.'],
       ['Plazoletas','Espacio abierto entre A, B y C y una plaza menor hacia el Edificio I. El límite de la segunda se dibuja con línea discontinua.'],
-      ['Basamentos menores','Huellas y alzados aproximados, indicados con borde discontinuo.']
+      ['Basamentos menores','Huellas y alzados aproximados, indicados con borde discontinuo. La piedra visible junto al Edificio B orienta el retorno de su terraza.']
     ], refs:[inahPanorama('039','Camino, taludes y escalones de la terraza · INAH'),pinaReference,liraReference,['Complejo de Tajín Chico · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2274'],['Conservación de los relieves del Edificio A · INAH','https://conservacion.inah.gob.mx/pdf/publicaciones/pub_ant/pub_ant%2871791%29-1669.pdf#page=58'],['Grecas del Edificio C · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2265'],['Ortofoto fotogramétrica UNAM','https://www.mecate.esteticas.unam.mx/el-tajin.html'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255']],
     info:'Conjunto de edificios sobre una terraza elevada al norte de la Pirámide de los Nichos. A, B y C conservan perfiles distintos en torno a los patios. Las líneas discontinuas indican recintos y muros de alzado aproximado.'},
   {name:'Edificio de las Pinturas', type:'Edificio', center:[480,316],
@@ -54,7 +77,8 @@ const sites = [
     components:[
       ['Edificio 42','Huella aproximada de 63 × 42 m y desnivel conservado modelado de 9,5 m. Se distingue el pórtico del recinto superior. La huella de este último se dibuja discontinua porque su cierre y alzado son aproximados.'],
       ['Edificio 40','Huella aproximada de 29 × 17 m y desnivel conservado modelado de 2,4 m. La galería de cuartos está documentada por excavación. Sus divisiones se indican con trazos aproximados en planta.'],
-      ['Edificio 41','Huella aproximada de 43 × 42 m y desnivel conservado modelado de 8,5 m. Los dos templos documentados se representan mediante huellas discontinuas. Su separación exacta y el alzado siguen por confirmar.']
+      ['Edificio 41','Huella aproximada de 43 × 42 m y desnivel conservado modelado de 8,5 m. Los dos templos documentados se representan mediante huellas discontinuas. Su separación exacta y el alzado siguen por confirmar.'],
+      ['Terraza occidental','El levantamiento de 2019 muestra un relieve menor dentro de la terraza. Su contorno se señala en planta. La forma del basamento y su identificación quedan por confirmar.']
     ], refs:[['Levantamiento 2019 · Pascual, Barba y Cerritos','https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2'],['Pascual Soto · El Conjunto Palaciego, capítulo 7','https://www.academia.edu/119559230'],pinaReference],
     info:'Conjunto de la parte alta del sitio que incluye el edificio asociado al gobernante Trece Conejo. La plaza deja un paso estrecho entre el Edificio 40 y el 42. Se distinguen la galería del 40, las huellas de los templos del 41 y el pórtico del 42. Los contornos discontinuos señalan alzados aproximados, incluidos los muros del recinto.'},
   {name:'Terrazas al norte de los Nichos',type:'Conjunto',center:[424,397],shapes:[],detailOnly:true,
@@ -82,6 +106,7 @@ const sites = [
     ], refs:[inahPanorama('036','Escalinata y vano adintelado · INAH'),...grecaTrailReferences,pinaReference,['Ficha de la Gran Xicalcoliuhqui · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2264'],['Croquis oficial · INAH','https://lugares.inah.gob.mx/sites/default/files/zonasf/193_tajin.pdf'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255'],mecateReference],
     info:'El muro gira en ángulos hasta dibujar una greca. La maqueta distingue el tramo recto con apoyo fotogramétrico, los retornos, los patios y los basamentos bajos. El borde discontinuo señala las partes aproximadas. La unión de los tramos en los giros se representa de forma esquemática.'},
   ...centralRemains,
+  ...surveySites,
   ...buildingSites.filter(site=>site!==buildingFive)
 ];
 

@@ -402,7 +402,13 @@ function makeScene(canvas) {
           const id=site.name==='Tajín Chico'?'chico-'+index:site.name==='Gran Xicalcoliuhqui'?'greca-'+index:null;
           const measuredPart=buildingSurfaces[id];
           if(kind==='north-trace'){
-            uncertainty(site,poly,false);
+            if(camera.zoom>=1.45 || site===active){
+              // Keep the plan trace legible on the canopy at exploration zoom.
+              ctx.setLineDash([4,3]);
+              shape(poly,null,0,'#f8ecc9b0',2.8);
+              ctx.setLineDash([]);
+              uncertainty(site,poly,false);
+            }
             continue;
           }
           if(kind.startsWith('north-')){

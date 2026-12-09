@@ -164,11 +164,59 @@ const northTerraces=[
   surface([[382,309],[389,304],[397,312],[389,319]],'north-trace'),
   surface([[304,468],[329,465],[345,454],[349,459],[331,470],[303,473]],'north-trace')
 ];
+// Secondary remains transferred from the INAH plans with local control
+// points. Where the photographs show only canopy, use a ground trace.
+const surveyedTrace=poly=>surface(poly,'north-trace');
+const surveyedPlatform=(poly,rise)=>({...stone(poly,rise),kind:'north-platform'});
+
+chico.push(
+  // The exposed return beside B is part of its terrace, without a separate ID.
+  surveyedPlatform([[503,236],[514,244],[513,255],[507,262],[498,253]],.85)
+);
+columns.push(
+  // Closed rise inside the western terrace in the Santiago 2019 survey.
+  // Its archaeological outline is still uncertain, so leave it in plan.
+  surveyedTrace(alignColumns([[441,397],[454,370],[482,365],[503,386],[501,420],[481,445],[454,434]]))
+);
+
+const westRemains=[
+  surveyedPlatform([[325,490],[365,500],[364,505],[325,496]],.5),
+  surveyedTrace([[316,560],[333,568],[328,588],[310,579]]), // Edificio 9
+  surveyedTrace([[259,493],[270,487],[301,572],[292,578]]), // western bank
+  surveyedTrace([[315,608],[325,608],[323,626],[315,625]]), // beside 21
+  surveyedTrace([[329,771],[337,770],[335,796],[327,799]]) // beside 34–35
+];
+
+const arroyoEastRemains=[
+  surveyedTrace([[615,613],[639,617],[629,685],[604,686]]), // Edificio 82
+  surveyedTrace([[648,619],[676,625],[664,697],[636,694]]), // Edificio 83
+  surveyedTrace([[574,603],[596,613],[590,629],[562,623]]),
+  surveyedTrace([[584,691],[604,695],[601,712],[578,708]]),
+  surveyedTrace([[576,717],[595,723],[584,753],[568,747]]),
+  surveyedTrace([[614,739],[627,744],[613,789],[600,785]]),
+  surveyedTrace([[547,788],[593,796],[591,810],[544,801]])
+];
+
+const grecaOuterRemains=[
+  // Adjacent to the enclosure, never extruded from contour lines alone.
+  surveyedTrace([[611,376],[640,396],[608,441],[580,427]]), // Edificio 33
+  surveyedTrace([[552,353],[564,367],[555,376],[539,362]]),
+  surveyedTrace([[602,118],[633,134],[601,181],[571,168]]),
+  surveyedTrace([[649,142],[675,162],[644,208],[620,192]]),
+  surveyedTrace([[564,181],[599,197],[572,271],[540,271],[530,254]]),
+  surveyedTrace([[638,111],[656,119],[652,129],[633,120]]),
+  surveyedTrace([[680,120],[701,130],[696,139],[675,131]]),
+  surveyedTrace([[524,252],[587,107],[594,107],[530,253]])
+];
+
 const complexes = {
   'Terrazas al norte de los Nichos':northTerraces,
   'Tajín Chico':chico,
   'Conjunto de las Columnas':columns,
-  'Gran Xicalcoliuhqui':greca
+  'Gran Xicalcoliuhqui':greca,
+  'Vestigios del poniente':westRemains,
+  'Basamentos al oriente del Arroyo':arroyoEastRemains,
+  'Vestigios alrededor de la Gran Greca':grecaOuterRemains
 };
 // Shared endpoints join the visible branches without capped lines on top of
 // each other. Occluded approaches use a dashed axis and narrower emphasis.
