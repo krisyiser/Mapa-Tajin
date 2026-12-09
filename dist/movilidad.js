@@ -7,24 +7,22 @@ function createMobility(focusPoint) {
   const markers=document.querySelector('#mobilityMarkers');
   const details=document.querySelector('#mobilityDetails');
   const types={
-    stairs:{label:'Escalinata monumental',path:'M2 18h5v-5h5V8h5V3h5'},
-    stone:{label:'Superficie irregular',path:'M3 5h18v14H3z M3 10h18 M3 15h18 M9 5v5 M15 10v5 M9 15v4'},
+    stairs:{label:'Escalones en el recorrido',path:'M2 18h5v-5h5V8h5V3h5'},
+    stone:{label:'Pavimento o piedra',path:'M3 5h18v14H3z M3 10h18 M3 15h18 M9 5v5 M15 10v5 M9 15v4'},
     grade:{label:'Desnivel del terreno',path:'M2 19h20 M3 16l16-9 M13 6l6 1-2 6'},
     caution:{label:'Tramo por verificar',path:'M12 6v8 M12 18v.2'}
   };
-  const inah='https://lugares.inah.gob.mx/es/node/4343';
-  const arroyo='https://www.scielo.org.mx/pdf/ns/v8n16/2007-0705-ns-8-16-00313.pdf#page=11';
+  const panorama=scene=>inahPanorama(scene,'')[1];
   const landmarks=[
-    ['caution','Acceso sur',[443,853.5],'Puente y firme por verificar','El acceso pasa por un puente hacia la Plaza del Arroyo. El dibujo orienta sobre el recorrido. La anchura útil, las pendientes y el estado del firme requieren comprobación en sitio.',null],
-    ['stone','Plaza del Arroyo',[433,726],'Lajas documentadas · ubicación puntual orientativa','El INAH documenta lajas parcialmente expuestas en la plaza. El marcador sitúa el sector. La extensión y el estado del firme del recorrido requieren comprobación.',inah],
-    ['stairs','Edificio 16 · Plaza del Arroyo',[433,679],'Escalinata del monumento','La fachada sur tiene una escalinata hacia la plaza. Su ubicación en la maqueta es aproximada.',arroyo],
-    ['stairs','Edificio 18 · Plaza del Arroyo',[472,731],'Escalinatas del monumento','El edificio tiene tres escalinatas hacia la plaza. El símbolo agrupa los accesos de la fachada.',arroyo],
-    ['stairs','Edificio 19 · Plaza del Arroyo',[414,766],'Escalinatas del monumento','Hay escalinatas en los cuatro lados. El símbolo se sitúa en la fachada que da a la plaza.',arroyo],
-    ['stairs','Edificio 20 · Plaza del Arroyo',[392,711],'Escalinatas del monumento','El edificio tiene tres escalinatas hacia la plaza. Su ubicación en la maqueta es aproximada.',arroyo],
-    ['stairs','Pirámide de los Nichos',[385,485],'Escalinata del monumento','El símbolo marca la escalinata de la fachada oriental. Su presencia no indica que esté abierta al público.', 'https://revistas.inah.gob.mx/index.php/cr/article/view/12175'],
-    ['grade','Subida hacia Tajín Chico',[438,376],'Desnivel del terreno · pendiente del sendero sin medir','La parte norte del sitio se eleva hacia Tajín Chico. Falta comprobar la pendiente, el firme y la existencia de descansos en el trayecto de visita.', 'https://lugares.inah.gob.mx/es/node/6134'],
-    ['stairs','Edificio de las Pinturas',[470,329],'Escalinata próxima al monumento','El INAH sitúa el edificio frente a una escalinata desde el área pública. La posición del marcador es orientativa y la apertura actual requiere confirmación.', 'https://tajinedificioi.inah.gob.mx/index.php?a=edificio&c=publico&id=NA%3D%3D'],
-    ['stairs','Edificio 42 · Conjunto de las Columnas',[394,150],'Escalinatas del monumento','El modelo señala las escalinatas del conjunto elevado. Queda por confirmar el acceso actual para visitantes.', 'https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2']
+    ['stone','Explanada de acceso',[383,1099],'Explanada pavimentada','El recorrido muestra un espacio amplio junto al museo, con pavimento y jardineras. Los anchos y cambios de nivel requieren medición.',panorama('001')],
+    ['caution','Puente de acceso',[443,853.5],'Puente · medidas por verificar','El acceso cruza el arroyo antes de llegar a la Plaza del Arroyo. La posición dibujada es orientativa. Confirma el firme y el ancho útil si usas silla de ruedas.',null],
+    ['stone','Plaza del Arroyo',[458,697],'Piedra irregular junto al césped','El centro es una explanada de césped. Alrededor se ven franjas de piedra y tierra, con límites aproximados en la maqueta.',panorama('013')],
+    ['stone','Plaza de los Nichos',[396,467],'Lajas irregulares','Hay piedra expuesta con juntas y cambios de nivel. El alcance exacto del empedrado y las holguras de paso son aproximados.',panorama('025')],
+    ['grade','Subida hacia Tajín Chico',[438,376],'Cambio de nivel · pendiente sin medir','Se pasa de las plazas bajas a una terraza elevada. Las condiciones cambian entre los tramos de tierra, piedra y escalones.',panorama('039')],
+    ['stairs','Paso hacia la terraza de Tajín Chico',[467,337],'Escalones visibles · posición orientativa','El recorrido muestra escalones que salvan el desnivel de la terraza, junto a un camino de tierra. Queda por confirmar el tramo abierto al público y si existe una alternativa sin escalones.',panorama('039')],
+    ['caution','Sendero detrás del Edificio 18',[528,707],'Trazo orientativo','El recorrido muestra el tramo exterior y la llegada a la Gran Greca. La conexión dibujada bajo el arbolado se apoya en cartografía y su habilitación actual queda por confirmar.',panorama('012')],
+    ['stone','Llegada a la Gran Greca',[623,346],'Empedrado irregular','La entrada al recinto tiene una explanada de lajas con bordes de césped. Su extensión en la maqueta es aproximada.',panorama('038')],
+    ['stairs','Umbral de la Gran Greca',[634,342],'Escalones cortos · posición orientativa','Hay escalones de piedra en el paso del muro. El panorama confirma el desnivel. Los anchos, el número de peldaños y el acceso actual requieren comprobación.',panorama('036')]
   ];
 
   let selected=null;

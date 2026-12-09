@@ -55,6 +55,7 @@ function makeForest() {
   };
   const plots=[
     {poly:clearPolygon,keepCanopy:false},
+    ...flagstoneAreas.map(poly=>({poly,keepCanopy:false})),
     ...[visitorCampus.apron,parkingArea,arrivalCourtGround].map(poly=>({poly,keepCanopy:true,height:0})),
     ...visitorCampus.roofs.map(({poly,height})=>({poly,keepCanopy:true,height})),
     ...Object.values(complexes).flat().map(({poly,rise})=>({poly,keepCanopy:true,height:rise??1})),
@@ -243,6 +244,31 @@ function makeScene(canvas) {
   }
   const paving=ctx.createPattern(paverTile,'repeat');
   paving.setTransform(new DOMMatrix().scale(.15));
+  const lajaTile=document.createElement('canvas');
+  lajaTile.width=lajaTile.height=240;
+  const lajaContext=lajaTile.getContext('2d');
+  lajaContext.fillStyle='#aa9978';
+  lajaContext.fillRect(0,0,240,240);
+  const lajaTones=['#bcac89','#c6b693','#b4a484','#cabb9b','#b6a787','#c1b191'];
+  // Shared irregular joints make the lajas read differently from modern pavers.
+  const vertex=(column,row)=>[
+    column*30+(row%2)*12+Math.sin((column%8)*Math.PI/4+row%8*2)*7,
+    row*30+Math.cos((row%8)*Math.PI/4+column%8*2)*7
+  ];
+  for(let row=-1;row<9;row++)for(let column=-2;column<9;column++){
+    const ring=[vertex(column,row),vertex(column+1,row),vertex(column+1,row+1),vertex(column,row+1)];
+    const [x,y]=centroid(ring);
+    lajaContext.beginPath();
+    ring.forEach(([a,b],i)=>{
+      const point=[a+(x-a)*.14,b+(y-b)*.14];
+      if(i)lajaContext.lineTo(...point);else lajaContext.moveTo(...point);
+    });
+    lajaContext.closePath();
+    lajaContext.fillStyle=lajaTones[((column*5+row*7)%6+6)%6];
+    lajaContext.fill();
+  }
+  const flagstone=ctx.createPattern(lajaTile,'repeat');
+  flagstone.setTransform(new DOMMatrix().scale(.10));
   const renderDepth=makeDepthRenderer();
   const arroyoModels=new Map();
   function draw(camera,matches,active) {
@@ -295,7 +321,7 @@ function makeScene(canvas) {
         ctx.fillStyle=color;ctx.fillRect(-1,-1,2,2);ctx.restore();
       }
       groundPatch(433,718,59,54,illustrated?'#d3b37aa1':'#9aa775a1');
-      groundPatch(432,731,44,43,illustrated?'#b8ad7459':'#98aa776b');
+      groundPatch(433,724,44,44,illustrated?'#819657f2':'#819658f2');
       groundPatch(464,684,20,14,illustrated?'#d4b486a1':'#b9b493a1');
       groundPatch(458,771,19,16,illustrated?'#d4b486a1':'#b9b493a1');
       if(scale>2){
@@ -315,7 +341,17 @@ function makeScene(canvas) {
         }
       }
       ctx.restore();
-      shape(points('363,462 447,456 463,486 456,545 387,559 359,524'),'#dddcbf');
+      shape(points('363,462 447,456 463,486 456,545 387,559 359,524'),'#c9cba0');
+      for(const poly of flagstoneAreas){
+        ctx.save();
+        shape(poly,'#c2b28f');
+        ctx.clip();
+        ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
+        ctx.globalAlpha=scale>1.5?.86:.4;
+        ctx.fillStyle=flagstone;
+        ctx.fillRect(330,320,330,200);
+        ctx.restore();
+      }
       ctx.save();
       ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
       ctx.drawImage(terrainTexture,0,0,900,1100);
@@ -364,8 +400,7 @@ function makeScene(canvas) {
           const id=site.name==='Tajín Chico'?'chico-'+index:site.name==='Gran Xicalcoliuhqui'?'greca-'+index:null;
           const measuredPart=buildingSurfaces[id];
           if(kind==='joined-wall'){
-            if(site.name==='Conjunto de las Columnas')masses.push({poly,site,grecaPart:part});
-            else uncertainty(site,poly,false);
+            masses.push({poly,site,grecaPart:part});
             continue;
           }
           if(kind.startsWith('greca-')){
@@ -423,7 +458,7 @@ function makeScene(canvas) {
         if(site.limited || (!spec && !metrics && !site.court)) {uncertainty(site,poly);return;}
         if(site.court) {
           register(site,poly);
-          shape(poly,site===active?'#d7aa79':'#cab996',0,'#ab936a',1);
+          shape(poly,site===active?'#a8ad76':'#a3ad79',0,'#85895f',.75);
           return;
         }
         if(metrics) {
@@ -454,7 +489,7 @@ function makeScene(canvas) {
       ctx.save();
       ctx.transform(c*scale,s*scale*tilt,-s*scale,c*scale*tilt,ox,oy);
       ctx.lineCap='round';ctx.lineJoin='round';
-      ctx.fillStyle='#d4c8ad';ctx.strokeStyle='#948771';ctx.lineWidth=.8;
+      ctx.fillStyle=scale>1.65?paving:'#d4c8ad';ctx.strokeStyle='#948771';ctx.lineWidth=.8;
       ctx.beginPath();
       visitorCampus.apron.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
       ctx.closePath();ctx.fill();ctx.stroke();
@@ -549,9 +584,9 @@ function makeScene(canvas) {
       ctx.strokeStyle='#8b623c';
       ctx.lineWidth=.7;
       ctx.setLineDash([2.2,2.8]);
-      for(const {path,orientative} of paths){
+      for(const {path,orientative,fadeEnd} of paths){
         if(!orientative)continue;
-        ctx.beginPath();tracePath(ctx,path);ctx.stroke();
+        ctx.beginPath();tracePath(ctx,fadeEnd?path.slice(0,-1):path);ctx.stroke();
       }
       ctx.restore();
       if(illustrated && scale>2.15){
