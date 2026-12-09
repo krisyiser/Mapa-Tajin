@@ -3,10 +3,28 @@ const facadeDetails = {
   '2': {levels:2, access:[['west',2,7]], niches:'all', detail:'Dos cuerpos bajos, escalinata dividida y tablero de nichos.'},
   '3': {access:[['west',1,9]], summit:'platform', detail:'Plataforma superior y acceso en la cara que mira hacia la Plaza de los Nichos. El perfil se ajustó a la superficie visible.'},
   '4': {levels:2,access:[['south',2,11,{end:.5}],['south',1,6,{start:.5}],['north',1,8]],niches:'north',detail:'Doble acceso inferior hacia la plaza; cuerpo superior con escalinata central. La fachada norte conserva tablero y nichos.'},
-  '5': {levels:3,access:[['east',2,12,{end:.23,platform:true}],['east',2,10,{start:.23}],['west',2,8,{end:.23,platform:true}],['west',2,7,{start:.23}]],platform:true,niches:'lower-upper',summit:'patio',detail:'Plataforma baja y basamento principal de tres cuerpos. Talud intermedio, fajas de nichos y descansos en el acceso oriental.'},
+  '5': {
+    levels:3,
+    // Broad lower terrace, then the smaller, offset main mass from the plan.
+    profileRings(poly,rise){
+      const terrace=poly.map(([x,y])=>[400+(x-400)*.965,528+(y-528)*.965]);
+      const main=[[382,512],[405,514],[410,536],[405,542],[380,538]];
+      const stories=[1,.81,.64,.51].map(scale=>main.map(([x,y])=>[395+(x-395)*scale,527+(y-527)*scale]));
+      const base=2.55/rise;
+      return [[0,base,base+.002,...[.37,.7,1].map(t=>base+(1-base)*t)],[poly,terrace,...stories]];
+    },
+    access(fractions){
+      const [,terrace,upper]=fractions;
+      return [['east',2,12,{end:terrace}],['east',1,6,{start:upper}],
+        ['west',1,8,{end:terrace}],['west',1,7,{start:upper}],
+        ['south',1,5,{end:terrace,shift:-.30}],['south',1,5,{end:terrace,shift:.30}]];
+    },
+    annex:measuredRectangle(417,545,8,6,9),
+    niches:'lower-upper'
+  },
   '6': {access:[['east',1,4,{end:.56}],['west',1,4,{end:.56}]],bank:'north',detail:'Graderío en el flanco de la cancha y acceso lateral por ambos extremos.'},
   '7': {levels:2, bank:'south',detail:'Dos cuerpos bajos y paramento hacia la cancha 7–8.'},
-  '10': {summit:'platform',detail:'Plataforma superior irregular y taludes ajustados a la superficie conservada.'},
+  '10': {measuredPlan:true,levels:2,access:[['west',1,6]],niches:'basal-six'},
   '11': {bank:'south',summit:'rooms',niches:'south',detail:'Talud, andador y vestigios de cuartos abiertos. La vista indica la fábrica sin recrear la pintura mural.'},
   '12': {summit:'platform',detail:'Basamento casi cuadrado con corona ajustada a fotogrametría; los detalles no verificados se omiten.'},
   '13': {levels:2,access:[['west',2,7]],summit:'rooms',detail:'Doble escalera en la fachada exterior y serie de cuartos en el remate.'},

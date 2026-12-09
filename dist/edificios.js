@@ -3,6 +3,24 @@ const mecateReference=['Fotogrametría de 2023 · Laboratorio Mecate, UNAM','htt
 const planReference=['Plano de Arturo Reséndiz, reproducido por Mair Sitton','https://tesiunamdocumentos.dgb.unam.mx/ptb2010/noviembre/0664544/0664544_A1.pdf#page=33'];
 const arroyoReference=['Análisis morfológico · Valle Chavarría y colaboradores','https://www.scielo.org.mx/pdf/ns/v8n16/2007-0705-ns-8-16-00313.pdf'];
 const pinaReference=['Piña Chan y Castillo Peña · Tajín, la ciudad del dios Huracán','https://www.academia.edu/33222918/TAJ%C3%8DN_LA_CIUDAD_DEL_DIOS_HURAC%C3%81N_Rom%C3%A1n_Pi%C3%B1a_Chan_y_Patricia_Castillo_Pe%C3%B1a_pdf'];
+const inahPanorama=(scene,label)=>[label,'https://www.inah.gob.mx/images/recorridos-virtuales/tajin/?startscene=scene_'+scene+'_Pano_0rbis360'];
+const grecaTrailReferences=[
+  inahPanorama('012','Sendero exterior de la Plaza del Arroyo · INAH'),
+  inahPanorama('037','Llegada a la Gran Greca · INAH'),
+  ['Traza del sendero · OpenStreetMap','https://www.openstreetmap.org/way/53584107']
+];
+const centralRemains=[
+  {name:'Altar de la Plaza de los Nichos',center:[398,485],shapes:['396,482 401,483 400,488 395,487'],
+    model:{kind:'remains',rise:.85,tiers:2},refs:[planReference,pinaReference,inahPanorama('023','Altar frente a la Pirámide · INAH')],
+    evidence:'Planta registrada de forma aproximada sobre el plano. El ancho y el alzado de la maqueta son estimados.'},
+  {name:'Vestigio al norte del Edificio 4',center:[414,387],shapes:['400,385 426,376 430,382 404,393'],
+    model:{kind:'remains',rise:.7},refs:[planReference,inahPanorama('027','Sector norte del núcleo monumental · INAH')],
+    evidence:'Ubicación y altura aproximadas. La identificación del basamento sigue abierta.'},
+  {name:'Vestigio junto al Edificio 5',center:[444,532],shapes:['441,529 447,529 447,535 441,535'],
+    model:{kind:'remains',rise:.45},refs:[planReference],
+    evidence:'Huella registrada de forma aproximada sobre el plano. Su función y altura original quedan por confirmar.'}
+].map(site=>({...site,type:'Edificio',detailOnly:true}));
+
 // Photo-visible footprints, numbered by the published site plan.
 const mappedBuildings=[
   [2,'399,495 413,497 412,513 397,510','Basamento adosado al norte de la plataforma del Edificio 5. La publicación arqueológica da aproximadamente 16 × 13 m de base y 3,75 m de altura.'],
@@ -93,8 +111,11 @@ const buildingSites=mappedBuildings.map(([number,outline,info])=>{
   const name='Edificio '+number;
   const refs=[planReference];
   if([16,18,19,20].includes(number))refs.push(arroyoReference);
-  if([2,5,6,17,27].includes(number))refs.push(pinaReference);
+  if([2,5,6,10,17,27].includes(number))refs.push(pinaReference);
   if(number===5)refs.push(['El hallazgo de la escultura del Dios Tajín · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2268']);
+  if(number===5)refs.push(['Fachada principal y anexos del Edificio 5 · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2276']);
+  if(number===10)refs.push(['Escalinata del Edificio 10 · estudio UNAM','https://www.iifilologicas.unam.mx/estmesoam/uploads/Vol%C3%BAmenes/Volumen%2013/Mair_Sitton.pdf#page=13']);
+  if(number===18)refs.push(...grecaTrailReferences);
   if(number===11)refs.push(['La pintura mural del Edificio 11 · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2272']);
   if(limited)refs.push(liraReference,orthoReference,mecateReference);
   if(bank){
@@ -106,7 +127,7 @@ const buildingSites=mappedBuildings.map(([number,outline,info])=>{
   if(trace)info=number===21?'Franja alargada al poniente del Grupo del Arroyo. El croquis documenta su forma en planta. La vegetación oculta buena parte de sus bordes.':'Franja al sur del Grupo del Arroyo, numerada 36 en los planos de Lira López y Reséndiz. La vegetación dificulta precisar sus límites.';
   return {name,type:'Edificio',center,shapes:[outline],surface:limited && number!==7?null:String(number),measured:bank?.poly,bank,trace,
     dimensions:trace?.dimensions,
-    evidence:bank?'Perfil aproximado · el ancho del flanco se estimó del plano y la altura del dibujo es ilustrativa.':trace?'Relieve aproximado · la altura constructiva y los taludes arquitectónicos siguen sin verificar.':null,
+    evidence:number===5?'Basamento de 2,55 m y cuerpo principal de aproximadamente 31 × 25 m según la monografía. El alzado de los tres cuerpos, el anexo sur y la distribución de los accesos secundarios se representan de forma aproximada.':number===10?'Alzado, ancho de la escalinata y tamaño de los nichos aproximados.':bank?'Perfil aproximado · el ancho del flanco se estimó del plano y la altura del dibujo es ilustrativa.':trace?'Relieve aproximado · la altura constructiva y los taludes arquitectónicos siguen sin verificar.':null,
     detailOnly:number!==5, limited, info, refs};
 });
 const buildingFive=buildingSites.find(site=>site.name==='Edificio 5');

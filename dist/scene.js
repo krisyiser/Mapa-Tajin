@@ -60,7 +60,7 @@ function makeForest() {
     ...Object.values(complexes).flat().map(({poly,rise})=>({poly,keepCanopy:true,height:rise??1})),
     ...sites.flatMap(site=>{
       const height=site.access==='ticket'?visitorCampus.booth.height
-        : art[site.name]?.rise??buildingSurfaces[site.surface]?.[7]??(site.trace?2:4);
+        : site.model?.rise??art[site.name]?.rise??buildingSurfaces[site.surface]?.[7]??(site.trace?2:4);
       return [...(site.measured?[site.measured]:[]),...(site.shapes??[]).map(points)]
         .map(poly=>({poly,keepCanopy:true,height}));
     })
@@ -355,7 +355,7 @@ function makeScene(canvas) {
     }
     matches.forEach(site=>{
       if(site.access){register(site,site.measured);return;}
-      const spec=art[site.name];
+      const spec=site.model??art[site.name];
       const metrics=buildingSurfaces[site.surface];
       const parts=complexes[site.name];
       if(parts){
@@ -545,6 +545,15 @@ function makeScene(canvas) {
           ctx.stroke();
         }
       }
+      ctx.save();
+      ctx.strokeStyle='#8b623c';
+      ctx.lineWidth=.7;
+      ctx.setLineDash([2.2,2.8]);
+      for(const {path,orientative} of paths){
+        if(!orientative)continue;
+        ctx.beginPath();tracePath(ctx,path);ctx.stroke();
+      }
+      ctx.restore();
       if(illustrated && scale>2.15){
         ctx.lineWidth=.36;ctx.strokeStyle='#a5784b90';
         for(const {path,width,fadeEnd,fadeStart} of paths){
@@ -725,9 +734,9 @@ function makeScene(canvas) {
       const [cx,cy]=centroid(poly);
       const inset=k=>poly.map(([x,y])=>[cx+(x-cx)*k,cy+(y-cy)*k]);
       const cardinal={north:[0,-1],south:[0,1],east:[1,0],west:[-1,0]};
-      const silhouette=profile.measuredPlan?null:individualSilhouettes[key];
+      const silhouette=profile.measuredPlan || profile.profileRings?null:individualSilhouettes[key];
       const graduated=profile.levels?[...Array(profile.levels+1)].map((_,i)=>i/profile.levels):[0,.26,.62,1];
-      const [fractions,rawRings]=silhouette??[graduated,graduated.map(t=>inset(1-t*.43))];
+      const [fractions,rawRings]=profile.profileRings?.(poly,rise)??silhouette??[graduated,graduated.map(t=>inset(1-t*.43))];
       const footprint=rawRings[0];
       const center=centroid(footprint);
       const edges=footprint.map((p,i)=>p.map((n,j)=>footprint[(i+1)%footprint.length][j]-n));
@@ -798,7 +807,7 @@ function makeScene(canvas) {
         const width=Math.min(totalWidth,available*.88);
         const gap=count>1?width*.13:0;
         const half=(width-(count-1)*gap)/count/2;
-        const along=(left+right)/2;
+        const along=(left+right)/2+(options.shift??0)*(available-width);
         const zStart=start*rise,zEnd=end*rise;
         const stepCount=Math.min(68,Math.max(3,Math.round((zEnd-zStart)/.32)));
         // Each flight follows a single plan axis. Its width and center never
@@ -952,7 +961,7 @@ function makeScene(canvas) {
           }
         }
       }
-      const accesses=profile.access??[];
+      const accesses=typeof profile.access==='function'?profile.access(fractions):profile.access??[];
       if(profile.platform){
         const terrace=footprint.map(([x,y])=>vector([cx,cy],[x,y],.93));
         solid(footprint,terrace,0,rise*.23,highlight,site);
@@ -960,6 +969,7 @@ function makeScene(canvas) {
       for(let i=1;i<rings.length;i++){
         const bottom=rings[i-1],top=rings[i];
         const z0=rise*fractions[i-1],z1=rise*fractions[i];
+        if(profile.profileRings && z1-z0<.05)continue;
         const bands=profile.levels || profile.trim || profile.niches==='all' || profile.bank || profile.bankToward;
         const wallTop=bands?bottom.map((point,index)=>vector(point,top[index],.91)):top;
         const cap=bands?z0+(z1-z0)*.61:z1;
@@ -994,7 +1004,13 @@ function makeScene(canvas) {
         }
         if(z1-z0<.6 || !profile.niches || profile.niches==='stair')continue;
         for(const edge of wallEdges){
-          if(profile.niches==='lower-upper' && i!==1 && i!==rings.length-1)continue;
+          if(profile.niches==='lower-upper' && i!==3 && i!==rings.length-1)continue;
+          if(profile.niches==='basal-six'){
+            if(i!==1)continue;
+            const positions=edge.i===edgeFor('west').i?[.10,.19,.28,.72,.81,.90]:[.12,.27,.42,.58,.73,.88];
+            for(const position of positions)panel((u,v,lift)=>surface(edge.i,u,v,lift),position,.043);
+            continue;
+          }
           if(cardinal[profile.niches] && edge.i!==edgeFor(profile.niches).i)continue;
           const next=(edge.i+1)%bottom.length;
           const length=Math.hypot(bottom[edge.i][0]-bottom[next][0],bottom[edge.i][1]-bottom[next][1]);
@@ -1019,6 +1035,12 @@ function makeScene(canvas) {
           solid(strip,strip,0,top,highlight,site);
         }
       }
+      if(profile.annex){
+        const [x,y]=centroid(profile.annex);
+        const top=profile.annex.map(p=>vector([x,y],p,.76));
+        const base=rise*fractions[1];
+        solid(profile.annex,top,base,base+1.25,highlight,site);
+      }
       summit();
       accesses.forEach(args=>stair(...args));
       if(key)uncertainty(site,footprint.map(p=>vector([cx,cy],p,1.027)),false);
@@ -1029,6 +1051,13 @@ function makeScene(canvas) {
       const inset=k=>poly.map(([x,y])=>[midX+(x-midX)*k,midY+(y-midY)*k]);
       if(kind==='architectural' || kind==='mound'){
         architecture(poly,rise,site,highlight,profileKey);
+        return;
+      }
+      if(spec?.kind==='remains'){
+        const rim=rise*.7;
+        solid(poly,inset(.84),0,rim,highlight,site);
+        solid(inset(.9),inset(.88),rim,rise,highlight,site,true);
+        uncertainty(site,poly,false);
         return;
       }
       if(tiers===1) {solid(poly,inset(.93),0,rise,highlight,site);return;}
@@ -1306,7 +1335,7 @@ function makeScene(canvas) {
     return {
       project,
       bounds,
-      locate:site=>project(...site.center,(site.access==='ticket'?visitorCampus.booth.height:visitorCampus.roofs.find(roof=>roof.service && roof.service===site.access)?.height??buildingSurfaces[site.surface]?.[7]??art[site.name]?.rise??0)+2),
+      locate:site=>project(...site.center,(site.access==='ticket'?visitorCampus.booth.height:visitorCampus.roofs.find(roof=>roof.service && roof.service===site.access)?.height??buildingSurfaces[site.surface]?.[7]??site.model?.rise??art[site.name]?.rise??0)+2),
       hit:pick
     };
   }

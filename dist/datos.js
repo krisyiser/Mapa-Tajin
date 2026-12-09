@@ -66,8 +66,9 @@ const sites = [
       ['Giros y retornos','Trazado ajustado al plano CNCPC–INAH. El ancho y la altura de los tramos discontinuos son aproximados.'],
       ['Patios y basamentos','Los espacios abiertos y los edificios bajos siguen las huellas del plano. Los tonos de suelo, el pavimento y los alzados interiores son interpretativos.'],
       ['Canchas','El INAH documenta dos. Los pasillos se dibujan entre pares de huellas con medidas aproximadas. La identificación del segundo par es provisional.']
-    ], refs:[pinaReference,['Ficha de la Gran Xicalcoliuhqui · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2264'],['Croquis oficial · INAH','https://lugares.inah.gob.mx/sites/default/files/zonasf/193_tajin.pdf'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255'],mecateReference],
+    ], refs:[...grecaTrailReferences,pinaReference,['Ficha de la Gran Xicalcoliuhqui · INAH','https://lugares.inah.gob.mx/es/pagina-de-elemento/2264'],['Croquis oficial · INAH','https://lugares.inah.gob.mx/sites/default/files/zonasf/193_tajin.pdf'],['Plano CNCPC–INAH','https://www.proyectopatrimonio.info/wp-content/uploads/2020/09/15.-Revista-Conservacion_y_Restauracion_13-14_se.pdf#page=255'],mecateReference],
     info:'El muro gira en ángulos hasta dibujar una greca. La maqueta distingue el tramo recto con apoyo fotogramétrico, los retornos, los patios y los basamentos bajos. El borde discontinuo señala las partes aproximadas. La unión de los tramos en los giros se representa de forma esquemática.'},
+  ...centralRemains,
   ...buildingSites.filter(site=>site!==buildingFive)
 ];
 
