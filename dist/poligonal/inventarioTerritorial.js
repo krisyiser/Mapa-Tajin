@@ -288,13 +288,47 @@ function buildTerritoryInventory(){
     ['Morgadal Grande · Altar de la Plaza Central',[[420,647],[452,648],[451,677],[418,676]],false],
     ['Morgadal Grande · Altar de la Plaza Norte',[[373,357],[412,359],[409,396],[371,394]],false,121],
     ['Morgadal Grande · Edificio 46',[[1035,856],[1102,872],[1094,899],[1029,883]],false],
-    ['Morgadal Grande · Edificio 47',[[1032,754],[1053,758],[1048,800],[1025,796]],false]
+    ['Morgadal Grande · Edificio 47',[[1032,754],[1053,758],[1048,800],[1025,796]],false],
+    ['Morgadal Grande · Edificio 1',[[357,489],[500,503],[491,600],[352,589]]],
+    ['Morgadal Grande · Edificio 3',[[514,385],[606,391],[602,511],[511,491]]],
+    ['Morgadal Grande · Edificio 4',[[518,515],[564,514],[561,636],[519,637]]],
+    ['Morgadal Grande · Edificio 5',[[351,633],[390,636],[382,730],[343,728]]],
+    ['Morgadal Grande · Edificio 7',[[565,628],[621,630],[615,669],[562,667]]],
+    ['Morgadal Grande · Edificio 16',[[283,164],[372,183],[329,332],[239,300]]],
+    ['Morgadal Grande · Edificio 19',[[196,127],[267,153],[255,185],[185,158]]],
+    ['Morgadal Grande · Edificio 27',[[636,737],[666,748],[654,781],[625,770]]],
+    ['Morgadal Grande · Edificio 40',[[727,742],[744,736],[760,795],[741,804]]],
+    ['Morgadal Grande · Edificio 42',[[446,220],[540,305],[520,324],[425,241]]],
+    ['Morgadal Grande · Edificio 44',[[988,707],[1129,729],[1120,754],[982,732]]],
+    ['Morgadal Grande · Edificio 45',[[1097,750],[1123,757],[1107,852],[1084,845]]],
+    ['Morgadal Grande · Edificio 48',[[737,812],[757,813],[755,864],[731,864]]],
+    ['Morgadal Grande · Edificio 50',[[698,862],[756,865],[755,959],[690,956]]],
+    ['Morgadal Grande · Basamento al poniente del Edificio 1',[[321,485],[352,488],[341,565],[311,561]]],
+    ['Morgadal Grande · Basamento junto al Edificio 17',[[33,252],[68,268],[52,309],[17,293]]],
+    ['Morgadal Grande · Basamento al noroeste de la Plataforma Norte',[[0,7],[49,26],[34,61],[0,44]]],
+    ['Morgadal Grande · Basamento al sur de la Plaza Central',[[517,673],[563,674],[556,743],[507,733]]],
+    ['Morgadal Grande · Basamento al norte de la Plaza Oriente',[[631,684],[653,688],[653,726],[633,725]]],
+    ['Morgadal Grande · Basamento noreste de la Plaza Oriente',[[657,699],[684,700],[687,727],[657,730]]],
+    ['Morgadal Grande · Basamento intermedio de la Plaza Oriente',[[700,731],[715,716],[733,738],[716,753]]],
+    ['Morgadal Grande · Basamento al sur del Edificio 50',[[694,963],[717,971],[710,993],[688,984]]],
+    ['Plaza Poniente de Morgadal Grande',[[143,139],[186,155],[260,189],[237,270],[128,236]],true],
+    ['Plaza Sureste de Morgadal Grande',[[988,737],[1093,755],[1083,855],[1032,856],[1026,887],[944,867]],true],
+    ['Morgadal Grande · UH04/1',[[194,1001],[216,1002],[218,1022],[194,1023]],false,76]
   ];
   for(const [name,ring,underlay,reportPage] of morgadal){
     const center=ring.reduce(([x,y],[u,v])=>[x+u/ring.length,y+v/ring.length],[0,0]);
     add(name,{kind:'closed',center:fromMorgadal(center),polys:[ring.map(fromMorgadal)],underlay,
       region:true,approx:true,sector:'Morgadal Grande',source:reportPage?morgadalReport+'#page='+reportPage:morgadalPlan,
       note:'Contorno aproximado transferido de la figura 4. El plano conserva la distribución local; su encaje absoluto parte de la referencia geográfica publicada por Hernández Libreros y queda por confirmar.'});
+  }
+  add('Morgadal Grande · UH04/1',{kind:'house',
+    note:'Unidad habitacional vinculada al sondeo EP6B en la Plataforma C-Sur. Se indica el sector de excavación de forma aproximada; el perímetro de la vivienda requiere comprobarse.'});
+  for(const [name,note] of [
+    ['Juego de Pelota 1','Cancha reportada entre los edificios 1 y 2.'],
+    ['Juego de Pelota 2','Cancha reportada entre los edificios 6 y 8, con el 7 al norte.'],
+    ['Posible Juego de Pelota 3','Cancha propuesta entre los edificios 16 y 18, junto a la Plaza Poniente.']
+  ]){
+    add('Morgadal Grande · '+name,{areaOf:'Morgadal Grande',sector:'Morgadal Grande',source:librerosStudy,note:note+' Falta reconciliar la planta específica de la cancha con la figura 4.'});
   }
   for(const [name,page] of [['Casa Roja',66],['Templo Negro',68],['Templo Rojo',67]]){
     add(name,{...records.get('Plataforma C-Sur'),aliasOf:'Plataforma C-Sur',source:morgadalReport+'#page='+page,
