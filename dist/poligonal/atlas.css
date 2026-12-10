@@ -244,3 +244,40 @@ dialog{max-height:85dvh}
   .territory-notes{align-self:start}
   .territory-header button{font-size:.72rem;padding-inline:7px}
 }
+
+.territory-controls{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 7px}
+.territory-controls button,.territory-search input,#territoryResults button,#territorySelection button{
+ border:1px solid #a4b19c;background:#fffdf5;border-radius:6px;padding:5px 8px;color:#263e31
+}
+.territory-controls button[aria-pressed=true]{background:#dbe8d9}
+.territory-search{display:grid;gap:3px;font-weight:650;margin:0 0 8px}
+.territory-search input{width:100%;min-width:0}
+#territoryResults{max-height:142px;overflow:auto;margin-bottom:8px;display:grid;gap:3px}
+#territoryResults button{text-align:left}
+#territorySelection{margin:0 0 9px;padding:6px 8px;background:#fffdf5;border-radius:6px}
+.territory-key .public-key i{border:0;height:8px;background:#c67b4b}
+.territory-key .closed-key i{border:0;height:8px;background:#89928c}
+.territory-key .house-key i{border:0;height:8px;background:#e6c34c}
+.territory-key .locality-key i{border:0;border-top:2px dotted #283a34;height:auto;background:none}
+.municipal-line,.locality-line,.minor-road,.major-road{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.locality-line{stroke:#f7f4d8;stroke-width:1.9;stroke-dasharray:2 4}
+.municipal-line{stroke:#30453d;stroke-width:2.5;stroke-dasharray:5 5}
+.minor-road{stroke:#f4e4c9;stroke-width:1.45;opacity:.84}
+.major-road{stroke:#feedb8;stroke-width:2.4}
+.major-road.road-edge{stroke:#72523d;stroke-width:4.5}
+.urban-shapes{fill:#8c776d;fill-opacity:.66}
+.urban-label,.territory-structure text{
+ font-size:13px;font-weight:730;fill:#24362c;stroke:#fffbea;stroke-width:3.4;paint-order:stroke;stroke-linejoin:round
+}
+.territory-structure{cursor:pointer;--structure:#666e69;--border:#303d38}
+.territory-structure.visit{--structure:#c36f44;--border:#743c26}
+.territory-structure.house{--structure:#f1cc54;--border:#725a1e}
+.territory-structure polygon,.territory-structure circle{fill:var(--structure);stroke:var(--border);stroke-width:1.1;fill-opacity:.66}
+.territory-structure .structure-wall{filter:brightness(.72)}
+.territory-structure.approximate polygon{stroke-dasharray:3 2}
+@media(max-width:680px){
+ .territory{grid-template-rows:auto minmax(190px,min(48dvh,380px)) auto}
+ .territory-key{grid-template-columns:1fr 1fr;gap:4px 10px}
+ .territory-key li:nth-child(-n+2){grid-column:1/-1}
+ .territory-hint{margin:0 0 6px}
+}

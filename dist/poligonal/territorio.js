@@ -17,14 +17,26 @@
     [668822,2261857]
   ];
 
-  const {west,north,step,heights}=territoryTerrain;
-  const rows=heights.length,cols=heights[0].length;
+  let mesh=territoryTerrain,regional=false,zoom=1,focus=null;
+  let west,north,step,heights,rows,cols,eastCenter,northCenter;
   const width=660,height=600,tilt=.62,exaggeration=2.4,floor=52;
-  const eastCenter=west+(cols-1)*step/2,northCenter=north-(rows-1)*step/2;
   const $=id=>document.getElementById(id);
   const ctx=$('territoryRelief').getContext('2d');
   const terrainMap=$('territoryMap');
-  let angle=-.2, drag=null, pending=false;
+  const inventory=buildTerritoryInventory();
+  const context=$('territoryContext'), structures=$('territoryStructures');
+  let angle=-.2, drag=null, pending=false, viewScale=1;
+
+  function useMesh(){
+    mesh=regional?relieveRegional:territoryTerrain;
+    ({west,north,step,heights}=mesh);
+    rows=heights.length;cols=heights[0].length;
+    eastCenter=west+(cols-1)*step/2;northCenter=north-(rows-1)*step/2;
+    $('territoryRegion').setAttribute('aria-pressed',String(regional));
+    $('territoryRegion').textContent=regional?'Ver poligonal':'Ver región';
+  }
+  const inside=([x,y])=>x>=west&&x<=west+(cols-1)*step&&y<=north&&y>=north-(rows-1)*step;
+  useMesh();
 
   function elevation(east,northing){
     const x=(east-west)/step,y=(north-northing)/step;
@@ -70,9 +82,13 @@
     };
     terrain.forEach(row=>row.forEach(include));
     [[0,0],[cols-1,0],[cols-1,rows-1],[0,rows-1]].forEach(([i,j])=>include(raw(west+i*step,north-j*step,floor)));
-    const scale=Math.min((width-54)/(right-left),(height-72)/(end-top));
-    const screen=([x,y])=>[width/2+(x-(left+right)/2)*scale,height/2+(y-(top+end)/2)*scale];
-    const project=([east,northing])=>screen(raw(east,northing,elevation(east,northing)+1.5));
+    const baseScale=Math.min((width-54)/(right-left),(height-72)/(end-top));
+    const scale=baseScale*zoom;
+    viewScale=scale;
+    const [anchorX,anchorY]=focus?raw(...focus,elevation(...focus)): [(left+right)/2,(top+end)/2];
+    const screen=([x,y])=>[width/2+(x-anchorX)*scale,height/2+(y-anchorY)*scale];
+    const project=([east,northing],lift=1.5)=>screen(raw(east,northing,elevation(east,northing)+lift));
+    const visible=([x,y])=>x>=-35&&x<=width+35&&y>=-35&&y<=height+35;
     function polygon(points,fill,edge){
       ctx.beginPath();
       points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
@@ -110,6 +126,8 @@
     for(const [i,j] of cells){
       const a=heights[j][i],b=heights[j][i+1],d=heights[j+1][i+1],e=heights[j+1][i];
       const A=screen(terrain[j][i]),B=screen(terrain[j][i+1]),D=screen(terrain[j+1][i+1]),E=screen(terrain[j+1][i]);
+      if(Math.min(A[0],B[0],D[0],E[0])>width || Math.max(A[0],B[0],D[0],E[0])<0 ||
+         Math.min(A[1],B[1],D[1],E[1])>height || Math.max(A[1],B[1],D[1],E[1])<0)continue;
       const shade=(dx,dy,z)=>{
         const light=Math.max(-.46,Math.min(.42,(dx+dy)/61));
         const green=Math.max(0,Math.min(1,(z-85)/220));
@@ -136,28 +154,175 @@
     $('bufferTrace').setAttribute('d',inner);
     vertices.forEach((vertex,i)=>pins[i].setAttribute('transform','translate('+project(vertex)+')'));
     core.setAttribute('transform','translate('+project([669200,2261740])+')');
+    context.replaceChildren();
+    structures.replaceChildren();
+
+    function linePath(coords){
+      let path='',previous=false;
+      for(const point of coords){
+        if(!inside(point)){previous=false;continue;}
+        const q=project(point);
+        path+=(previous?' L':' M')+q.map(n=>n.toFixed(1)).join(',');
+        previous=true;
+      }
+      return path;
+    }
+    for(const [className,paths] of [['municipal-line',entornoTerritorial.municipality],
+      ['locality-line',entornoTerritorial.localities]]){
+      const d=paths.map(linePath).join('');
+      svg('path',{d,class:className},context);
+    }
+    const majorRoads=[],minorRoads=[],roadLabels=new Map();
+    for(const [major,name,coords] of entornoTerritorial.roads){
+      if(!major && (regional&&zoom<2 || !regional&&zoom<1.9))continue;
+      const path=linePath(coords);
+      (major?majorRoads:minorRoads).push(path);
+      if(major&&name&&zoom>1.8&&!roadLabels.has(name)){
+        const point=coords.find(p=>inside(p)&&visible(project(p)));
+        if(point)roadLabels.set(name,point);
+      }
+    }
+    svg('path',{d:minorRoads.join(''),class:'minor-road'},context);
+    svg('path',{d:majorRoads.join(''),class:'major-road road-edge'},context);
+    svg('path',{d:majorRoads.join(''),class:'major-road'},context);
+    if(zoom>4)svg('path',{d:entornoTerritorial.urban.filter(ring=>ring.every(inside)).map(ring=>linePath(ring)+' Z').join(''),class:'urban-shapes'},context);
+    const labelSpots=[];
+    for(const [name,point] of [...entornoTerritorial.places,...roadLabels,...(zoom>5?entornoTerritorial.urbanLabels:[])]){
+      if(!inside(point))continue;
+      const p=project(point);
+      if(!visible(p)||labelSpots.some(([x,y])=>Math.abs(x-p[0])<65&&Math.abs(y-p[1])<21))continue;
+      labelSpots.push(p);
+      svg('text',{x:p[0],y:p[1],class:'urban-label'},context).textContent=name;
+    }
+    const visibleStructures=inventory.filter(item=>item.center&&inside(item.center)&&visible(project(item.center))&&
+      (zoom>=2.1 || item.region&&!item.polys)).sort((a,b)=>project(a.center)[1]-project(b.center)[1]);
+    const pinSpots=[];
+    for(const entry of visibleStructures){
+      const layer=svg('g',{class:'territory-structure '+(entry.kind??'closed')+(entry.approx?' approximate':'')},structures);
+      svg('title',{},layer).textContent=entry.name;
+      const [x,y]=project(entry.center);
+      const rise=(entry.rise??0)*.42;
+      for(const ring of entry.polys??[]){
+        if(!ring.every(inside))continue;
+        const foot=ring.map(p=>project(p)),top=ring.map(p=>project(p,1.5+rise));
+        if(rise>0)top.forEach((point,i)=>{
+          const j=(i+1)%top.length;
+          if(top[j][0]>point[0])return;
+          svg('polygon',{points:[point,top[j],foot[j],foot[i]].join(' '),class:'structure-wall'},layer);
+        });
+        svg('polygon',{points:top.join(' ')},layer);
+      }
+      if(!entry.polys?.length || zoom>4 && !pinSpots.some(([a,b])=>Math.abs(a-x)<66&&Math.abs(b-y)<17) || focus===entry.center){
+        svg('circle',{cx:x,cy:y,r:entry.polys?.length?2.1:4},layer);
+        svg('text',{x:x+6,y:y-5},layer).textContent=entry.name;
+        pinSpots.push([x,y]);
+      }
+      layer.addEventListener('click',()=>selectEntry(entry));
+    }
+    core.style.display=zoom>=2.1?'none':'';
     $('territoryNorth').setAttribute('transform','rotate('+(Math.atan2(s,c*tilt)*180/Math.PI)+')');
   }
 
-  function rotate(delta){
-    angle+=delta;
+  function schedulePaint(){
     if(!pending){pending=true;requestAnimationFrame(paint);}
   }
+  function rotate(delta){angle+=delta;schedulePaint();}
+  function zoomBy(factor){
+    zoom=Math.max(1,Math.min(regional?100:45,zoom*factor));
+    if(zoom===1)focus=null;
+    else if(!focus)focus=regional?[669200,2261740]:[eastCenter,northCenter];
+    schedulePaint();
+  }
+  function reset(){
+    zoom=1;focus=null;angle=-.2;schedulePaint();
+  }
+  $('territoryPlus').onclick=()=>zoomBy(1.55);
+  $('territoryMinus').onclick=()=>zoomBy(1/1.55);
+  $('territoryHome').onclick=reset;
+  $('territoryRegion').onclick=()=>{
+    regional=!regional;useMesh();reset();
+  };
+  function selectEntry(entry){
+    const panel=$('territorySelection');
+    panel.replaceChildren();
+    panel.hidden=false;
+    const title=document.createElement('strong');
+    title.textContent=entry.name;
+    panel.append(title,document.createElement('br'));
+    if(entry.center){
+      const [e,n]=entry.center;
+      const local=territoryTerrain;
+      regional=!(e>=local.west&&e<=local.west+(local.heights[0].length-1)*local.step&&
+        n<=local.north&&n>=local.north-(local.heights.length-1)*local.step);
+      useMesh();
+      focus=entry.center;
+      zoom=entry.polys?.length?(regional?50:13):(regional?4:3);
+      schedulePaint();
+      panel.append(entry.approx?'Ubicación aproximada. ':'');
+    }else panel.append('Sin emplazamiento individual verificable. ');
+    panel.append(entry.note??'');
+    if(entry.core){
+      const btn=document.createElement('button');
+      btn.type='button';btn.textContent='Abrir en la maqueta del núcleo';
+      btn.onclick=()=>{
+        $('openMaqueta').click();
+        const site=sites.find(item=>item.name===entry.name);
+        if(site)select(site,true);
+      };
+      panel.append(document.createElement('br'),btn);
+    }
+    if(entry.source){
+      const link=document.createElement('a');
+      link.href=entry.source;link.target='_blank';link.rel='noopener';
+      link.textContent='Fuente';
+      panel.append(document.createElement('br'),link);
+    }
+  }
+  const search=$('territoryQuery'),results=$('territoryResults');
+  search.addEventListener('input',()=>{
+    const term=normalize(search.value.trim());
+    results.hidden=!term;
+    results.replaceChildren();
+    const matches=term?inventory.filter(item=>normalize(item.name+' '+(item.sector??'')).includes(term)):[];
+    for(const entry of matches){
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.textContent=entry.name+(entry.center?'':' · Por ubicar');
+      btn.onclick=()=>{results.hidden=true;selectEntry(entry);};
+      results.append(btn);
+    }
+    if(term&&!matches.length)results.textContent='Sin coincidencias.';
+  });
+
   terrainMap.addEventListener('pointerdown',event=>{
-    if(!event.isPrimary || event.button!==0)return;
-    drag={id:event.pointerId,x:event.clientX};
+    if(!event.isPrimary || event.button!==0 || event.target.closest('.territory-structure'))return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,pan:zoom>1&&!event.shiftKey};
     terrainMap.setPointerCapture(event.pointerId);
   });
   terrainMap.addEventListener('pointermove',event=>{
     if(drag?.id!==event.pointerId)return;
-    rotate((event.clientX-drag.x)*.009);
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(drag.pan&&focus){
+      const matrix=terrainMap.getScreenCTM();
+      const scale=viewScale*matrix.a;
+      const x=dx/scale,y=dy/(tilt*scale);
+      const c=Math.cos(angle),s=Math.sin(angle);
+      focus=[
+        Math.max(west,Math.min(west+(cols-1)*step,focus[0]-c*x-s*y)),
+        Math.max(north-(rows-1)*step,Math.min(north,focus[1]-s*x+c*y))
+      ];
+      schedulePaint();
+    }else rotate(dx*.009);
     drag.x=event.clientX;
+    drag.y=event.clientY;
   });
   terrainMap.addEventListener('lostpointercapture',()=>{drag=null;});
   terrainMap.addEventListener('keydown',event=>{
-    if(!['ArrowLeft','ArrowRight','Home'].includes(event.key))return;
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(event.key))return;
     event.preventDefault();
-    rotate(event.key==='Home'?-.2-angle:event.key==='ArrowLeft'?-.16:.16);
+    if(event.key==='Home')reset();
+    else if(event.key==='ArrowUp'||event.key==='ArrowDown')zoomBy(event.key==='ArrowUp'?1.55:1/1.55);
+    else rotate(event.key==='ArrowLeft'?-.16:.16);
   });
   paint();
 

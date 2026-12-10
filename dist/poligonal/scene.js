@@ -287,6 +287,12 @@ function makeScene(canvas) {
     function project(x,y,z=0) {
       return [anchorX+scale*(c*(x-cx)-s*(y-cy)),anchorY+scale*(tilt*(s*(x-cx)+c*(y-cy))-z*zScale)];
     }
+    function muted(color){
+      if(!color || color.length!==7 || color[0]!=='#')return color;
+      const [r,g,b]=meshColor(color);
+      const l=Math.round((r*.25+g*.55+b*.2)*.55+62);
+      return '#'+[l,l+3,l+1].map(value=>value.toString(16).padStart(2,'0')).join('');
+    }
     const faces=[];
     let collect=false,faceSite=null;
     function lineInSpace(points,lineColor,width){
@@ -295,8 +301,9 @@ function makeScene(canvas) {
     function shape(poly, color, z=0, stroke=null, line=1) {
       const fill=illustrated?(illustratedFills[color]??color):color;
       if(collect){
-        faces.push({points:poly.map(([x,y,h])=>[x,y,h??z]),color:fill,
-          lineColor:stroke,width:line,dash:stroke?ctx.getLineDash():[],site:faceSite});
+        const restricted=faceSite && !faceSite.access && !territoryVisit.has(faceSite.name);
+        faces.push({points:poly.map(([x,y,h])=>[x,y,h??z]),color:restricted?muted(fill):fill,
+          lineColor:restricted?muted(stroke):stroke,width:line,dash:stroke?ctx.getLineDash():[],site:faceSite});
         return;
       }
       ctx.beginPath();

@@ -45,6 +45,8 @@
     <path id="bufferArea" fill="#ffc463" fill-opacity=".42" fill-rule="evenodd"/>
     <path id="bufferTrace" fill="none" stroke="#674012" stroke-width="2.4" stroke-dasharray="6 5"/>
     <path id="federalBoundary" fill="none" stroke="#173c2c" stroke-width="3" stroke-linejoin="round"/>
+    <g id="territoryContext"></g>
+    <g id="territoryStructures"></g>
     <g id="decreeVertices"></g>
     <g id="coreLocation" aria-hidden="true"></g>
     <g transform="translate(35 44)" fill="#244e3f" aria-hidden="true">
@@ -53,16 +55,30 @@
     </g>
   </svg>
   <div class="territory-notes">
-    <p class="territory-hint">Arrastra la maqueta para girarla.</p>
+    <div class="territory-controls" aria-label="Controles de la maqueta">
+      <button id="territoryRegion" type="button" aria-pressed="false">Ver región</button>
+      <button id="territoryPlus" type="button" aria-label="Acercar">+</button>
+      <button id="territoryMinus" type="button" aria-label="Alejar">−</button>
+      <button id="territoryHome" type="button" aria-label="Reencuadrar">⌂</button>
+    </div>
+    <p class="territory-hint">Arrastra para girar y, al acercarte, para desplazarte. Usa Mayús y arrastra para girar con zoom.</p>
+    <label class="territory-search">Buscar en el inventario<input id="territoryQuery" type="search" placeholder="Edificio 40B, Cerro Grande…"></label>
+    <div id="territoryResults" hidden></div>
+    <p id="territorySelection" role="status" hidden></p>
     <ul class="territory-key">
       <li><i aria-hidden="true"></i><span><strong>Límite federal</strong><small>Decreto del 30 de marzo de 2001 · 7 vértices</small></span></li>
       <li><i aria-hidden="true"></i><span><strong>Amortiguamiento aproximado</strong><small>Franja sombreada. El borde interior se estimó a partir del plano publicado.</small></span></li>
+      <li class="public-key"><i aria-hidden="true"></i><span>Sector de visita</span></li>
+      <li class="closed-key"><i aria-hidden="true"></i><span>Vestigio sin acceso público indicado</span></li>
+      <li class="house-key"><i aria-hidden="true"></i><span>Vivienda documentada</span></li>
+      <li class="locality-key"><i aria-hidden="true"></i><span>Límite geoestadístico</span></li>
     </ul>
     <details class="territory-details">
       <summary>Coordenadas y fuentes</summary>
       <p>Los vértices conservan las coordenadas UTM del decreto. El datum queda pendiente de confirmar. La alineación del plano de amortiguamiento es aproximada. La vista exagera 2,4 veces el relieve regional para distinguir lomas y barrancas.</p>
       <p>Contiene datos modificados de Copernicus DEM GLO-30 (2021), remuestreados a 50 m. <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noopener">Fuente del relieve</a></p>
       <p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+      <p>Localidades y límite municipal del <a href="https://www.inegi.org.mx/programas/mg/" target="_blank" rel="noopener">Marco Geoestadístico del INEGI</a>. Vialidades y edificios actuales © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Las huellas arqueológicas discontinuas son orientativas. Los registros sin planta ubicada solo aparecen en el inventario.</p>
       <table aria-label="Vértices del decreto en metros"><thead><tr><th>Vértice</th><th>Este (m)</th><th>Norte (m)</th></tr></thead><tbody id="vertexCoordinates"></tbody></table>
       <p><a href="https://sic.cultura.gob.mx/documentos/695.pdf#page=2" target="_blank" rel="noopener">Decreto federal</a> · <a href="https://dialnet.unirioja.es/descarga/libro/696505/1.pdf#page=56" target="_blank" rel="noopener">Plano de referencia</a></p>
     </details>
@@ -169,8 +185,10 @@
 <p><strong>Estructuras secundarias.</strong> Se cotejaron el croquis general del INAH, el levantamiento de los Krotser, el plano de Reséndiz y las ortofotos. Se dibujan en bajo relieve la franja visible junto al Edificio 11 y el retorno junto al Edificio B. Sus alturas son aproximadas. Los trazos discontinuos en el poniente, al oriente del Arroyo, alrededor de la Gran Greca y en las Columnas señalan huellas con ubicación o límites aproximados.</p>
 <h3>Referencias y medidas por lugar</h3><div id="sourceCatalog"></div>
 </dialog>
-<script defer src="/poligonal/elevacion.js"></script><script defer src="/poligonal/conjuntos.js"></script><script defer src="/poligonal/superficies.js"></script><script defer src="/poligonal/edificios.js"></script><script defer src="/poligonal/alzados.js"></script><script defer src="/poligonal/arquitectura.js"></script><script defer src="/poligonal/siluetas.js"></script><script defer src="/poligonal/datos.js"></script><script defer src="/poligonal/interiores.js"></script><script defer src="/poligonal/arroyo.js"></script><script defer src="/poligonal/profundidad.js"></script><script defer src="/poligonal/scene.js"></script><script defer src="/poligonal/movilidad.js"></script><script defer src="/poligonal/visita.js"></script><script defer src="/poligonal/atlas.js"></script>
+<script defer src="/poligonal/elevacion.js"></script><script defer src="/poligonal/conjuntos.js"></script><script defer src="/poligonal/superficies.js"></script><script defer src="/poligonal/edificios.js"></script><script defer src="/poligonal/alzados.js"></script><script defer src="/poligonal/arquitectura.js"></script><script defer src="/poligonal/siluetas.js"></script><script defer src="/poligonal/datos.js"></script><script defer src="/poligonal/interiores.js"></script><script defer src="/poligonal/arroyo.js"></script><script defer src="/poligonal/profundidad.js"></script><script defer src="/poligonal/scene.js"></script><script defer src="/poligonal/movilidad.js"></script><script defer src="/poligonal/visita.js"></script><script defer src="/poligonal/inventarioTerritorial.js"></script><script defer src="/poligonal/atlas.js"></script>
 <script defer src="/poligonal/relieve-territorial.js"></script>
+<script defer src="/poligonal/entornoTerritorial.js"></script>
+<script defer src="/poligonal/relieveRegional.js"></script>
 <script defer src="/poligonal/territorio.js"></script>
 </body>
 </html>
