@@ -119,6 +119,40 @@ function buildTerritoryInventory(){
   coreShape('Gran Plataforma',[[576,869],[638,872],[638,933],[615,943],[581,945],[554,939],[557,917]].map(hillToCore),true);
   add('Gran Plataforma',{underlay:true,source:westPlan,note:'Contorno interpretado de la terraza que sostiene el conjunto. Se cotejó la posición de la loma con el relieve y la cubierta vegetal con la ortofoto. El borde y el alzado quedan por verificar.'});
 
+  const westHillGroups=[
+    ['Loma intermedia',[
+      [[535,699],[554,705],[550,730],[531,727]],
+      [[558,704],[592,712],[590,721],[557,716]],
+      [[582,728],[595,727],[600,758],[585,763]],
+      [[565,756],[583,753],[585,764],[567,769]],
+      [[607,739],[620,730],[636,752],[623,761]],
+      [[599,763],[627,751],[642,781],[612,793]],
+      [[651,785],[667,783],[671,795],[652,797]]
+    ]],
+    ['Espolón sur',[
+      [[646,977],[656,977],[657,1005],[646,1005]],
+      [[634,1022],[644,1022],[644,1050],[635,1050]],
+      [[658,1021],[672,1022],[673,1051],[658,1051]],
+      [[677,1041],[686,1041],[686,1058],[678,1058]],
+      [[631,1051],[643,1051],[643,1085],[632,1085]],
+      [[646,1053],[664,1053],[665,1064],[646,1064]],
+      [[664,1059],[674,1058],[675,1086],[664,1087]],
+      [[677,1069],[687,1069],[688,1093],[677,1093]],
+      [[625,1093],[640,1093],[640,1104],[625,1104]],
+      [[642,1106],[662,1105],[663,1117],[642,1117]],
+      [[664,1134],[687,1134],[687,1144],[664,1144]],
+      [[644,1173],[663,1173],[664,1187],[643,1187]]
+    ]]
+  ];
+  for(const [group,rings] of westHillGroups){
+    rings.forEach((ring,i)=>{
+      const name='Cerro del Oeste · '+group+' '+(i+1);
+      coreShape(name,ring.map(hillToCore),true);
+      add(name,{sector:'Cerro del Oeste',source:westPlan,
+        note:'Huella sin clave legible en la planta general de la página 127. Rótulo provisional; el perímetro y su encaje geográfico son aproximados.'});
+    });
+  }
+
   const wall=northTerraces.filter(part=>part.kind==='north-retaining');
   add('Muro de contención',{center:territoryFromCore([426,393]),approx:true,source:'https://lugares.inah.gob.mx/es/node/6134',
     polys:wall.map(part=>part.poly.map(territoryFromCore)),note:'Tramo representado entre los Nichos y el Juego de Pelota Norte. Continuidad y dimensiones aproximadas.'});
@@ -184,7 +218,17 @@ function buildTerritoryInventory(){
       note:'Ubicación general orientativa del sitio en el plano regional.'+
         (row?' Reconocimiento histórico: '+row.estructuras_mayores+' estructuras mayores.':'')});
   }
-  const [e,n]=regionalSites['Cerro Grande'];
+  const librerosStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
+  // Published site references (pp. 122 and 178), converted to UTM 14N.
+  // They anchor each plan provisionally, without implying surveyed controls.
+  const [e,n]=[672224.4,2251844.4];
+  const [me,mn]=[670111.7,2254314.3];
+  for(const [name,center,page] of [
+    ['Cerro Grande',[e,n],122],['Morgadal Grande',[me,mn],178]
+  ]){
+    add(name,{center,source:librerosStudy,
+      note:'Punto de referencia publicado por Hernández Libreros (p. '+page+'). El encaje de las huellas del sitio sigue siendo aproximado.'});
+  }
   const cerroPlan='https://biblat.unam.mx/hevila/EstudiosyfuentesdelarteenMexico/2004/no74/17.pdf#page=13';
   // Figure 8. The grid gives 25 m for about 93 px. Absolute position is provisional.
   const fromCerro=([x,y])=>[e+(x-482)*.268,n-(y-656)*.268];
@@ -221,10 +265,9 @@ function buildTerritoryInventory(){
     const center=ring.reduce(([x,y],[u,v])=>[x+u/ring.length,y+v/ring.length],[0,0]);
     add('Cerro Grande '+label,{kind:'closed',center:fromCerro(center),polys:[ring.map(fromCerro)],underlay,
       region:true,approx:true,sector:'Cerro Grande',source:cerroPlan,
-      note:'Contorno aproximado de la figura 8. El encaje absoluto se apoya en el croquis regional; el alzado queda por verificar.'});
+      note:'Contorno aproximado de la figura 8. El encaje absoluto parte de la referencia geográfica publicada por Hernández Libreros; el alzado queda por verificar.'});
   }
   add('Cerro Grande 32',{note:'Rasgo de planta redondeada en la figura 8. Posición absoluta y función por confirmar.'});
-  const [me,mn]=regionalSites['Morgadal Grande'];
   const morgadalPlan='https://biblat.unam.mx/hevila/EstudiosyfuentesdelarteenMexico/2004/no74/17.pdf#page=7';
   const morgadalReport='https://www.ebooks.esteticas.unam.mx/files/original/fa4ef79da1eaa68e90fdcbdddefd7342.pdf';
   // Figure 4 at 155 dpi, digitized on a 1.6× crop starting at (350, 425).
@@ -251,7 +294,7 @@ function buildTerritoryInventory(){
     const center=ring.reduce(([x,y],[u,v])=>[x+u/ring.length,y+v/ring.length],[0,0]);
     add(name,{kind:'closed',center:fromMorgadal(center),polys:[ring.map(fromMorgadal)],underlay,
       region:true,approx:true,sector:'Morgadal Grande',source:reportPage?morgadalReport+'#page='+reportPage:morgadalPlan,
-      note:'Contorno aproximado transferido de la figura 4. El plano conserva la distribución local; su encaje absoluto parte del croquis regional y queda por confirmar.'});
+      note:'Contorno aproximado transferido de la figura 4. El plano conserva la distribución local; su encaje absoluto parte de la referencia geográfica publicada por Hernández Libreros y queda por confirmar.'});
   }
   for(const [name,page] of [['Casa Roja',66],['Templo Negro',68],['Templo Rojo',67]]){
     add(name,{...records.get('Plataforma C-Sur'),aliasOf:'Plataforma C-Sur',source:morgadalReport+'#page='+page,
@@ -390,8 +433,7 @@ function buildTerritoryInventory(){
     label,ring.map(([x,y])=>[675+x/2,800+y/2]),underlay
   ]));
 
-  const morgadalCommunityStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
-  add('Morgadal Comunidad',{center:[671730.3,2257744],source:morgadalCommunityStudy,
+  add('Morgadal Comunidad',{center:[671730.3,2257744],source:librerosStudy,
     note:'También citado como Morgadal Congregación. Punto de referencia de Hernández Libreros, p. 171. El encaje exacto de la figura 12 sigue pendiente.'});
   // Fig. 12 does not show a scale bar. Use the reported 69.60 m length of
   // building 3 (Hernández Libreros, p. 175), and locate 14 north of 1.
