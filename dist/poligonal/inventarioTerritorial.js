@@ -902,6 +902,16 @@ function buildTerritoryInventory(){
     add(name,{underlay:true,sector:'Entorno de la Gran Greca',source:librerosStudy,
       note:note+' Plaza identificada en la tabla 4. Contorno interpretado entre las huellas vecinas cotejadas con el croquis de Lira López.'});
   }
+  const centralPlaza='Plaza Central de El Tajín';
+  coreShape(centralPlaza,[[426,409],[467,390],[509,404],[555,441],[529,491],
+    [518,486],[479,476],[444,469],[446,440],[423,428]],true);
+  add(centralPlaza,{underlay:true,sector:'Núcleo monumental',source:librerosStudy,
+    note:'Plaza junto a los edificios 3, 4, 22 y 23, con el Juego de Pelota Norte en su interior. El contorno sigue de manera aproximada las huellas de la figura 1 y los límites descritos en la tabla 4.'});
+
+  const westArroyoBasement='Basamento aislado al poniente de la Plaza del Arroyo';
+  coreShape(westArroyoBasement,[[409,1090],[424,1093],[418,1116],[405,1112]].map(fitLira),true);
+  add(westArroyoBasement,{sector:'Poniente de la Plaza del Arroyo',source:liraPlan,
+    note:'Rasgo rectangular aislado junto a la barranca occidental en el croquis de Lira López. Rótulo, contorno y emplazamiento aproximados; función y alzado por comprobar.'});
   const grecaSource='https://lugares.inah.gob.mx/es/pagina-de-elemento/2264';
   const grecaMonograph='https://riunet.upv.es/server/api/core/bitstreams/fe4edafc-13f7-4326-905d-eca74a90bb98/content#page=134';
   const grecaInterior=[
