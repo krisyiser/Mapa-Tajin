@@ -117,6 +117,16 @@ function buildTerritoryInventory(){
     add(name,{sector:'Tajín Chico',source:chicoPlan,
       note:'Contorno de la figura 29 con ajuste aproximado. La posición precisa, los límites conservados y el alzado siguen por comprobar.'});
   }
+  for(const [name,ring,note] of [
+    ['Plataforma de los edificios M, N, O, P y R',[[334,933],[386,883],[499,966],[501,976],[459,1029],[349,945]],
+      'La figura 29 dibuja una plataforma común bajo los cinco recintos, con un borde escalonado hacia la plaza.'],
+    ['Terraza de los edificios I y J',[[226,973],[330,1070],[288,1134],[404,1240],[471,1170],[479,1180],[405,1254],[277,1135],[314,1081],[210,991]],
+      'Tramo del borde de la terraza que gira alrededor de los edificios I y J y pasa junto al Edificio K. La figura muestra el borde y su talud en planta.']
+  ]){
+    coreShape(name,ring.map(fitFig29),true);
+    add(name,{underlay:true,sector:'Tajín Chico',source:chicoPlan,
+      note:note+' El perímetro y su encaje en la maqueta son aproximados. La altura y el estado de conservación requieren cotejo de campo.'});
+  }
   const chicoPlazaStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
   for(const [letter,ring,note] of [
     ['A',[[450,207],[465,188],[489,194],[503,211],[497,219],[475,223]],
