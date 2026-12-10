@@ -227,6 +227,18 @@ function buildTerritoryInventory(){
       sector:'Conjunto de las Columnas',source:plan40,
       note:'Alineación de mampostería representada en la figura 21. El trazo sigue la orientación y la separación relativa de los muros excavados. Encaje y cota de representación aproximados; altura del muro sin verificar.'});
   }
+  // The documented lengths are applied along the east-west axes of
+  // the two shaded bands in figure 21, relative to the central wall.
+  for(const [name,north,west,length,width,note] of [
+    ['Edificio 40 · Ducto Norte',2.5,-7.5,16,.39,'Ducto 1 en la figura 21. La memoria registra hasta 16 m de largo y sus extremos quedan bajo las alfardas.'],
+    ['Edificio 40 · Ducto Sur',-2.1,-4.2,12,.4,'Ducto 2 en la figura 21. El recorrido de unos 12 m se relaciona con la cámara T-U6. El ancho se representa de forma esquemática.']
+  ]){
+    const ring=[[west,north-width/2],[west+length,north-width/2],
+      [west+length,north+width/2],[west,north+width/2]];
+    coreShape(name,ring.map(fitPlan40),true);
+    add(name,{sector:'Conjunto de las Columnas',source:plan40,
+      note:note+' Conducto enterrado. Su ubicación en planta es aproximada y la profundidad queda por verificar.'});
+  }
   for(const name of ['T-K3','T-J1','T-J8','T-U6']){
     add(name,{areaOf:'Edificio 40'});
   }
@@ -514,6 +526,20 @@ function buildTerritoryInventory(){
     add('Edificio 42 · Aposento norte '+label,{areaOf:'Edificio 42 · Muro norte del Patio Hundido',
       sector:'Conjunto de las Columnas',kind:'closed',source:chambers42Study,
       note:'Uno de los tres accesos reconocidos en el costado norte. La mayor parte de los muros se perdió. La ficha indica el lado del patio; el perímetro individual queda pendiente.'});
+  }
+
+  // Use the labeled inventory in note 13; it distinguishes three
+  // western, two northern and three southern ducts.
+  for(const [side,letters,areaOf] of [
+    ['poniente','ABC','Pórtico Poniente del 42'],
+    ['norte','DE','Edificio 42 · Muro norte del Patio Hundido'],
+    ['sur','FGH','Edificio 42 · Muro sur del Patio Hundido']
+  ]){
+    for(const letter of letters){
+      add('Edificio 42 · Ducto '+letter,{sector:'Conjunto de las Columnas',kind:'closed',areaOf,
+        source:columnsPlan.replace('#page=67','#page=88'),
+        note:'Conducto bajo los aposentos del costado '+side+', identificado en la nota 13. Queda pendiente cotejar su boca y recorrido individual con una planta rotulada.'});
+    }
   }
 
   const columnSurvey='https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2';
