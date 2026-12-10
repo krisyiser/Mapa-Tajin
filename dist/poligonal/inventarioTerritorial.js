@@ -1296,12 +1296,22 @@ function buildTerritoryInventory(){
     ['Plaza Oeste de El Tajín',[[375,600],[418,604],[416,632],[406,663],[363,674],[344,652],[341,621]],
       'Entorno de la Plaza del Arroyo','Espacio entre los edificios 6, 8, 13, 16, 20 y 21, al noroeste de la Plaza del Arroyo.'],
     ['Plaza del Edificio 3',[[437,512],[473,517],[460,550],[453,574],[438,578],[422,575],[430,557]],
-      'Núcleo monumental','Espacio entre los edificios 3, 5, 6, 13, 14 y 15. El inventario describe TU37 como adoratorio interior; su huella individual sigue pendiente.']
+      'Núcleo monumental','Espacio entre los edificios 3, 5, 6, 13, 14 y 15. El inventario describe TU37 como adoratorio interior.'],
+    ['Plaza Centro Oeste de El Tajín',[[285,461],[312,452],[346,453],[352,470],[349,488],[326,484],[319,480],[291,479]],
+      'Poniente de la plaza de los Nichos','Espacio entre la Pirámide de los Nichos, el Edificio 12, el flanco TU40 y el muro de contención.'],
+    ['Plaza Centro Noroeste de El Tajín',[[499,512],[522,516],[531,551],[536,571],[522,604],[504,601],[489,579],[487,561]],
+      'Núcleo monumental','Espacio entre los edificios 15, 17, 22 y 23 según la clasificación de Hernández Libreros.']
   ]){
     coreShape(name,ring,true);
     add(name,{underlay:true,sector,source:librerosStudy,
       note:note+' El trazo interpreta el espacio libre entre las huellas de la maqueta a partir de las descripciones de la tabla 4.'});
   }
+  add('TU37 · Adoratorio de la Plaza del Edificio 3',{areaOf:'Vestigio junto al Edificio 5',kind:'closed',
+    sector:'Núcleo monumental',source:librerosStudy,
+    note:'Adoratorio A1 en la figura 77, frente al Edificio 3. El vestigio junto al Edificio 5 queda dentro de la plaza y es una huella candidata. Su contorno visible es menor que los 15 × 11 m publicados y la equivalencia queda pendiente de verificar.'});
+  add('TU44 · Adoratorio de la Plaza Centro Oeste',{areaOf:'Plaza Centro Oeste de El Tajín',kind:'closed',
+    sector:'Poniente de la plaza de los Nichos',source:librerosStudy,
+    note:'Adoratorio central de 11 × 9 m citado en la tabla 4. Su ficha indica la plaza; falta comprobar cuál vestigio corresponde al adoratorio.'});
 
   const westArroyoBasement='Basamento aislado al poniente de la Plaza del Arroyo';
   coreShape(westArroyoBasement,[[409,1090],[424,1093],[418,1116],[405,1112]].map(fitLira),true);
