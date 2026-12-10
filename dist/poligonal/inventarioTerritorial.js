@@ -828,11 +828,23 @@ function buildTerritoryInventory(){
       note:note+' El marcador indica una proyección orientativa sobre la maqueta. El vestigio es subterráneo y su cota queda pendiente.'});
   }
 
+  // Fig. 114: chamber interior, about 2.5 by 1.3 m. Fig. 112:
+  // surviving eastern stair run principally between grid columns R and X.
+  for(const [name,ring,page,note] of [
+    ['T-M50',rect(717,676,1.3*58,2.5*58),196,'Huella interior de la cámara, de unos 2.50 por 1.30 m, según la figura 114.'],
+    ['T-M50 · Escalera oriental',[[653,385],[725,385],[725,66],[653,66]],195,
+      'Franja de peldaños y vestigios de la escalera oriental, leída en la figura 112. La excavación documentó desplazamientos del relleno y daños en los peldaños.']
+  ]){
+    coreShape(name,ring.map(fitSouthExcavation),true);
+    add(name,{surfaceRise:columns[4].rise,sector:'Edificio 41 · Conjunto de las Columnas',
+      source:excavation41(page),note:note+' Vestigio subterráneo proyectado sobre la maqueta. Su encaje es aproximado y el dibujo no representa la profundidad.'});
+  }
+
   // The early chamber underlies T-M50 and its walls were reused as
   // foundations. Both phases share the same plan reference point.
   add('T-L51',{center:records.get('T-M50').center,approx:true,kind:'closed',surfaceRise:columns[4].rise,
     sector:'Edificio 41 · Conjunto de las Columnas',source:excavation41(220),
-    note:'Tumba de la Bóveda, debajo de T-M50. Su piso se documentó unos 60 cm por debajo del piso de la fase del Gran Gobernante. Se conserva el arranque de los muros reutilizados como cimientos y se recuperaron fragmentos de la bóveda. Comparte un marcador aproximado en planta con T-M50; falta delimitar su extensión propia.'});
+    note:'Tumba de la Bóveda, debajo de T-M50. Su piso se documentó unos 60 cm por debajo del piso de la fase del Gran Gobernante. Se conserva el arranque de los muros reutilizados como cimientos y se recuperaron fragmentos de la bóveda. Su marcador aproxima el centro de la huella de T-M50; falta delimitar su extensión propia.'});
 
   for(const [name,center] of Object.entries(regionalSites)){
     const row=historicSectors.find(item=>item.sitio===name);
