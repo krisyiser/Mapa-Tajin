@@ -495,7 +495,7 @@ function buildTerritoryInventory(){
   add('Plataformas accesorias',{center:territoryFromCore(alignColumns([[296,519]])[0]),
     approx:true,source:palatialStudy,note:'Se documentan cinco basamentos en el borde poniente. Sus huellas se dedujeron del relieve; cuatro conservan rótulos provisionales hasta cotejar sus claves en el levantamiento de 2018.'});
   add('Cuartos sepultados frente a las plataformas accesorias',{
-    sector:'Conjunto de las Columnas',kind:'closed',source:palatialStudy,catalogOnly:true,
+    sector:'Conjunto de las Columnas',kind:'closed',source:palatialStudy,catalogOnly:true,areaOf:'Plataformas accesorias',
     note:'El capítulo 7 documenta cuartos frente a los basamentos del poniente, sepultados al elevarse la plaza. Falta un plano que permita situarlos y distinguirlos individualmente.'});
 
   const templePlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=190';
@@ -515,6 +515,8 @@ function buildTerritoryInventory(){
       'Trazo del recinto norte según el dibujo reconstructivo de la figura 110. El contorno completo se interpreta a partir de esa lámina.',templePlan,false],
     ['Templo Sur del 41',[[579,301],[637,301],[637,312],[584,312],[584,353],[701,353],[701,312],[647,312],[647,301],[705,301],[705,359],[579,359]],
       'Trazo del recinto sur según la figura 110. La planta de excavación de la figura 125 distingue dos etapas y documenta el muro oriente y vestigios interiores en el área excavada.',southTempleExcavation,false],
+    ['Pórtico oriente del Templo Sur del 41',[[578,260],[705,260],[705,299],[578,299]],
+      'El informe documenta un pórtico orientado al este, de unos 45 m², junto a un recinto de unos 12 × 4 m. La planta lo sitúa en la franja anterior del recinto; los bordes se estimaron ajustando esa superficie a la figura 110.',templePlan.replace('#page=190','#page=191'),true],
     ['Plataforma central del Edificio 41',[[516,289],[568,289],[557,301],[557,374],[528,374],[528,301]],
       'Trazo del tercer basamento indicado entre ambos recintos en la figura 110.',templePlan,false]
   ];
@@ -522,6 +524,17 @@ function buildTerritoryInventory(){
     coreShape(name,ring.map(templeOnSummit),true);
     add(name,{sector:'Conjunto de las Columnas',source,underlay,surfaceRise:columns[4].rise,
       note:note+' El encaje sobre el Edificio 41 es aproximado. La huella se dibuja sin altura propia.'});
+  }
+
+  for(const [label,note] of [
+    ['Muro oriente','Tramo excavado y parcialmente consolidado. Se documentaron el talud y restos del tablero con nichos y cruces.'],
+    ['Estructura I','Vestigio dibujado junto al muro oriente en la planta de excavación.'],
+    ['Subestructura II','Vestigio interior distinguido en la planta de la segunda etapa.'],
+    ['Subestructura III','Vestigio dibujado en el sector de la operación L46.']
+  ]){
+    add(label+' · Templo Sur del 41',{areaOf:'Templo Sur del 41',sector:'Conjunto de las Columnas',
+      kind:'closed',source:southTempleExcavation,note:note+
+        ' La figura 125 permite situarlo dentro de la excavación. Falta un control común con la planta general para fijar su trazo en la maqueta.'});
   }
 
   for(const [name,center] of Object.entries(regionalSites)){
