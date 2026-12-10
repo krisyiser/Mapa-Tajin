@@ -1337,7 +1337,7 @@ function buildTerritoryInventory(){
   }
   for(const [west,east,key,description] of [
     [13,14,'JP3','Cancha de unos 36 × 10 m según la tabla 4, con el Edificio 16 en el extremo sur.'],
-    [17,27,'JP2','Cancha de unos 67 × 6 m según la tabla 4, entre los basamentos paralelos al noreste del Grupo del Arroyo.']
+    [17,27,'JP2','Cancha de unos 67 × 6 m según la tabla 4, entre los basamentos paralelos al noreste del Grupo del Arroyo. El estudio cerámico también denomina el conjunto 17–27–26.']
   ]){
     const footprints=[west,east].map(number=>{
       const building=sites.find(site=>site.name==='Edificio '+number);
@@ -1348,6 +1348,32 @@ function buildTerritoryInventory(){
     add(name,{underlay:true,sector:'Entorno de la Plaza del Arroyo',source:librerosStudy,
       note:'Clave '+key+' en Hernández Libreros. '+description+
         ' La huella sigue el tramo común de los flancos de la maqueta; los extremos y las dimensiones completas quedan pendientes de cotejo.'});
+  }
+  const ballcourtSector='Juegos de pelota del núcleo de El Tajín';
+  for(const [key,target,note] of [
+    ['JP Norte','Juego de Pelota Norte','Identificado por los flancos 24 y 25.'],
+    ['JP Sur','Juego de Pelota Sur','Identificado por los flancos 5 y 6.'],
+    ['JP1','Juego de Pelota 34–35','La tabla usa las claves 34a y 35a para los dos flancos.'],
+    ['JP2','Juego de Pelota 17–27','La tabla identifica los edificios 17 y 27.'],
+    ['JP3','Juego de Pelota 13–14','La tabla identifica los edificios 13 y 14.'],
+    ['JP4','Juego de Pelota 7–8','La tabla identifica los edificios 7 y 8. Las medidas publicadas difieren de las del estudio usado para la maqueta.'],
+    ['JP8','Juego de Pelota 30–31 bis','Identificado por los dos flancos bis, distintos del par 30–31.'],
+    ['JP9','Juego de Pelota 82–83','La tabla publica unos 80 × 7 m. La huella actual se limita al tramo común de los flancos dibujados.'],
+    ['Gran Juego de Pelota','Juego de Pelota 30–31','Nombre aplicado al par 30–31 en la tabla 4.']
+  ]){
+    const entry=records.get(target);
+    add(key+' · El Tajín',{...entry,aliasOf:target,sector:ballcourtSector,source:librerosStudy,
+      note:'Corresponde a '+target+' en la maqueta. '+note});
+  }
+  for(const [key,flanks,areaOf] of [
+    ['JP5','TU39 y TU40'],['JP6','TU34 y TU35'],
+    ['JP7','TU32 y TU33','Cancha interior oriente de la Gran Greca'],
+    ['JP10','TU4 y TU5'],['JP11','TU17 y TU45']
+  ]){
+    add(key+' · El Tajín',{kind:'closed',areaOf,sector:ballcourtSector,source:librerosStudy,
+      note:'Cancha documentada entre '+flanks+'. '+(areaOf?
+        'Se indica la cancha candidata en el recinto. Queda pendiente confirmar la equivalencia.':
+        'Falta una planta rotulada para identificar los dos flancos y ubicar el corredor.')});
   }
 
   const uvPlans='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf';
