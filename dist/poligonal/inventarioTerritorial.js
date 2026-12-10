@@ -543,6 +543,24 @@ function buildTerritoryInventory(){
   }
 
   const excavation42=columnsPlan.replace('#page=67','#page=75');
+  // Approximate local axis at the stair foot identified by EP8A–B.
+  // The southern flight uses the reported width and mean tread depth.
+  const fitWest42=([run,offset])=>alignColumns([
+    [613+6.12*(.99*run+.14*offset),466+6.12*(-.14*run+.99*offset)]
+  ])[0];
+  for(const [label,offset,width,note] of [
+    ['sur',0,2.5,'El informe registra 2.5 m de ancho y 32 escalones, con huellas de 22 a 25 cm. El desarrollo en planta se estimó en 7.5 m.'],
+    ['norte',-4.2,2.5,'El informe confirma este ramal, separado del sur por un talud. Su ancho y desarrollo se dibujan por aproximación con el tramo sur.']
+  ]){
+    const name='Edificio 42 · Ramal '+label+' de la escalinata poniente';
+    const ring=[[0,offset-width/2],[7.5,offset-width/2],[7.5,offset+width/2],[0,offset+width/2]];
+    coreShape(name,ring.map(fitWest42),true);
+    add(name,{sector:'Conjunto de las Columnas',source:excavation42,
+      note:note+' La huella aproxima el emplazamiento a partir del levantamiento general y del sector EP8. No se reconstruyen los peldaños.'});
+  }
+  add('Edificio 42 · Escalinata del Pórtico Oriente',{areaOf:'Pórtico Oriente del 42',kind:'closed',
+    sector:'Conjunto de las Columnas',source:columnsPlan.replace('#page=67','#page=82'),
+    note:'Escalinata con alfardas en la fachada oriental del pórtico. La publicación señala discrepancias sobre su posición central o descentrada. Su perímetro queda pendiente.'});
   // Positions refer to the sectors described in the report, registered
   // against the west façade of the Santiago survey. They are not grid corners.
   for(const [code,position,note] of [
