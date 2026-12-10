@@ -267,10 +267,10 @@ function buildTerritoryInventory(){
   function traceUV(site,page,anchor,scale,features){
     const [e,n]=records.get(site).center;
     const convert=([x,y])=>[e-(y-anchor[1])*scale,n-(x-anchor[0])*scale];
-    for(const [label,ring,underlay] of features){
+    for(const [label,ring,underlay,kind='closed'] of features){
       const center=ring.reduce(([x,y],[u,v])=>[x+u/ring.length,y+v/ring.length],[0,0]);
       const name=site+' · '+(typeof label==='number'?'Edificio '+label:label);
-      add(name,{center:convert(center),polys:[ring.map(convert)],sector:site,region:true,kind:'closed',approx:true,underlay,
+      add(name,{center:convert(center),polys:[ring.map(convert)],sector:site,region:true,kind,approx:true,underlay,
         source:uvPlans+'#page='+page,note:'Trazo orientativo del plano publicado. El encaje absoluto y los bordes en campo quedan por comprobar.'});
     }
   }
@@ -343,6 +343,63 @@ function buildTerritoryInventory(){
   traceUV('Serafín',35,[900,1120],100/105,serafinFeatures.map(([label,ring,underlay])=>[
     label,ring.map(([x,y])=>[675+x/2,800+y/2]),underlay
   ]));
+
+  const morgadalCommunityStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
+  add('Morgadal Comunidad',{center:[671730.3,2257744],source:morgadalCommunityStudy,
+    note:'También citado como Morgadal Congregación. Punto de referencia de Hernández Libreros, p. 171. El encaje exacto de la figura 12 sigue pendiente.'});
+  // Fig. 12 does not show a scale bar. Use the reported 69.60 m length of
+  // building 3 (Hernández Libreros, p. 175), and locate 14 north of 1.
+  traceUV('Morgadal Comunidad',33,[823,602],69.6/315,[
+    [1,[[1117,661],[1231,705],[1177,836],[1059,792]]],
+    [2,[[843,783],[1038,836],[1021,889],[828,837]],false,'house'],
+    [3,[[834,450],[1138,537],[1122,586],[818,502]],false,'house'],
+    [4,[[1043,367],[1114,394],[1085,457],[1017,428]]],
+    [5,[[961,351],[1035,380],[999,449],[931,421]]],
+    [6,[[910,428],[992,455],[980,485],[899,456]]],
+    [7,[[856,327],[937,363],[909,414],[831,378]]],
+    [8,[[817,387],[846,397],[824,454],[794,442]]],
+    [9,[[757,760],[819,775],[807,827],[742,813]]],
+    [10,[[655,679],[733,724],[695,788],[617,742]]],
+    [11,[[528,565],[600,605],[540,708],[466,671]]],
+    [12,[[616,477],[664,500],[617,585],[569,562]]],
+    [13,[[675,381],[732,408],[689,490],[632,461]]],
+    [14,[[417,486],[497,539],[449,610],[369,560]]],
+    ['Basamento sin clave legible junto al Edificio 13',[[709,304],[771,331],[745,381],[685,354]]],
+    ['Plaza Central',[[655,568],[802,492],[1114,585],[1060,759],[825,811],[730,724]],true],
+    ['Plaza entre los edificios 3, 4, 5 y 6',[[985,452],[1041,433],[1104,450],[1128,530],[984,490]],true],
+    ['Plaza entre los edificios 3, 6, 7 y 8',[[838,397],[902,412],[899,449],[872,461],[825,448]],true]
+  ]);
+  for(const name of ['Edificio 2','Edificio 3']){
+    add('Morgadal Comunidad · '+name,{note:'Posible uso habitacional según Jiménez Lara. Huella tomada de la figura 12. Escala y emplazamiento aproximados.'});
+  }
+
+  const minorVestiges=[
+    ['San Lorenzo',29,[568,1360],25/66,[
+      [352,1165,6,10],[369,1155,7,5],[369,1178,5,10],[353,1192,5,12],
+      [337,1315,4,8],[340,1348,4,9],[340,1552,4,8],[356,1569,9,6],[377,1551,9,6],
+      [865,1123,4,8],[854,1142,4,9],[872,1144,4,7],[868,1165,4,8],[883,1200,4,9],[894,1254,4,9],[896,1278,5,9]]],
+    ['Tlahuanapa',31,[500,590],.33,[
+      [819,531,10,12],[805,574,8,10]]],
+    ['Tajín Congregación',28,[837,1027],50/106,[
+      [772,701,8,3],[801,722,7,4],[585,877,12,8],[571,910,18,14],[544,954,6,11],[522,1162,31,24],[544,1210,26,22]]],
+    ['Serafín',35,[900,1120],100/105,[
+      [546,1066,10,14],[553,1120,10,12],[577,1218,12,10],[613,1230,13,11],[595,1261,10,13],
+      [685,1174,12,20],[723,1104,8,8],[738,1204,10,10],[724,1216,9,10],[790,1222,9,7],
+      [629,1478,15,8],[594,1513,8,14],[658,1514,19,10],[611,1553,15,12],[656,1568,14,14],
+      [696,1544,15,9],[670,1660,17,11],[665,1714,25,18],[735,1712,20,13],[778,1733,14,8],
+      [987,1671,10,10],[973,1704,12,10],[1032,1682,16,12],[1018,1721,11,16],[1039,1768,11,13]]]
+  ];
+  for(const [site,page,anchor,scale,vestiges] of minorVestiges){
+    traceUV(site,page,anchor,scale,vestiges.map(([x,y,rx,ry],i)=>[
+      'Vestigio menor '+(i+1),Array.from({length:8},(_,k)=>{
+        const theta=k*Math.PI/4;
+        return [x+rx*Math.cos(theta),y+ry*Math.sin(theta)];
+      })
+    ]));
+    for(let i=1;i<=vestiges.length;i++){
+      add(site+' · Vestigio menor '+i,{note:'Rasgo menor dibujado en el plano histórico. Rótulo de inventario provisional; función habitacional y perímetro sin confirmar.'});
+    }
+  }
 
   const coatzintlaReport='https://proyectos2020.inah.gob.mx/Proyectos/data/avancesAdjuntos/23084_Realizado.pdf';
   const corralillosStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
