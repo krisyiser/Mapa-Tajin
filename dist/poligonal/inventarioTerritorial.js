@@ -389,6 +389,43 @@ function buildTerritoryInventory(){
     add(name,{...records.get('Plataforma C-Sur'),aliasOf:'Plataforma C-Sur',source:morgadalReport+'#page='+page,
       note:'Etapa de la Plataforma C-Sur documentada en la excavación. El mapa enfoca la terraza aproximada que la contiene.'});
   }
+  const lidarStudy='https://www.academia.edu/7830900/Conferencia_Identificaci%C3%B3n_y_An%C3%A1lisis_de_las_Unidades_Habitacionales_de_%C3%89lite_de_El_Taj%C3%ADn_Ver_a_trav%C3%A9s_de_LiDAR_y_el_SIG';
+  // Direction and distance in the 2014 summaries give references for
+  // the hills as a whole. They do not locate their components.
+  const [columnsX,columnsY]=sites.find(site=>site.name==='Conjunto de las Columnas').center;
+  const [arroyoX,arroyoY]=sites.find(site=>site.name==='Plaza del Arroyo').center;
+  const southeastOffset=355/Math.sqrt(2);
+  const habitationHills=[
+    [1,[columnsX-224,columnsY],'224 m al poniente del Conjunto de las Columnas.',[
+      ['Conjunto de la cota 183','Tres estructuras, dos sobre basamentos.'],
+      ['Conjunto de la cota 172','Tres estructuras. Dos comparten un basamento rectangular.'],
+      ['Conjunto del patio hundido','Dos estructuras sobre un basamento conforman el patio. El estudio relaciona con el conjunto una tercera estructura a la cota 170.'],
+      ['Estructura aislada de la cota 163','Construcción menor aislada.']]],
+    [2,[arroyoX+128,arroyoY],'128 m al este de la Plaza del Arroyo. El resumen reporta 55 estructuras y cuatro espacios de cultivo.',[
+      ['Conjunto de la cota 165','Cinco estructuras, entre ellas una asociada a un basamento en L.'],
+      ['Conjunto de las cotas 142 a 160','Grupo de 45 estructuras que incluye dos plazas y un juego de pelota.'],
+      ['Terrazas y vestigios de las cotas 126 a 130','Terrazas y construcciones menores aisladas según el resumen.']]],
+    [3,[arroyoX+128+423,arroyoY],'423 m al este del Cerro Habitacional 2. El resumen reporta 19 estructuras.',[
+      ['Conjunto de la cota 151','Dos estructuras sobre un basamento.'],
+      ['Conjunto de las cotas 165,5 y 166','Cuatro estructuras en dos niveles, con terrazas al noreste.'],
+      ['Conjunto de la cota 161','Dos estructuras, una sobre un basamento en L.'],
+      ['Vestigios aislados','Construcciones descritas en las cotas 142, 143, 152 y 158.']]],
+    [4,[arroyoX+southeastOffset,arroyoY+southeastOffset],'355 m al sureste de la Plaza del Arroyo. El resumen reporta 25 estructuras.',[
+      ['Conjunto de la cota 152','Dos estructuras sobre un basamento.'],
+      ['Conjunto de la cota 152,5','Grupo de 14 estructuras que incluye una cancha.'],
+      ['Conjunto de la cota 150','Tres estructuras menores.'],
+      ['Basamento y terrazas de la cota 135','Estructura sobre basamento asociada a terrazas.'],
+      ['Estructura aislada de la cota 132','Construcción aislada sobre un basamento.']]]
+  ];
+  for(const [number,center,description,components] of habitationHills){
+    const name='Cerro Habitacional '+number;
+    add(name,{center:territoryFromCore(center),kind:'closed',approx:true,source:lidarStudy,
+      note:'Marcador orientativo del conjunto. '+description+' Los límites y las huellas individuales requieren la cartografía del levantamiento.'});
+    for(const [label,note] of components){
+      add(name+' · '+label,{areaOf:name,sector:name,source:lidarStudy,note});
+    }
+  }
+
   const krotserFigure='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143';
   // Fit figure 3.4 to eight known footprints in the core. The simplified
   // historical drawing has local distortion and the fit extrapolates outside it.
