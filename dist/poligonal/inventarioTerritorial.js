@@ -407,6 +407,20 @@ function buildTerritoryInventory(){
   }
 
   const columnSurvey='https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2';
+  const plazaColumns='Plaza de las Columnas';
+  // Open surface read against the grid ticks of Santiago's figure 1.
+  const plazaColumnRim=[[153,647],[206,548],[239,390],[251,366],[319,384],[306,445],
+    [308,520],[349,577],[323,625],[313,688],[290,690],[233,664]];
+  coreShape(plazaColumns,plazaColumnRim.map(([x,y])=>alignColumns([[116+(x-119)*2.604,56+(y-327)*2.604]])[0]),true);
+  add(plazaColumns,{underlay:true,sector:'Conjunto de las Columnas',source:chicoPlazaStudy,
+    note:'Explanada en L descrita en la tabla 4. El borde aproxima la superficie abierta de la figura 1 del levantamiento de Diego de Santiago (2019). Queda por verificar la correspondencia de las claves TC11 a TC18 con las huellas del perímetro.'});
+  for(const [name,areaOf] of [
+    ...Array.from({length:8},(_,i)=>['TC'+(i+11),plazaColumns]),
+    ['6A','Plaza Tajín Chico A'],['TC7','Plaza Tajín Chico A'],['TC20','Plaza Tajín Chico B']
+  ]){
+    add(name,{areaOf,sector:'Tajín Chico y Conjunto de las Columnas',kind:'closed',
+      source:chicoPlazaStudy,note:'Clave citada en la tabla 4. Se indica la plaza relacionada mientras se comprueba qué huella corresponde a la clave.'});
+  }
   const palatialStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
   // Closed contour groups along the west edge of the Santiago 2019 survey.
   const westPlatforms=[
