@@ -275,6 +275,22 @@ function buildTerritoryInventory(){
       note:note+' El punto proyecta su posición aproximada sobre la maqueta. La cista es subterránea.'});
   }
 
+  // Fig. 21 shows the west stair between the duct ends. The exterior
+  // dimensions of T-U6 come from the excavation description and fig. 54.
+  for(const [name,ring,source,note,atSummit] of [
+    ['Edificio 40 · Escalinata poniente',rect(-8.05,.2,.55,4.1),plan40,
+      'Franja del pie de la escalinata dibujada entre los extremos de los ductos en la figura 21. El ancho del tramo y su encaje son aproximados; falta el perfil completo.',false],
+    ['T-U6',rect(-7.2,-2.1,2.1,1.4),cistas40.replace('#page=177','#page=137'),
+      'Cista de Lázaro, debajo de la alfarda sur de la escalinata poniente. Su huella exterior de 2.10 por 1.40 m se proyecta en superficie con encaje aproximado. La cista es subterránea.',true]
+  ]){
+    coreShape(name,ring.map(fitPlan40),true);
+    add(name,{sector:'Edificio 40 · Conjunto de las Columnas',source,note,
+      surfaceRise:atSummit?columns[3].rise:0});
+  }
+  add('O-T6',{center:territoryFromCore(fitPlan40([-8.65,-2.1])),approx:true,kind:'closed',
+    areaOf:'Edificio 40 · Escalinata poniente',sector:'Edificio 40 · Conjunto de las Columnas',
+    source:plan40,note:'Ofrenda Roja, documentada al pie de la escalinata frente a la cista T-U6. El punto sitúa el sector del hallazgo de forma aproximada.'});
+
   const jaguarChamber='O-M4 · Cámara del Muro Central';
   const jaguarDuct='T-K3 · Ducto hacia O-M4';
   const jaguarChamberSource=cistas40.replace('#page=177','#page=183');
