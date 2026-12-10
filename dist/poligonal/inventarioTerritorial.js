@@ -92,17 +92,32 @@ function buildTerritoryInventory(){
     note:'Marcador del sector de los edificios 11 y 11 bis, identificados en la figura 3.4. Los límites y la orientación de la cancha quedan por confirmar.'});
 
   const westPlan='https://www.ebooks.esteticas.unam.mx/files/original/fa4ef79da1eaa68e90fdcbdddefd7342.pdf#page=127';
-  for(const [name,note] of [
-    ['Co11','Basamento en el extremo oriental del detalle ampliado.'],
-    ['Co12','Basamento al sur de Co21 y al poniente de Co11.'],
-    ['Co14','Basamento que cierra el norte de la plaza. La lámina marca la excavación EP1.'],
-    ['Co21','Basamento alargado en el lado oriental del corredor de la cancha.'],
-    ['Co23','Flanco poniente de la cancha. La lámina marca la excavación EP1B.'],
-    ['Gran Plataforma','Soporte del conjunto ampliado en la lámina.'],
-    ['Cancha del Cerro del Oeste','Corredor entre Co23 y el flanco oriental.']
-  ]){
-    add(name,{source:westPlan,note:note+' La planta de la página 127 permite localizarlo en el plano del cerro. Falta registrar el plano en la cuadrícula de la maqueta.'});
+  // Página 127 renderizada a 130 ppp. Los extremos de las dos líneas guía
+  // del recuadro vinculan la ampliación con la planta general.
+  const insetToHill=([x,y])=>{
+    const u=x-396,v=y-805;
+    return [638+.2923*u+.0365*v,872-.0365*u+.2923*v];
+  };
+  // Planta general → levantamiento de Krotser → cuadrícula métrica del mapa.
+  const hillToCore=([x,y])=>{
+    const u=.59728*x-.05552*y-133.44286;
+    const v=.05552*x+.59728*y+24.72156;
+    return [1.69637*u+.01437*v-204.08393,-.01437*u+1.69637*v-265.81438];
+  };
+  const westInset=[
+    ['Co11',[[350,882],[394,893],[367,1010],[322,999]],'Basamento oriental del recuadro.'],
+    ['Co12',[[275,941],[314,950],[303,993],[266,984]],'Basamento al sur de Co21.'],
+    ['Co14',[[224,768],[396,805],[381,879],[209,842]],'Basamento del lado norte. La lámina sitúa aquí el sondeo EP1.'],
+    ['Co21',[[245,860],[261,864],[238,961],[222,958]],'Basamento alargado en el lado oriental del corredor.'],
+    ['Co23',[[200,849],[236,857],[206,981],[172,972]],'Flanco poniente de la cancha. La lámina sitúa aquí el sondeo EP1B.'],
+    ['Cancha del Cerro del Oeste',[[236,857],[245,860],[222,958],[213,956]],'Corredor entre Co23 y el flanco oriental. Incluye el espacio de juego.']
+  ];
+  for(const [name,ring,note] of westInset){
+    coreShape(name,ring.map(insetToHill).map(hillToCore),true);
+    add(name,{source:westPlan,note:note+' Huella transferida de la ampliación. La vegetación impide verificar sus bordes en la ortofoto.'});
   }
+  coreShape('Gran Plataforma',[[576,869],[638,872],[638,933],[615,943],[581,945],[554,939],[557,917]].map(hillToCore),true);
+  add('Gran Plataforma',{underlay:true,source:westPlan,note:'Contorno interpretado de la terraza que sostiene el conjunto. Se cotejó la posición de la loma con el relieve y la cubierta vegetal con la ortofoto. El borde y el alzado quedan por verificar.'});
 
   const wall=northTerraces.filter(part=>part.kind==='north-retaining');
   add('Muro de contención',{center:territoryFromCore([426,393]),approx:true,source:'https://lugares.inah.gob.mx/es/node/6134',
