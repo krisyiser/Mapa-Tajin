@@ -353,6 +353,23 @@ function buildTerritoryInventory(){
       note:'Trazo del extremo noroccidental de la planta general, p. 127. Identificación provisional; contorno y encaje geográfico aproximados.'});
   }
 
+  const co14Plaza='Plaza de Co14';
+  coreShape(co14Plaza,[[285,860],[346,873],[350,881],[334,943],[313,939],[301,935],[286,932],[276,931]].map(insetToHill).map(hillToCore),true);
+  add(co14Plaza,{underlay:true,sector:'Cerro del Oeste',source:westPlan,
+    note:'Espacio abierto frente a la fachada del Co14. El contorno sigue el espacio entre los basamentos del recuadro de la p. 127. Sus bordes y su relación con otras etapas siguen por verificar.'});
+  for(const [name,ring,detail] of [
+    ['Co14 · Sondeo EP1',[[317,821],[346,827],[340,855],[312,850]],
+      'Zona del sondeo indicada en el recuadro. La excavación de Co14 documentó una plataforma anterior bajo el edificio.'],
+    ['Co23 · Sondeo EP1B',[[221,854],[235,858],[231,873],[217,869]],
+      'Sondeo en la esquina noreste del Co23, a nivel de la cancha, según la memoria de excavaciones.']
+  ]){
+    coreShape(name,ring.map(insetToHill).map(hillToCore),true);
+    add(name,{sector:'Cerro del Oeste',source:westPlan,
+      note:detail+' El trazo señala el recuadro de la lámina. Su encaje es aproximado.'});
+  }
+  add('Co14 · Plataforma anterior',{areaOf:'Co14',sector:'Cerro del Oeste',kind:'closed',
+    source:westPlan.replace('#page=127','#page=126'),
+    note:'Subestructura de talud vertical documentada bajo los pisos de Co14. Los cortes comprueban una etapa anterior; falta delimitar la planta completa.'});
   const westHillGroups=[
     ['Inmediaciones de la Gran Plataforma',[
       [[591,841],[599,845],[592,868],[584,865]],
