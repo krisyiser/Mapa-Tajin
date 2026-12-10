@@ -632,15 +632,22 @@ function buildTerritoryInventory(){
       note:note+' El encaje sobre el Edificio 41 es aproximado. La huella se dibuja sin altura propia.'});
   }
 
-  for(const [label,note] of [
-    ['Muro oriente','Tramo excavado y parcialmente consolidado. Se documentaron el talud y restos del tablero con nichos y cruces.'],
-    ['Estructura I','Vestigio dibujado junto al muro oriente en la planta de excavación.'],
-    ['Subestructura II','Vestigio interior distinguido en la planta de la segunda etapa.'],
-    ['Subestructura III','Vestigio dibujado en el sector de la operación L46.']
+  // Common scale and registration for the fragments in figure 125.
+  const fitSouthExcavation=([x,y])=>templeOnSummit([
+    596+(x-506)*11.1/58,351+(y-598)*11.1/58
+  ]);
+  for(const [label,ring,note] of [
+    ['Muro oriente',[[312,119],[417,118],[425,131],[494,128],[512,146],[497,161],[416,148],[320,153]],
+      'Tramo excavado y parcialmente consolidado. Se documentaron el talud y restos del tablero con nichos y cruces.'],
+    ['Estructura I',[[398,150],[473,156],[521,152],[532,174],[515,204],[492,217],[447,200],[417,181]],
+      'Mampostería dibujada junto al muro oriente, hacia el interior del pórtico.'],
+    ['Subestructura II',[[431,283],[448,289],[454,305],[446,327],[450,348],[441,360],[431,351],[433,330],[426,311]],
+      'Vestigio interior distinguido en la planta de la segunda etapa.']
   ]){
-    add(label+' · Templo Sur del 41',{areaOf:'Templo Sur del 41',sector:'Conjunto de las Columnas',
-      kind:'closed',source:southTempleExcavation,note:note+
-        ' La figura 125 permite situarlo dentro de la excavación. Falta un control común con la planta general para fijar su trazo en la maqueta.'});
+    const name=label+' · Templo Sur del 41';
+    coreShape(name,ring.map(fitSouthExcavation),true);
+    add(name,{sector:'Conjunto de las Columnas',source:southTempleExcavation,surfaceRise:columns[4].rise,
+      note:note+' Trazo parcial leído en la figura 125, con encaje aproximado y sin altura reconstruida.'});
   }
 
   const excavation41=page=>templePlan.replace('#page=190','#page='+page);
@@ -681,10 +688,8 @@ function buildTerritoryInventory(){
   // and rows O–N. Fig. 130 identifies its face in those same rows.
   const earlySouthWall='Subestructura III · Templo Sur del 41';
   const earlyWallTrace=[[499,551],[514,553],[523,572],[524,618],[510,640],[491,644],[488,625],[494,599],[490,575]];
-  coreShape(earlySouthWall,earlyWallTrace.map(([x,y])=>templeOnSummit([
-    596+(x-506)*11.1/58,351+(y-598)*11.1/58
-  ])),true);
-  add(earlySouthWall,{areaOf:null,surfaceRise:columns[4].rise,
+  coreShape(earlySouthWall,earlyWallTrace.map(fitSouthExcavation),true);
+  add(earlySouthWall,{sector:'Conjunto de las Columnas',source:southTempleExcavation,surfaceRise:columns[4].rise,
     note:'Tramo de muro enterrado de la fase 41/TS/III, excavado en el sector L46. La figura 125 delimita el tramo en planta y la 130 muestra sus aplanados, molduras y arranque de cornisa. Su encaje sobre el templo es aproximado y falta el perímetro del cuarto.'});
   add('Subestructura 41/III',{areaOf:earlySouthWall,kind:'closed',sector:'Edificio 41 · Conjunto de las Columnas',
     source:excavation41(206),note:'Etapa temprana del Templo Sur. El tramo excavado en L46 conserva parte de un muro decorado; la relación con el muro de Q46 está documentada, pero el recinto completo sigue sin delimitarse.'});
