@@ -389,6 +389,17 @@ function buildTerritoryInventory(){
       note:'Ubicación general orientativa del sitio en el plano regional.'+
         (row?' Reconocimiento histórico: '+row.estructuras_mayores+' estructuras mayores.':'')});
   }
+  const tlahuanapaRegionalMap='https://tesiunamdocumentos.dgb.unam.mx/ptb2011/enero/0666045/0666045_A1.pdf#page=83';
+  // Read from the symbols and degree ticks on the regional plan and
+  // round to 100 m to reflect the precision of the printed map.
+  for(const [name,center,note] of [
+    ['El Chote · Sitio arqueológico',[674200,2257500],'Símbolo de sitio junto al cauce del corredor.'],
+    ['Agua Dulce · Sitio arqueológico',[678100,2254400],'Símbolo arqueológico junto al Tlahuanapa. El rótulo de la localidad moderna se consulta por separado.'],
+    ['PA8 Rancho El Suspiro',[682300,2256100],'Símbolo junto al tramo donde el Tlahuanapa alcanza el Tecolutla. PA8 es la clave usada en la memoria del proyecto.']
+  ]){
+    add(name,{center,region:true,approx:true,kind:'closed',sector:'Corredor Tlahuanapa',
+      source:tlahuanapaRegionalMap,note:note+' Referencia regional aproximada leída en la cartografía publicada. Faltan plantas individuales.'});
+  }
   const librerosStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
   // Published site references (pp. 122 and 178), converted to UTM 14N.
   // They anchor each plan provisionally, without implying surveyed controls.
