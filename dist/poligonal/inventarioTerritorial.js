@@ -1669,7 +1669,11 @@ function buildTerritoryInventory(){
     ['Plaza Central',[[655,568],[802,492],[1114,585],[1060,759],[825,811],[730,724]],true],
     ['Plaza A',[[985,452],[1041,433],[1104,450],[1128,530],[984,490]],true],
     ['Plaza B',[[838,397],[902,412],[899,449],[872,461],[825,448]],true],
-    ['Plaza C',[[500,508],[562,397],[626,383],[669,401],[631,468],[615,477],[567,561],[530,563]],true]
+    ['Plaza C',[[500,508],[562,397],[626,383],[669,401],[631,468],[615,477],[567,561],[530,563]],true],
+    ['Terraza principal',[[350,467],[430,360],[501,335],[553,338],[636,363],[712,308],[800,351],[853,330],[945,324],[1109,388],[1139,525],[1234,613],[1305,685],[1307,789],[1288,867],[1249,925],[1192,964],[1093,969],[948,982],[819,844],[638,827],[583,767],[503,766],[451,709],[423,634],[365,577]],true],
+    ['Borde de la terraza baja',[[335,808],[405,886],[470,909],[536,913],[620,902],[711,916],[781,945],[846,988],[932,1000],[1017,993],[1098,974],[1168,976],[1240,948],[1260,931],[1248,958],[1174,989],[1101,988],[1024,1007],[931,1013],[838,1001],[765,962],[706,932],[620,918],[534,929],[462,921],[397,900],[335,825]],true],
+    ['Edificio 1 · Plataforma de la cima',[[1134,717],[1172,732],[1156,777],[1117,762]]],
+    ['Edificio 14 · Plataforma de la cima',[[420,530],[453,549],[437,575],[405,555]]]
   ]);
   for(const [letter,flanks] of [['A','3, 4, 5 y 6'],['B','3, 6, 7 y 8'],['C','11, 12, 13 y 14']]){
     add('Morgadal Comunidad · Plaza '+letter,{source:librerosStudy,
@@ -1677,6 +1681,17 @@ function buildTerritoryInventory(){
   }
   add('Morgadal Comunidad · Edificio 15',{source:librerosStudy,
     note:'Identificación provisional del basamento discontinuo junto al Edificio 13. Hernández Libreros (p. 174) sitúa el 15 junto a los edificios 12 y 13 en el borde de la Plaza C. Clave, huella y emplazamiento aproximados.'});
+  add('Morgadal Comunidad · Terraza principal',{
+    note:'Terraza semiantrópica descrita por Jiménez Lara junto a la plaza principal. El perímetro interpreta los quiebres visibles y cierra los tramos sin línea en la figura 12. Emplazamiento y desnivel aproximados.'
+  });
+  add('Morgadal Comunidad · Borde de la terraza baja',{
+    note:'Trazo discontinuo junto al arroyo en la figura 12. Es un candidato a representar el límite de la segunda terraza que menciona Jiménez Lara. Su delimitación y alzado requieren cotejo de campo.'
+  });
+  for(const number of [1,14]){
+    add('Morgadal Comunidad · Edificio '+number+' · Plataforma de la cima',{
+      note:'Contorno interior del basamento identificado por Jiménez Lara como templo. El trazo sigue la figura 12; el encaje es aproximado y el alzado de la cima queda pendiente.'
+    });
+  }
   for(const name of ['Edificio 2','Edificio 3']){
     add('Morgadal Comunidad · '+name,{note:'Posible uso habitacional según Jiménez Lara. Huella tomada de la figura 12. Escala y emplazamiento aproximados.'});
   }
