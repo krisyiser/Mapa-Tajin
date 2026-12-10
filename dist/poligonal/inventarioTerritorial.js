@@ -790,6 +790,23 @@ function buildTerritoryInventory(){
     }
   }
 
+  const krotserExcavation='https://revistas.inah.gob.mx/index.php/anales/article/download/7416/8259#page=21';
+  const nichesCenter=territoryFromCore(sites.find(site=>site.name==='Pirámide de los Nichos').center);
+  // Historic local grid: register station 164 provisionally to the summit.
+  // The transformed E3 lies close to the published target at the corner of 15.
+  const fromKrotserGrid=([east,north])=>[nichesCenter[0]+east-136665.02,nichesCenter[1]+north-84037.07];
+  const aljibeCenter=fromKrotserGrid([136456,83701]);
+  add('Aljibe del Cerro del Oeste · EP20',{center:aljibeCenter,
+    polys:[rect(...aljibeCenter,8,10)],kind:'closed',approx:true,sector:'Cerro del Oeste',source:krotserExcavation,
+    note:'Depósito excavado por medio de la cala EP20. El informe describe una depresión de unos 10 m de norte a sur por 8 m de este a oeste. Se representa su extensión aproximada alrededor del centro de la cala.'});
+  for(const [label,coordinates,note] of [
+    ['Terraza habitacional · EP5',[136898,83400],'Terraza con vestigios domésticos al sureste de la entrada histórica.'],
+    ['Terraza habitacional · EP7',[136460,83675],'Terraza alta en la ladera oriental del Cerro del Oeste.'],
+    ['Terraza habitacional · E2',[136538,83788],'Sector residencial excavado en el Cerro del Oeste.']
+  ]){
+    add(label,{center:fromKrotserGrid(coordinates),kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',
+      source:krotserExcavation,note:note+' El marcador señala la excavación en la cuadrícula histórica. El perímetro de la terraza y las plantas de las viviendas quedan pendientes.'});
+  }
   const krotserFigure='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143';
   // Fit figure 3.4 to eight known footprints in the core. The simplified
   // historical drawing has local distortion and the fit extrapolates outside it.
