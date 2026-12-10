@@ -811,6 +811,20 @@ function buildTerritoryInventory(){
     add(label,{center:fromKrotserGrid(coordinates),kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',
       source:krotserExcavation,note:note+' El marcador señala la excavación en la cuadrícula histórica. La extensión de los restos y su relación con las huellas vecinas quedan pendientes.'});
   }
+  const building15Corner=fromKrotserGrid([136767,84003]);
+  const [cornerE,cornerN]=building15Corner;
+  add('Edificio 15 · Pavimento de lajas en E3',{center:building15Corner,
+    polys:[[[0,0],[7,0],[7,1],[-1,1],[-1,-5],[0,-5]].map(([x,y])=>[cornerE+x,cornerN+y])],
+    kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',source:krotserExcavation,
+    note:'Tramo pavimentado hallado en la zanja en L de la esquina noroeste del Edificio 15. El contorno representa la extensión aproximada excavada. Queda por comprobar la continuidad del pavimento.'});
+  for(const [name,coords,note] of [
+    ['Montículo bajo · EP21',[136810,83702],'Cala en un montículo al este del antiguo camino a los Nichos. El informe describe un pavimento de lajas bajo la superficie.'],
+    ['Vestigio de nicho · E4',[136918,84271],'Punto candidato de la cala descrita detrás del muro en greca, donde se registró un nicho con cornisa. La correspondencia de la clave E4 se deduce de la cuadrícula del informe.']
+  ]){
+    add(name,{center:fromKrotserGrid(coords),kind:'closed',approx:true,
+      sector:'Exploraciones de Krotser de 1969–1970',source:krotserExcavation,
+      note:note+' Ubicación aproximada de la cala; extensión de los restos por comprobar.'});
+  }
   const krotserFigure='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143';
   // Fit figure 3.4 to eight known footprints in the core. The simplified
   // historical drawing has local distortion and the fit extrapolates outside it.
