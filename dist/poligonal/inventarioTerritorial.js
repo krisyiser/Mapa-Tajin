@@ -697,18 +697,20 @@ function buildTerritoryInventory(){
   const westPlatforms=[
     ['Plataforma accesoria · extremo norte',[[431,151],[453,165],[438,203],[410,248],[385,255],[374,243],[395,190]]],
     ['Plataforma accesoria · poniente norte',[[360,282],[377,289],[376,325],[342,400],[322,413],[308,398],[319,361]]],
-    ['E506',[[337,443],[353,458],[347,492],[325,544],[307,568],[291,567],[284,552],[295,509],[317,463]]],
+    ['Plataforma accesoria · poniente central',[[337,443],[353,458],[347,492],[325,544],[307,568],[291,567],[284,552],[295,509],[317,463]]],
     ['Plataforma accesoria · poniente sur',[[291,593],[304,608],[294,636],[273,684],[250,722],[224,731],[216,715],[239,667],[266,617]]],
     ['Plataforma accesoria · esquina suroeste',[[183,735],[203,737],[205,762],[186,822],[168,859],[147,878],[129,869],[122,840],[139,792],[160,751]]]
   ];
   for(const [name,ring] of westPlatforms){
     coreShape(name,alignColumns(ring),true);
-    add(name,{sector:'Conjunto de las Columnas',source:columnSurvey,note:'Huella candidata derivada de curvas de nivel. Los bordes y la correspondencia con las claves del inventario requieren confirmación.'});
+    add(name,{sector:'Conjunto de las Columnas',source:columnSurvey,note:'Contorno aproximado del relieve en el levantamiento de 2019. La curva de nivel orienta el trazo; faltan la planta de excavación para delimitar muros y el cuadro de claves de 2018 para asignar un identificador.'});
   }
-  add('E506',{source:palatialStudy,note:'Clave publicada del antiguo Edificio alfa (α), excavado frente al Edificio 42. La huella candidata se dedujo de las curvas de nivel al poniente. Falta comprobar su correspondencia con la clave en un plano rotulado y delimitar los muros.'});
+  add('E506',{areaOf:'Plataformas accesorias',catalogOnly:true,approx:true,kind:'closed',
+    sector:'Conjunto de las Columnas',source:palatialStudy,
+    note:'El capítulo 7 sitúa el antiguo Edificio alfa (α) frente al Edificio 42. El levantamiento de 2019 carece de rótulos para las cinco plataformas del poniente. Se conserva la referencia al sector hasta confirmar qué huella corresponde a E506 en la planta de 2018.'});
   add('Edificio alfa (α)',{...records.get('E506'),aliasOf:'E506'});
   add('Plataformas accesorias',{center:territoryFromCore(alignColumns([[296,519]])[0]),
-    approx:true,source:palatialStudy,note:'Se documentan cinco basamentos en el borde poniente. Sus huellas se dedujeron del relieve; cuatro conservan rótulos provisionales hasta cotejar sus claves en el levantamiento de 2018.'});
+    approx:true,source:palatialStudy,note:'Se documentan cinco basamentos en el borde poniente. Sus huellas se dedujeron del relieve; las cinco conservan rótulos provisionales hasta cotejar sus claves en el levantamiento de 2018.'});
   add('Cuartos sepultados frente a las plataformas accesorias',{
     sector:'Conjunto de las Columnas',kind:'closed',source:palatialStudy,catalogOnly:true,areaOf:'Plataformas accesorias',
     note:'El capítulo 7 documenta cuartos frente a los basamentos del poniente, sepultados al elevarse la plaza. Falta un plano que permita situarlos y distinguirlos individualmente.'});
@@ -727,13 +729,13 @@ function buildTerritoryInventory(){
     ['Plataforma del Templo Sur del 41',[[556,260],[565,247],[727,247],[727,374],[556,374]],
       'Basamento bajo el recinto sur, según la figura 110.',templePlan,true],
     ['Templo Norte del 41',[[426,272],[498,301],[481,344],[459,335],[455,345],[426,332],[432,322],[410,314]],
-      'Trazo del recinto norte según el dibujo reconstructivo de la figura 110. El contorno completo se interpreta a partir de esa lámina.',templePlan,false],
+      'Contorno del recinto norte según el dibujo reconstructivo de la figura 110. Su planta oblicua se conserva en la maqueta; falta comprobar qué tramos de muro siguen en pie.',templePlan,false],
     ['Templo Sur del 41',[[579,301],[637,301],[637,312],[584,312],[584,353],[701,353],[701,312],[647,312],[647,301],[705,301],[705,359],[579,359]],
       'Trazo del recinto sur según la figura 110. La planta de excavación de la figura 125 distingue dos etapas y documenta el muro oriente y vestigios interiores en el área excavada.',southTempleExcavation,false],
     ['Pórtico oriente del Templo Sur del 41',[[578,260],[705,260],[705,299],[578,299]],
       'El informe documenta un pórtico orientado al este, de unos 45 m², junto a un recinto de unos 12 × 4 m. La planta lo sitúa en la franja anterior del recinto; los bordes se estimaron ajustando esa superficie a la figura 110.',templePlan.replace('#page=190','#page=191'),true],
     ['Plataforma central del Edificio 41',[[516,289],[568,289],[557,301],[557,374],[528,374],[528,301]],
-      'Trazo del tercer basamento indicado entre ambos recintos en la figura 110.',templePlan,false]
+      'Tercera plataforma visible en la cima según el texto de Pascual Soto. Su perímetro procede del dibujo reconstructivo de la figura 110 y se desconoce su función.',templePlan,false]
   ];
   for(const [name,ring,note,source,underlay] of summitTraces){
     coreShape(name,ring.map(templeOnSummit),true);
