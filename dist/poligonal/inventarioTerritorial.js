@@ -135,6 +135,25 @@ function buildTerritoryInventory(){
   }
   add('Edificio A',{note:'El levantamiento de 2022 distingue vestigios junto a la fachada sur y una saliente oriental. La publicación documenta varias etapas de la escalinata sur y conserva fotos anteriores a las intervenciones.',
     source:chicoTopographicPlan});
+  // Adjacent components registered separately to the centers of B and C
+  // to keep the surveyed features attached to their corresponding building.
+  const chicoBCTraces=[
+    ['Edificio B · Acceso oriental',[393,307],[487,247],[[384,333],[430,259],[474,280],[429,360]],
+      'Tramo escalonado dibujado en el borde oriental del edificio.'],
+    ['Edificio B · Basamento al noreste',[393,307],[487,247],[[555,140],[585,77],[606,85],[572,154]],
+      'Huella estrecha dibujada en la terraza contigua al noreste. Su clave queda pendiente.'],
+    ['Edificio C · Vestigio de acceso poniente',[356,430],[468,276],[[53,574],[75,531],[111,549],[86,591]],
+      'Saliente en la esquina del acceso poniente, dibujada al pie del basamento.'],
+    ['Edificio C · Tramo del borde oriental',[356,430],[468,276],[[433,508],[465,519],[429,585],[405,579]],
+      'Tramo de borde visible al noreste de la plataforma del edificio.'],
+    ['Edificio C · Vestigio adosado al oriente',[356,430],[468,276],[[393,590],[430,605],[390,664],[366,653]],
+      'Traza irregular adosada al borde oriental. Su función queda por verificar.']
+  ];
+  for(const [name,[sx,sy],[tx,ty],ring,note] of chicoBCTraces){
+    coreShape(name,ring.map(([x,y])=>[tx+(285+x/3-sx)*30/119,ty+(227+y/3-sy)*30/119]),true);
+    add(name,{sector:'Tajín Chico',source:chicoTopographicPlan,
+      note:note+' Huella leída en la figura 185 y ajustada al edificio correspondiente. Encaje aproximado y altura por confirmar.'});
+  }
   // Fig. 28a is drawn with north at right. Register the two traces to
   // the east flank of the 40, using that flank as the local scale.
   const [flankNorth,flankSouth]=alignColumns([[817,643],[786,772]]);
