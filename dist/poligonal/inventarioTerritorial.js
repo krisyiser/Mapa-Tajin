@@ -644,10 +644,11 @@ function buildTerritoryInventory(){
   ]);
   // Central plate detail on p. 35, doubled from the crop beginning at (675,800).
   const serafinFeatures=[
+    [1,[[319,868],[382,852],[396,903],[318,922]]],
     [2,[[206,630],[278,625],[290,761],[219,771]]],
     [3,[[202,563],[270,554],[276,607],[207,614]]],
     [4,[[172,483],[234,463],[248,494],[185,514]]],
-    ['Basamento junto al Edificio 4',[[154,432],[213,409],[230,447],[166,469]]],
+    [5,[[154,432],[213,409],[230,447],[166,469]]],
     [6,[[341,713],[388,710],[391,758],[344,763]]],
     [7,[[405,746],[463,748],[461,775],[402,772]]],
     [8,[[410,703],[431,706],[424,741],[406,737]]],
@@ -655,7 +656,9 @@ function buildTerritoryInventory(){
     [10,[[420,558],[460,559],[453,671],[415,666]]],
     [11,[[471,558],[536,562],[532,676],[466,671]]],
     [12,[[307,557],[368,555],[371,610],[309,614]]],
-    ['Basamento al norte del Edificio 12',[[329,464],[404,497],[385,539],[311,506]]],
+    [13,[[329,464],[404,497],[385,539],[311,506]]],
+    [14,[[446,488],[475,499],[465,533],[437,522]]],
+    [15,[[493,497],[512,503],[502,542],[483,536]]],
     [16,[[368,401],[597,477],[585,516],[361,441]]],
     [17,[[345,361],[374,359],[378,388],[347,392]]],
     [18,[[287,308],[348,347],[335,367],[274,326]]],
@@ -671,11 +674,31 @@ function buildTerritoryInventory(){
     [28,[[1217,201],[1242,225],[1231,237],[1207,213]]],
     [29,[[1169,145],[1197,141],[1204,190],[1177,196]]],
     [30,[[1222,143],[1232,138],[1239,147],[1228,153]]],
+    ['Juego de Pelota 19–20',[[505,751],[512,746],[632,821],[625,830]],true],
+    ['Juego de Pelota 10–11',[[460,563],[471,563],[466,667],[453,667]],true],
+    ['Juego de Pelota 4–5',[[168,469],[229,447],[235,462],[173,482]],true],
+    ['Juego de Pelota 2–3',[[207,615],[274,608],[276,625],[207,632]],true],
+    ['Plaza D',[[334,860],[399,776],[461,779],[484,793],[518,828],[441,880],[396,895],[383,851]],true],
+    ['Plaza E',[[1198,89],[1246,94],[1278,87],[1285,136],[1250,143],[1199,143]],true],
+    ['Plaza F',[[1242,192],[1266,180],[1279,178],[1280,201],[1295,203],[1261,224],[1244,223],[1229,205]],true],
     ['Plaza Central',[[543,558],[624,554],[724,590],[692,721],[657,780],[538,706]],true]
   ];
   traceUV('Serafín',35,[900,1120],100/105,serafinFeatures.map(([label,ring,underlay])=>[
     label,ring.map(([x,y])=>[675+x/2,800+y/2]),underlay
   ]));
+
+  for(const [label,detail] of [
+    ['Juego de Pelota 19–20','JP1, entre los edificios 19 y 20. La tabla 9 publica 70 × 7 m.'],
+    ['Juego de Pelota 10–11','JP2, entre los edificios 10 y 11. La tabla 9 publica 53 × 5 m.'],
+    ['Juego de Pelota 4–5','JP3, entre los edificios 4 y 5. La tabla 9 indica unos 31 × 7 m.'],
+    ['Juego de Pelota 2–3','JP4, entre los edificios 2 y 3. Es la cuarta cancha descrita por Hernández Libreros; el recuento histórico consigna tres.'],
+    ['Plaza D','Espacio definido por los edificios 1, 7 y 19 en la tabla 9.'],
+    ['Plaza E','Espacio definido por los edificios 23, 24, 25, 26 y 29, con el adoratorio 30 al centro según la tabla 9.'],
+    ['Plaza F','Espacio entre los edificios 23, 27 y 28 según la tabla 9.']
+  ]){
+    add('Serafín · '+label,{source:librerosStudy,note:detail+' Trazo interpretado sobre la figura 13 de Jiménez Lara. Contorno y posición geográfica aproximados.'});
+  }
+
 
   add('Morgadal Comunidad',{center:[671730.3,2257744],source:librerosStudy,
     note:'También citado como Morgadal Congregación. Punto de referencia de Hernández Libreros, p. 171. El encaje exacto de la figura 12 sigue pendiente.'});
