@@ -1243,6 +1243,28 @@ function buildTerritoryInventory(){
       add(name,{sector,source:krotserFigure,note:'Rasgo dibujado en la figura 3.4, con rótulo provisional. Su identidad, función y posición precisa siguen por comprobar.'});
     });
   }
+  // Trace the open spaces independently of the unpublished concordance
+  // between the plan symbols and the TU identifiers.
+  for(const [label,ring,note] of [
+    ['Espacio abierto del grupo norte',[[721,720],[731,716],[752,717],[753,738],[746,735],[736,743],[724,735]],
+      'Claro entre las huellas pequeñas occidentales y los basamentos alargados del grupo norte.'],
+    ['Espacio abierto del grupo sur',[[761,764],[774,757],[788,764],[783,774],[788,783],[769,785],[764,776]],
+      'Claro entre las huellas del extremo sur de la agrupación.']
+  ]){
+    const name='Sureste, más allá del Arroyo · '+label;
+    coreShape(name,ring.map(fromKrotserFigure),true);
+    add(name,{underlay:true,sector:'Sureste, más allá del Arroyo',source:krotserFigure,
+      note:note+' Contorno interpretado a partir de la figura 3.4. No se conoce su correspondencia con las plazas nombradas por Hernández Libreros.'});
+  }
+  for(const [label,note,areaOf] of [
+    ['Plaza Sur','Plaza de aproximadamente 73 × 36 m conformada por TU6, TU8 y TU10. El inventario registra TU9 en su interior.'],
+    ['Plaza Sur Este','Plaza de aproximadamente 58 × 29 m. TU4 y TU5 limitan su lado norte; el lado sur queda abierto.'],
+    ['Plaza Centro Este','Plaza de aproximadamente 80 × 38 m entre TU15, TU16 y TU17, con una corriente al oeste.'],
+    ['TU9 · Adoratorio de la Plaza Sur','Adoratorio interior de la Plaza Sur, de aproximadamente 22 × 14 m en la tabla 4.','Plaza Sur · El Tajín']
+  ]){
+    add(label+' · El Tajín',{catalogOnly:true,areaOf,kind:'closed',sector:'Núcleo de El Tajín',source:librerosStudy,
+      note:note+' El emplazamiento individual sigue pendiente de cotejo con una planta rotulada.'});
+  }
 
   // Identify the existing ground traces using the 30 and 31 labels and
   // nearby walls in Lira López. 32 and 50 are provisional correspondences.
