@@ -1034,6 +1034,28 @@ function buildTerritoryInventory(){
       add(name,{areaOf:parent,sector:'Proyecto Arqueológico Coatzintla',source:coatzintlaReport+'#page='+page,note});
     }
   }
+  const corralillosAltars=new Set([21,26,27,34,46,47,53,77]);
+  for(const [letter,first,last,figure] of [
+    ['A',1,10,26],['B',11,47,26],['C',48,66,26],['D',67,74,27],['E',75,81,28]
+  ]){
+    for(let number=first;number<=last;number++){
+      const name='Corralillos · Edificio '+number;
+      add(name,{areaOf:letter==='E'?'Conjunto E':'Corralillos',kind:'closed',sector:'Corralillos · Conjunto '+letter,
+        source:corralillosStudy,note:'Clave del Conjunto '+letter+' en Hernández Libreros (figura '+figure+'). '+
+          (corralillosAltars.has(number)?'Identificado como altar en el estudio. ':'')+
+          'Pendiente de transferir la huella individual a la maqueta.'});
+    }
+  }
+  for(const [label,note,areaOf] of [
+    ['Juego de Pelota 3–4','Conjunto A. Eje este–oeste y cierre junto al edificio 10.','Corralillos'],
+    ['Juego de Pelota 6–7','Conjunto A. Eje norte–sur y cierre junto al edificio 5.','Corralillos'],
+    ['Juego de Pelota 14–18','Conjunto B. Entre los edificios 14 y 18, con 13 y 17 en los extremos.','Corralillos'],
+    ['Posible Juego de Pelota 63–64','Conjunto C. Identificación propuesta por el estudio.','Corralillos'],
+    ['Juego de Pelota 76–78','Conjunto E. Cancha entre las dos estructuras de la Plaza I.','Conjunto E']
+  ]){
+    add('Corralillos · '+label,{areaOf,kind:'closed',sector:'Proyecto Arqueológico Coatzintla',source:corralillosStudy,
+      note:note+' La ficha enfoca el sector de referencia hasta georreferenciar el plano.'});
+  }
   for(const name of ['El Naranjal','Edificio 4 de El Naranjal','Plataforma larga de El Naranjal']){
     add(name,{areaOf:'Morgadal Grande',
       note:records.get(name).note+'. La referencia regional enfoca Morgadal Grande. Falta un plano que ubique el asentamiento y sus edificios.'});
