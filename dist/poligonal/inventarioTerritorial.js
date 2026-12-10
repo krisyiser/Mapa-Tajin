@@ -261,6 +261,8 @@ function buildTerritoryInventory(){
       'Arranque transversal a la izquierda del ingreso al mirar hacia el interior.'],
     ['Muro transversal derecho del acceso',[[1480,935],[1547,936],[1586,1206],[1600,1308],[1482,1320],[1464,1074]],
       'Arranque transversal a la derecha del ingreso al mirar hacia el interior.'],
+    ['Muro lateral de la etapa III',[[2009,329],[2036,330],[2057,649],[2036,715],[2011,713],[2018,807],[2045,811],[2044,1015],[2030,1220],[2000,1218]],
+      'Tramo lateral resaltado en la planta de la etapa III. La identificación se refiere a la posición en la lámina.'],
     ['Escalinata del acceso',[[888,1441],[1118,1429],[1127,1533],[887,1541]],
       'Escalones dibujados junto al vano del acceso en la planta del INAH.']
   ]){
@@ -270,6 +272,13 @@ function buildTerritoryInventory(){
       surfaceRise:label.startsWith('Muro')?modelRise(paintingBuilding):0,
       note:note+' Contorno parcial ajustado a la base publicada. La posición fina y el alzado quedan pendientes.'});
   }
+  const earlyPainting='Edificio I · Vestigios de la etapa antigua';
+  const earlyPaintingRing=[[148,361],[218,361],[233,332],[288,313],[305,235],[345,246],[354,201],
+    [379,197],[419,243],[454,292],[477,369],[869,370],[912,400],[916,469],[950,469],
+    [950,631],[248,631],[205,490],[136,493]];
+  coreShape(earlyPainting,earlyPaintingRing.map(fitPainting),true);
+  add(earlyPainting,{underlay:true,sector:'Tajín Chico',source:'https://tajinedificioi.inah.gob.mx/img/multimedia_etapas/1752247579.JPG',
+    note:'Área de la etapa I resaltada en la planta del INAH. El registro documenta taludes, banqueta y cornisa de la construcción anterior. La huella representa la extensión señalada en la lámina; el encaje es aproximado y no se reconstruye el perímetro completo del edificio antiguo.'});
   for(const [name,target,source,note] of [
     ['Edificio 1','Pirámide de los Nichos',liraPlan,'Clave del edificio identificado como la Pirámide de los Nichos.'],
     ['Edificio I','Edificio de las Pinturas',inahPainting,'Clave del Edificio de las Pinturas en la documentación del INAH.'],
