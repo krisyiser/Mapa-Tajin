@@ -117,9 +117,24 @@ function buildTerritoryInventory(){
     add(name,{sector:'Tajín Chico',source:chicoPlan,
       note:'Contorno de la figura 29 con ajuste aproximado. La posición precisa, los límites conservados y el alzado siguen por comprobar.'});
   }
-  const [ax,ay]=columns[3].poly.reduce(([x,y],[u,v],_,ring)=>[x+u/ring.length,y+v/ring.length],[0,0]);
-  coreShape('Edificio 40B',rect(ax+14,ay,10,19),true);
-  add('Edificio 40B',{note:'Posición y huella aproximadas según la relación con la escalinata oriental del 40. Figura 28.'});
+  // Fig. 28a is drawn with north at right. Register the two traces to
+  // the east flank of the 40, using that flank as the local scale.
+  const [flankNorth,flankSouth]=alignColumns([[817,643],[786,772]]);
+  const [dx,dy]=[flankNorth[0]-flankSouth[0],flankNorth[1]-flankSouth[1]];
+  const fit40B=([x,y])=>{
+    const u=(x-357)/149,v=(y-266)/149;
+    return [(flankNorth[0]+flankSouth[0])/2+u*dx-v*dy,
+      (flankNorth[1]+flankSouth[1])/2+u*dy+v*dx];
+  };
+  const building40BWings=[
+    [[289,282],[353,282],[353,300],[306,300],[306,328],[289,328]],
+    [[366,282],[431,282],[431,328],[413,328],[413,300],[366,300]]
+  ].map(ring=>ring.map(fit40B));
+  coreShape('Edificio 40B',building40BWings[0],true);
+  add('Edificio 40B',{center:territoryFromCore(fit40B([360,302])),
+    polys:building40BWings.map(ring=>ring.map(territoryFromCore)),sector:'Conjunto de las Columnas',
+    source:'https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=101',
+    note:'Posición y huella aproximadas. La figura 28a sitúa dos tramos en L separados al oriente del Edificio 40; la figura 28b muestra el vestigio excavado. El dibujo se ajustó al flanco del 40. Alzado sin verificar.'});
 
   const liraPlan='https://www.mesoweb.com/Simposio/pdf/11/Lopez.1998.pdf#page=5';
   const columnsPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=67';
