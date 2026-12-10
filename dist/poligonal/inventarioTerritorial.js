@@ -482,6 +482,19 @@ function buildTerritoryInventory(){
     add(name,{source:columnsPlan,note:'Componente de la planta superior del 42. Trazo simplificado y posición aproximada dentro del edificio.'});
   }
 
+  for(const [name,ring,source,note] of [
+    ['Edificio 42 · Muro norte del Patio Hundido',[[197,302],[283,314],[384,339],[414,347],[411,357],[379,350],[282,325],[195,313]],columnsPlan,
+      'Tramo de mampostería que delimita el patio al norte en la planta de Lira López.'],
+    ['Edificio 42 · Muro sur del Patio Hundido',[[201,390],[269,413],[324,430],[370,443],[366,457],[319,444],[264,428],[198,401]],columnsPlan,
+      'Tramo de mampostería que delimita el patio al sur en la planta de Lira López.'],
+    ['Edificio 42 · Pirámide adosada del Patio Hundido',[[363,418],[381,421],[374,446],[356,441]],columnsPlan.replace('#page=67','#page=83'),
+      'Las fotografías y el capítulo III documentan una pirámide adosada de seis cuerpos, en el extremo oriente del patio. La huella indica su emplazamiento relativo junto al pórtico; los seis cuerpos se consignan en el catálogo.']
+  ]){
+    coreShape(name,ring.map(fitCourt),true);
+    add(name,{sector:'Conjunto de las Columnas',source,surfaceRise:columns[2].rise,
+      note:note+' El trazo y su encaje se muestran como aproximados; el elemento se representa sin altura propia.'});
+  }
+
   const columnSurvey='https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2';
   const plazaColumns='Plaza de las Columnas';
   // Open surface read against the grid ticks of Santiago's figure 1.
