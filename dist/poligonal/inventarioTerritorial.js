@@ -271,11 +271,16 @@ function buildTerritoryInventory(){
     coreShape(name,alignColumns(ring),true);
     add(name,{sector:'Conjunto de las Columnas',source:columnSurvey,note:'Huella candidata derivada de curvas de nivel. Los bordes y la correspondencia con las claves del inventario requieren confirmación.'});
   }
-  add('E506',{source:palatialStudy,note:'Antes Edificio alfa (α). La publicación lo sitúa enfrente del 42. La huella señalada es la candidata del borde poniente frente al 42. La equivalencia entre esa huella y la clave E506 sigue por confirmar.'});
+  add('E506',{source:palatialStudy,note:'Clave publicada del antiguo Edificio alfa (α), excavado frente al Edificio 42. La huella candidata se dedujo de las curvas de nivel al poniente. Falta comprobar su correspondencia con la clave en un plano rotulado y delimitar los muros.'});
+  add('Edificio alfa (α)',{...records.get('E506'),aliasOf:'E506'});
   add('Plataformas accesorias',{center:territoryFromCore(alignColumns([[296,519]])[0]),
-    approx:true,source:palatialStudy,note:'Ubicación general del grupo de cinco basamentos al poniente. Las huellas candidatas se pueden consultar por separado. Cuatro llevan rótulos descriptivos provisionales.'});
+    approx:true,source:palatialStudy,note:'Se documentan cinco basamentos en el borde poniente. Sus huellas se dedujeron del relieve; cuatro conservan rótulos provisionales hasta cotejar sus claves en el levantamiento de 2018.'});
+  add('Cuartos sepultados frente a las plataformas accesorias',{
+    sector:'Conjunto de las Columnas',kind:'closed',source:palatialStudy,catalogOnly:true,
+    note:'El capítulo 7 documenta cuartos frente a los basamentos del poniente, sepultados al elevarse la plaza. Falta un plano que permita situarlos y distinguirlos individualmente.'});
 
   const templePlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=190';
+  const southTempleExcavation=templePlan.replace('#page=190','#page=204');
   // Fig. 110 a 135 ppp. Escala de la lámina: 111 px por 10 m.
   // Se gira según su flecha norte y se ajusta a la cima del 41 en Santiago 2019.
   const templeOnSummit=([x,y])=>{
@@ -283,17 +288,21 @@ function buildTerritoryInventory(){
     return alignColumns([[745+6.12*(-.19*u-.982*v),935+6.12*(.982*u-.19*v)]])[0];
   };
   const summitTraces=[
-    ['Templo Norte del 41',[[426,272],[498,301],[481,344],[459,335],[455,345],[424,333],[430,323],[410,314]],
-      'Trazo del recinto norte según el dibujo reconstructivo.'],
-    ['Templo Sur del 41',[[578,300],[704,300],[704,358],[578,358]],
-      'Trazo del recinto sur según el dibujo reconstructivo. Su planta excavada documenta una etapa anterior.'],
+    ['Plataforma del Templo Norte del 41',[[384,247],[516,247],[528,260],[528,374],[384,374]],
+      'Basamento bajo el recinto norte, según la figura 110.',templePlan,true],
+    ['Plataforma del Templo Sur del 41',[[556,260],[565,247],[727,247],[727,374],[556,374]],
+      'Basamento bajo el recinto sur, según la figura 110.',templePlan,true],
+    ['Templo Norte del 41',[[426,272],[498,301],[481,344],[459,335],[455,345],[426,332],[432,322],[410,314]],
+      'Trazo del recinto norte según el dibujo reconstructivo de la figura 110. El contorno completo se interpreta a partir de esa lámina.',templePlan,false],
+    ['Templo Sur del 41',[[579,301],[637,301],[637,312],[584,312],[584,353],[701,353],[701,312],[647,312],[647,301],[705,301],[705,359],[579,359]],
+      'Trazo del recinto sur según la figura 110. La planta de excavación de la figura 125 distingue dos etapas y documenta el muro oriente y vestigios interiores en el área excavada.',southTempleExcavation,false],
     ['Plataforma central del Edificio 41',[[516,289],[568,289],[557,301],[557,374],[528,374],[528,301]],
-      'Trazo del tercer basamento indicado entre ambos recintos en el dibujo reconstructivo.']
+      'Trazo del tercer basamento indicado entre ambos recintos en la figura 110.',templePlan,false]
   ];
-  for(const [name,ring,note] of summitTraces){
+  for(const [name,ring,note,source,underlay] of summitTraces){
     coreShape(name,ring.map(templeOnSummit),true);
-    add(name,{sector:'Conjunto de las Columnas',source:templePlan,surfaceRise:columns[4].rise,
-      note:note+' El ajuste sobre el Edificio 41 es aproximado. El contorno representa la planta, sin asignar un alzado al componente.'});
+    add(name,{sector:'Conjunto de las Columnas',source,underlay,surfaceRise:columns[4].rise,
+      note:note+' El encaje sobre el Edificio 41 es aproximado. La huella se dibuja sin altura propia.'});
   }
 
   for(const [name,center] of Object.entries(regionalSites)){
