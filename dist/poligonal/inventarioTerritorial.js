@@ -787,6 +787,10 @@ function buildTerritoryInventory(){
         source:uvPlans+'#page='+page,note:'Trazo orientativo del plano publicado. El encaje absoluto y los bordes en campo quedan por comprobar.'});
     }
   }
+  // Hernández Libreros, p. 137: 97°22′37″ W, 20°25′50″ N in UTM 14N.
+  add('Tajín Congregación',{center:[669331,2259965.1],source:librerosStudy,
+    note:'También citado como Tajín Comunidad. Se emplea la referencia publicada en la p. 137. La transferencia de la figura 9 queda pendiente de controles de campo.'});
+  add('Tajín Comunidad',{...records.get('Tajín Congregación'),aliasOf:'Tajín Congregación'});
   traceUV('Tajín Congregación',28,[837,1027],50/106,[
     [1,[[766,1095],[976,1093],[979,1136],[766,1138]]],
     [2,[[981,1047],[1017,1053],[1011,1088],[974,1083]]],
