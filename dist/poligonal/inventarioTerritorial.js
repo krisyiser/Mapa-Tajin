@@ -495,6 +495,27 @@ function buildTerritoryInventory(){
       note:note+' El trazo y su encaje se muestran como aproximados; el elemento se representa sin altura propia.'});
   }
 
+  const chambers42Study=columnsPlan.replace('#page=67','#page=104');
+  // The south rooms share the patio wall axis. Dimensions are read in
+  // meters and converted to the figure 14 scale (6.8 px/m).
+  const fitSouth42=([east,south])=>fitCourt([
+    220+6.8*(.965*east-.262*south),
+    408+6.8*(.262*east+.965*south)
+  ]);
+  for(const [label,offset,width] of [
+    ['poniente',0,4],['central',5.5,8],['oriente',15,5]
+  ]){
+    const southName='Edificio 42 · Aposento sur '+label;
+    const ring=[[offset,0],[offset+width,0],[offset+width,5],[offset,5]];
+    coreShape(southName,ring.map(fitSouth42),true);
+    add(southName,{sector:'Conjunto de las Columnas',source:chambers42Study,surfaceRise:columns[2].rise,
+      note:'Uno de los tres aposentos meridionales de la última etapa, con entrada independiente. El ancho publicado es de unos '+width+
+        ' m. La planta es esquemática; el largo, el encaje y los límites conservados quedan indicados como aproximados.'});
+    add('Edificio 42 · Aposento norte '+label,{areaOf:'Edificio 42 · Muro norte del Patio Hundido',
+      sector:'Conjunto de las Columnas',kind:'closed',source:chambers42Study,
+      note:'Uno de los tres accesos reconocidos en el costado norte. La mayor parte de los muros se perdió. La ficha indica el lado del patio; el perímetro individual queda pendiente.'});
+  }
+
   const columnSurvey='https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2';
   const plazaColumns='Plaza de las Columnas';
   // Open surface read against the grid ticks of Santiago's figure 1.
