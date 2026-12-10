@@ -336,9 +336,15 @@ function buildTerritoryInventory(){
   coreShape('Edificio Y',[[494,737],[521,703],[535,712],[505,746]].map(fitLira),true);
   add('Edificio Y',{source:liraPlan,note:'Huella orientativa en el borde de la terraza, detrás de la plaza del Juego de Pelota Norte. Alzado pendiente.'});
 
-  add('Juego 11–11 bis',{center:territoryFromCore([335,521]),approx:true,
-    source:'https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143',
-    note:'Marcador del sector de los edificios 11 y 11 bis, identificados en la figura 3.4. Los límites y la orientación de la cancha quedan por confirmar.'});
+  const court11Source='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143';
+  // The two parallel banks in the historical plan align with the existing
+  // Edificio 11 outline and the low strip traced north of it in the imagery.
+  coreShape('Juego 11–11 bis',[[329,497],[361,504],[360,510],[328,501]],true);
+  add('Juego 11–11 bis',{underlay:true,sector:'Poniente de la plaza de los Nichos',source:court11Source,
+    note:'Corredor entre el Edificio 11 y la franja paralela al norte. El croquis de Lira López muestra ambos flancos y la figura 3.4 identifica el par 11–11 bis. La anchura, los extremos y la identificación del flanco norte siguen siendo aproximados.'});
+  add('Edificio 11 bis',{areaOf:'Plataforma junto al Edificio 11',kind:'closed',
+    sector:'Poniente de la plaza de los Nichos',source:court11Source,
+    note:'Clave documentada junto al Edificio 11. La ficha remite a la franja norte como huella candidata, pendiente de confirmar con una planta rotulada a mayor escala.'});
 
   const tStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
   // Local translation to make the centre of T in Lira's sketch coincide
