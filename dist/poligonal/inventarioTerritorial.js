@@ -1290,6 +1290,18 @@ function buildTerritoryInventory(){
     [518,486],[479,476],[444,469],[446,440],[423,428]],true);
   add(centralPlaza,{underlay:true,sector:'Núcleo monumental',source:librerosStudy,
     note:'Plaza junto a los edificios 3, 4, 22 y 23, con el Juego de Pelota Norte en su interior. El contorno sigue de manera aproximada las huellas de la figura 1 y los límites descritos en la tabla 4.'});
+  for(const [name,ring,sector,note] of [
+    ['Plaza de la Barrera Arquitectónica',[[512,305],[540,276],[572,273],[611,297],[627,332],[608,368],[583,400],[543,373],[516,346]],
+      'Entorno de la Gran Greca','Espacio junto al muro de contención y al Edificio 33, al sur de la huella candidata de la 32. La identificación del borde sur (TU36 en la descripción) sigue pendiente.'],
+    ['Plaza Oeste de El Tajín',[[375,600],[418,604],[416,632],[406,663],[363,674],[344,652],[341,621]],
+      'Entorno de la Plaza del Arroyo','Espacio entre los edificios 6, 8, 13, 16, 20 y 21, al noroeste de la Plaza del Arroyo.'],
+    ['Plaza del Edificio 3',[[437,512],[473,517],[460,550],[453,574],[438,578],[422,575],[430,557]],
+      'Núcleo monumental','Espacio entre los edificios 3, 5, 6, 13, 14 y 15. El inventario describe TU37 como adoratorio interior; su huella individual sigue pendiente.']
+  ]){
+    coreShape(name,ring,true);
+    add(name,{underlay:true,sector,source:librerosStudy,
+      note:note+' El trazo interpreta el espacio libre entre las huellas de la maqueta a partir de las descripciones de la tabla 4.'});
+  }
 
   const westArroyoBasement='Basamento aislado al poniente de la Plaza del Arroyo';
   coreShape(westArroyoBasement,[[409,1090],[424,1093],[418,1116],[405,1112]].map(fitLira),true);
@@ -1370,7 +1382,8 @@ function buildTerritoryInventory(){
       'El inventario sitúa el corredor entre los edificios 12 y 5. Esa relación hace del Juego 11–11 bis una correspondencia candidata.',
       'Juego 11–11 bis'],
     ['JP6','TU34 y TU35','25 × 3 m','suroeste–noreste',
-      'El inventario sitúa sus extremos junto a la Gran Xicalcoliuhqui y el Edificio 32. Falta identificar ese cabezal en una planta rotulada.'],
+      'El inventario sitúa sus extremos junto a la Gran Xicalcoliuhqui y el Edificio 32. La ficha enfoca el entorno descrito; la huella candidata del cabezal y el corredor requieren una planta rotulada.',
+      'Plaza de la Barrera Arquitectónica'],
     ['JP7','TU32 y TU33','27 × 2–3 m','noroeste–sureste',
       'El inventario indica que el borde oriental del recinto cierra la cancha. La huella oriental de la maqueta es una correspondencia candidata.',
       'Cancha interior oriente de la Gran Greca'],
