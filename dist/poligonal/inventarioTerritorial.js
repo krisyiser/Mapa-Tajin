@@ -275,6 +275,20 @@ function buildTerritoryInventory(){
       note:note+' El punto proyecta su posición aproximada sobre la maqueta. La cista es subterránea.'});
   }
 
+  const jaguarChamber='O-M4 · Cámara del Muro Central';
+  const jaguarDuct='T-K3 · Ducto hacia O-M4';
+  const jaguarChamberSource=cistas40.replace('#page=177','#page=183');
+  for(const [name,offset,note] of [
+    [jaguarChamber,[0,1.9],'Cavidad para una ofrenda en el Muro Central, documentada en la figura 105.'],
+    [jaguarDuct,[-.65,1.9],'Conducto enterrado que baja por el Muro Central y gira hacia la esquina sureste de la cista del Guerrero Jaguar.']
+  ]){
+    add(name,{center:territoryFromCore(fitPlan40(offset)),approx:true,kind:'closed',
+      sector:'Edificio 40 · Conjunto de las Columnas',areaOf:'T-K3',
+      surfaceRise:columns[3].rise,source:jaguarChamberSource,
+      note:note+' El punto indica el sector aproximado. Quedan pendientes el perímetro, el recorrido completo y la profundidad.'});
+  }
+  add('O-M4',{...records.get(jaguarChamber),aliasOf:jaguarChamber});
+
   const liraPlan='https://www.mesoweb.com/Simposio/pdf/11/Lopez.1998.pdf#page=5';
   const columnsPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=67';
   const inahPainting='https://tajinedificioi.inah.gob.mx/index.php?a=edificio&c=publico&id=NA%3D%3D';
