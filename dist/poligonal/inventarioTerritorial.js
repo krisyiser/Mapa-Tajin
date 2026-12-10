@@ -643,6 +643,25 @@ function buildTerritoryInventory(){
         ' La figura 125 permite situarlo dentro de la excavación. Falta un control común con la planta general para fijar su trazo en la maqueta.'});
   }
 
+  const excavation41=page=>templePlan.replace('#page=190','#page='+page);
+  const taludV43='EP4C/V43 · Talud poniente del Edificio 41';
+  coreShape(taludV43,[[670,454],[781,454],[781,467],[670,467]].map(templeOnSummit),true);
+  add(taludV43,{sector:'Conjunto de las Columnas',source:excavation41(208),
+    note:'La cala liberó 10 m del talud del primer cuerpo, de 1.30 m de alto, al sur de la escalinata poniente. La franja registra su longitud documentada; el ancho y el encaje sobre la figura 110 son aproximados.'});
+  for(const [name,position,page,note] of [
+    ['EP4C/J48',[448,470],210,'Cala en el costado norte de la rampa poniente. Expuso una hilada de escalones a nivel de plaza.'],
+    ['EP4C/R64',[819,407],211,'Reapertura de una excavación en la fachada sur, con vestigios de una etapa constructiva anterior.'],
+    ['EP4C/S46',[589,294],197,'Primera intervención en el extremo norte del pórtico oriental del Templo Sur.'],
+    ['EP4C/Q46',[596,316],199,'Excavación en el extremo norte del recinto del Templo Sur, adyacente al pórtico.'],
+    ['EP4C/L46',[596,363],202,'Excavación al pie del recinto, hacia el poniente y junto a Q46.']
+  ]){
+    add(name,{center:territoryFromCore(templeOnSummit(position)),approx:true,kind:'closed',
+      sector:'Edificio 41 · Conjunto de las Columnas',source:excavation41(page),
+      note:note+' Punto orientativo del sector descrito. El perímetro de la operación requiere cotejar la retícula de excavación.'});
+  }
+  add('EP4C/R49',{areaOf:'Templo Sur del 41',kind:'closed',sector:'Conjunto de las Columnas',
+    source:excavation41(193),note:'Operación en el túnel que conduce a T-M50. Su trazo subterráneo queda pendiente de encaje con la planta general.'});
+
   for(const [name,center] of Object.entries(regionalSites)){
     const row=historicSectors.find(item=>item.sitio===name);
     add(name,{kind:'closed',center,region:true,approx:true,
