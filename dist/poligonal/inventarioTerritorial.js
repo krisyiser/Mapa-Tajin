@@ -740,11 +740,18 @@ function buildTerritoryInventory(){
     [12,[[616,477],[664,500],[617,585],[569,562]]],
     [13,[[675,381],[732,408],[689,490],[632,461]]],
     [14,[[417,486],[497,539],[449,610],[369,560]]],
-    ['Basamento sin clave legible junto al Edificio 13',[[709,304],[771,331],[745,381],[685,354]]],
+    [15,[[709,304],[771,331],[745,381],[685,354]]],
     ['Plaza Central',[[655,568],[802,492],[1114,585],[1060,759],[825,811],[730,724]],true],
-    ['Plaza entre los edificios 3, 4, 5 y 6',[[985,452],[1041,433],[1104,450],[1128,530],[984,490]],true],
-    ['Plaza entre los edificios 3, 6, 7 y 8',[[838,397],[902,412],[899,449],[872,461],[825,448]],true]
+    ['Plaza A',[[985,452],[1041,433],[1104,450],[1128,530],[984,490]],true],
+    ['Plaza B',[[838,397],[902,412],[899,449],[872,461],[825,448]],true],
+    ['Plaza C',[[500,508],[562,397],[626,383],[669,401],[631,468],[615,477],[567,561],[530,563]],true]
   ]);
+  for(const [letter,flanks] of [['A','3, 4, 5 y 6'],['B','3, 6, 7 y 8'],['C','11, 12, 13 y 14']]){
+    add('Morgadal Comunidad · Plaza '+letter,{source:librerosStudy,
+      note:'Plaza definida por los edificios '+flanks+' según la tabla 5. El espacio se dibujó sobre la figura 12 de Jiménez Lara. Contorno y emplazamiento aproximados.'});
+  }
+  add('Morgadal Comunidad · Edificio 15',{source:librerosStudy,
+    note:'Identificación provisional del basamento discontinuo junto al Edificio 13. Hernández Libreros (p. 174) sitúa el 15 junto a los edificios 12 y 13 en el borde de la Plaza C. Clave, huella y emplazamiento aproximados.'});
   for(const name of ['Edificio 2','Edificio 3']){
     add('Morgadal Comunidad · '+name,{note:'Posible uso habitacional según Jiménez Lara. Huella tomada de la figura 12. Escala y emplazamiento aproximados.'});
   }
