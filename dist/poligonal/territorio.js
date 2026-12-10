@@ -195,16 +195,17 @@
       svg('text',{x:p[0],y:p[1],class:'urban-label'},context).textContent=name;
     }
     const visibleStructures=inventory.filter(item=>!item.aliasOf&&item.center&&inside(item.center)&&visible(project(item.center))&&
-      (zoom>=2.1 || item.region&&!item.polys)).sort((a,b)=>Number(Boolean(b.underlay))-Number(Boolean(a.underlay))||project(a.center)[1]-project(b.center)[1]);
+      (zoom>=2.1 || item.region&&!item.polys)).sort((a,b)=>Number(Boolean(b.underlay))-Number(Boolean(a.underlay))||Number(Boolean(a.surfaceRise))-Number(Boolean(b.surfaceRise))||project(a.center)[1]-project(b.center)[1]);
     const pinSpots=[];
     for(const entry of visibleStructures){
       const layer=svg('g',{class:'territory-structure '+(entry.kind??'closed')+(entry.approx?' approximate':'')},structures);
       svg('title',{},layer).textContent=entry.name;
-      const [x,y]=project(entry.center);
+      const summit=(entry.surfaceRise??0)*.42;
+      const [x,y]=project(entry.center,summit);
       const rise=(entry.rise??0)*.42;
       for(const ring of entry.polys??[]){
         if(!ring.every(inside))continue;
-        const foot=ring.map(p=>project(p)),top=ring.map(p=>project(p,1.5+rise));
+        const foot=ring.map(p=>project(p)),top=ring.map(p=>project(p,1.5+rise+summit));
         if(rise>0)top.forEach((point,i)=>{
           const j=(i+1)%top.length;
           if(top[j][0]>point[0])return;

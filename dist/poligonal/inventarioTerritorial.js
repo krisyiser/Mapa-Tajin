@@ -138,6 +138,45 @@ function buildTerritoryInventory(){
     add(name,{source:columnsPlan,note:'Componente de la planta superior del 42. Trazo simplificado y posición aproximada dentro del edificio.'});
   }
 
+  const columnSurvey='https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2';
+  const palatialStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
+  // Closed contour groups along the west edge of the Santiago 2019 survey.
+  const westPlatforms=[
+    ['Plataforma accesoria · extremo norte',[[431,151],[453,165],[438,203],[410,248],[385,255],[374,243],[395,190]]],
+    ['Plataforma accesoria · poniente norte',[[360,282],[377,289],[376,325],[342,400],[322,413],[308,398],[319,361]]],
+    ['E506',[[337,443],[353,458],[347,492],[325,544],[307,568],[291,567],[284,552],[295,509],[317,463]]],
+    ['Plataforma accesoria · poniente sur',[[291,593],[304,608],[294,636],[273,684],[250,722],[224,731],[216,715],[239,667],[266,617]]],
+    ['Plataforma accesoria · esquina suroeste',[[183,735],[203,737],[205,762],[186,822],[168,859],[147,878],[129,869],[122,840],[139,792],[160,751]]]
+  ];
+  for(const [name,ring] of westPlatforms){
+    coreShape(name,alignColumns(ring),true);
+    add(name,{sector:'Conjunto de las Columnas',source:columnSurvey,note:'Huella candidata derivada de curvas de nivel. Los bordes y la correspondencia con las claves del inventario requieren confirmación.'});
+  }
+  add('E506',{source:palatialStudy,note:'Antes Edificio alfa (α). La publicación lo sitúa enfrente del 42. La huella señalada es la candidata del borde poniente frente al 42. La equivalencia entre esa huella y la clave E506 sigue por confirmar.'});
+  add('Plataformas accesorias',{center:territoryFromCore(alignColumns([[296,519]])[0]),
+    approx:true,source:palatialStudy,note:'Ubicación general del grupo de cinco basamentos al poniente. Las huellas candidatas se pueden consultar por separado. Cuatro llevan rótulos descriptivos provisionales.'});
+
+  const templePlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=190';
+  // Fig. 110 a 135 ppp. Escala de la lámina: 111 px por 10 m.
+  // Se gira según su flecha norte y se ajusta a la cima del 41 en Santiago 2019.
+  const templeOnSummit=([x,y])=>{
+    const u=(x-545)/11.1,v=(y-316)/11.1;
+    return alignColumns([[745+6.12*(-.19*u-.982*v),935+6.12*(.982*u-.19*v)]])[0];
+  };
+  const summitTraces=[
+    ['Templo Norte del 41',[[426,272],[498,301],[481,344],[459,335],[455,345],[424,333],[430,323],[410,314]],
+      'Trazo del recinto norte según el dibujo reconstructivo.'],
+    ['Templo Sur del 41',[[578,300],[704,300],[704,358],[578,358]],
+      'Trazo del recinto sur según el dibujo reconstructivo. Su planta excavada documenta una etapa anterior.'],
+    ['Plataforma central del Edificio 41',[[516,289],[568,289],[557,301],[557,374],[528,374],[528,301]],
+      'Trazo del tercer basamento indicado entre ambos recintos en el dibujo reconstructivo.']
+  ];
+  for(const [name,ring,note] of summitTraces){
+    coreShape(name,ring.map(templeOnSummit),true);
+    add(name,{sector:'Conjunto de las Columnas',source:templePlan,surfaceRise:columns[4].rise,
+      note:note+' El ajuste sobre el Edificio 41 es aproximado. El contorno representa la planta, sin asignar un alzado al componente.'});
+  }
+
   for(const [name,center] of Object.entries(regionalSites)){
     const row=historicSectors.find(item=>item.sitio===name);
     add(name,{kind:'closed',center,region:true,approx:true,
