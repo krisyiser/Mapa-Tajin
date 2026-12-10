@@ -194,6 +194,7 @@ function buildTerritoryInventory(){
     ['Co12',[[275,941],[314,950],[303,993],[266,984]],'Basamento al sur de Co21.'],
     ['Co14',[[224,768],[396,805],[381,879],[209,842]],'Basamento del lado norte. La lámina sitúa aquí el sondeo EP1.'],
     ['Co21',[[245,860],[261,864],[238,961],[222,958]],'Basamento alargado en el lado oriental del corredor.'],
+    ['Basamento entre Co21 y Co12',[[271,866],[287,870],[263,968],[247,965]],'Tercer basamento alargado de la ampliación, sin clave visible.'],
     ['Co23',[[200,849],[236,857],[206,981],[172,972]],'Flanco poniente de la cancha. La lámina sitúa aquí el sondeo EP1B.'],
     ['Cancha del Cerro del Oeste',[[236,857],[245,860],[222,958],[213,956]],'Corredor entre Co23 y el flanco oriental. Incluye el espacio de juego.']
   ];
@@ -205,6 +206,23 @@ function buildTerritoryInventory(){
   add('Gran Plataforma',{underlay:true,source:westPlan,note:'Contorno interpretado de la terraza que sostiene el conjunto. Se cotejó la posición de la loma con el relieve y la cubierta vegetal con la ortofoto. El borde y el alzado quedan por verificar.'});
 
   const westHillGroups=[
+    ['Inmediaciones de la Gran Plataforma',[
+      [[591,841],[599,845],[592,868],[584,865]],
+      [[616,834],[631,835],[631,844],[615,843]],
+      [[632,846],[639,848],[636,857],[629,855]],
+      [[664,836],[672,840],[660,863],[653,860]],
+      [[634,859],[655,863],[652,872],[632,867]],
+      [[647,888],[654,888],[654,922],[647,922]],
+      [[645,926],[654,926],[653,961],[645,960]],
+      [[611,946],[632,946],[632,954],[611,954]],
+      [[612,957],[642,957],[642,965],[612,965]],
+      [[560,938],[571,938],[584,943],[583,949],[560,944]],
+      [[542,941],[547,937],[554,942],[548,948]],
+      [[559,916],[565,920],[553,939],[547,935]],
+      [[571,914],[579,917],[573,925],[566,921]],
+      [[524,924],[534,933],[526,941],[516,932]],
+      [[511,937],[519,943],[504,960],[496,955]]
+    ]],
     ['Loma intermedia',[
       [[535,699],[554,705],[550,730],[531,727]],
       [[558,704],[592,712],[590,721],[557,716]],
