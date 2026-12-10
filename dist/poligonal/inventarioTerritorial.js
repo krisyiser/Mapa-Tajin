@@ -479,7 +479,7 @@ function buildTerritoryInventory(){
     ['Morgadal Grande · Edificio 6',[[518,675],[559,676],[553,743],[508,733]]],
     ['Morgadal Grande · Edificio 8',[[585,680],[627,689],[612,789],[565,783]]],
     ['Morgadal Grande · Edificio 24',[[33,252],[68,268],[52,309],[17,293]]],
-    ['Morgadal Grande · Basamento al noroeste de la Plataforma Norte',[[0,7],[49,26],[34,61],[0,44]]],
+    ['Morgadal Grande · Edificio 25 (candidato poniente)',[[0,7],[49,26],[34,61],[0,44]]],
     ['Morgadal Grande · Edificio 37',[[631,684],[653,688],[653,726],[633,725]]],
     ['Morgadal Grande · Edificio 38',[[657,699],[684,700],[687,727],[657,730]]],
     ['Morgadal Grande · Edificio 39',[[700,731],[715,716],[733,738],[716,753]]],
@@ -538,6 +538,7 @@ function buildTerritoryInventory(){
   }
   const morgadalTerraces=[
     [[380,641],[404,857],[
+      ['Plataforma A Poniente · tramo visible en el plano',[[258,648],[286,648],[293,783],[290,803],[259,803]]],
       ['Plataforma A-Sur',[[314,708],[393,710],[412,723],[397,756],[313,755]]],
       ['Plataforma B-Sur',[[309,755],[397,756],[400,774],[310,768]]],
       ['Plataforma D-Sur',[[292,784],[412,794],[420,773],[429,775],[424,819],[288,802]]]
@@ -561,6 +562,27 @@ function buildTerritoryInventory(){
         note:'Terraza rotulada en la imagen 3. Extensión interpretada en planta y encaje aproximado tomando como referencia los edificios vecinos. Desnivel sin verificar.'});
     }
   }
+  const eastPlatform=records.get('Plataforma Oriente');
+  add('Morgadal Grande · Plataforma E Oriente',{...eastPlatform,aliasOf:'Plataforma Oriente',source:morgadalNumberedPlan,
+    note:'Rótulo del nivel donde el plano sitúa los edificios 44 a 47. La huella general de Plataforma Oriente ya representaba este sector; el límite entre niveles sigue por confirmar.'});
+  for(const [label,point,note] of [
+    ['Barrio de los Alfareros',[275,491],'Sector señalado al poniente de la Plaza Central. El rótulo orienta la búsqueda; falta delimitar el barrio y distinguir sus construcciones individuales.'],
+    ['Plataforma E-Sur',[429,832],'Nivel al exterior de D-Sur. El dibujo deja abiertos sus límites.'],
+    ['Plataforma D Oriente',[630,814],'Referencia al escalón inferior junto a la Plataforma C Oriente. La lámina repite D Oriente al oeste de E Oriente; la correspondencia entre ambos rótulos queda pendiente.']
+  ]){
+    const [x,y]=point;
+    const south=label!=='Plataforma D Oriente';
+    const [sx,sy]=south?[380,641]:[582,600];
+    const [tx,ty]=south?[404,857]:[722,911];
+    add('Morgadal Grande · '+label,{center:fromMorgadal([tx+(x-sx)*1.73,ty+(y-sy)*1.73]),
+      region:true,kind:'closed',approx:true,sector:'Morgadal Grande',source:morgadalNumberedPlan,note});
+  }
+  add('Morgadal Grande · Edificio 25 (candidato poniente)',{source:morgadalNumberedPlan,
+    note:'Huella junto a la Plaza Poniente rotulada 25 en la imagen 3. El mismo número aparece en el escalón oriental; falta resolver la clave.'});
+  add('Morgadal Grande · Edificio 25 (candidato oriente)',{
+    center:fromMorgadal([838,1248]),polys:[[[834,1239],[847,1245],[842,1257],[829,1251]].map(fromMorgadal)],
+    region:true,kind:'closed',approx:true,sector:'Morgadal Grande',source:morgadalNumberedPlan,
+    note:'Basamento pequeño contiguo al Edificio 21. La imagen 3 repite la clave 25 en el poniente. Correspondencia y huella aproximadas.'});
   const building21=[[839,1199],[866,1212],[856,1234],[827,1220]];
   add('Morgadal Grande · Edificio 21',{center:fromMorgadal([847,1217]),polys:[building21.map(fromMorgadal)],
     region:true,kind:'closed',approx:true,sector:'Morgadal Grande',source:morgadalNumberedPlan,
