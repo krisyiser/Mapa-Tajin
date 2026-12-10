@@ -1580,6 +1580,34 @@ function buildTerritoryInventory(){
   traceUV('Serafín',35,[900,1120],100/105,serafinFeatures.map(([label,ring,underlay])=>[
     label,ring.map(([x,y])=>[675+x/2,800+y/2]),underlay
   ]));
+  traceUV('Serafín',35,[900,1120],100/105,[
+    ['Área habitacional norte',[[524,1029],[574,1025],[623,1042],[612,1113],[637,1170],[673,1224],[635,1279],[603,1303],[571,1248],[541,1173],[525,1106]],true],
+    ['Área habitacional principal',[[665,1016],[695,976],[742,961],[788,995],[805,1058],[786,1111],[803,1195],[815,1259],[780,1286],[733,1254],[674,1228],[628,1166],[610,1095],[621,1043]],true],
+    ['Área habitacional oeste',[[526,1519],[570,1472],[651,1452],[716,1507],[811,1553],[924,1549],[1046,1606],[1126,1674],[1130,1752],[1065,1793],[972,1792],[911,1730],[794,1748],[665,1738],[643,1677],[588,1615]],true]
+  ]);
+  for(const label of ['norte','principal','oeste']){
+    add('Serafín · Área habitacional '+label,{
+      note:'Sector rotulado en la figura 13 de Jiménez Lara. La superficie aproxima la extensión indicada por sus límites interrumpidos y los vestigios vecinos. La función residencial se refiere al sector; los edificios individuales conservan su identificación propia.'
+    });
+  }
+  const [serafinE,serafinN]=records.get('Serafín').center;
+  for(const [label,x,y] of [
+    ['Sondeo junto al arroyo',707,987],
+    ['Sondeo junto al par de edificios 4 y 5',688,1025],
+    ['Sondeo junto a los edificios 11 y 15',936,1074],
+    ['Sondeo del montículo al oeste del Edificio 2',683,1170],
+    ['Sondeo al noroeste del Edificio 2',754,1217],
+    ['Pozo 1–88',881,1293],
+    ['Sondeo del grupo occidental norte',629,1559],
+    ['Sondeo del grupo occidental intermedio',670,1660],
+    ['Sondeo del extremo occidental',1024,1774]
+  ]){
+    add('Serafín · '+label,{
+      center:[serafinE-(y-1120)*100/105,serafinN-(x-900)*100/105],approx:true,region:true,
+      kind:'closed',sector:'Serafín',source:uvPlans+'#page=35',
+      note:'Punto de excavación identificado por el símbolo de pozo de la figura 13. El emplazamiento se transfirió del plano histórico y es aproximado.'
+    });
+  }
 
   for(const [label,detail] of [
     ['Juego de Pelota 19–20','JP1, entre los edificios 19 y 20. La tabla 9 publica 70 × 7 m.'],
