@@ -229,6 +229,25 @@ function buildTerritoryInventory(){
       note:'Trazo de la planta general de la página 127. Rótulo provisional; clave, contorno y encaje geográfico aproximados.'});
   }
 
+  // Northwestern spur detail enlarged three times from (112, 20).
+  const northwestHillTraces=[
+    ['Recinto del extremo noroccidental',[[281,38],[296,40],[352,91],[424,143],[398,236],[287,234],[301,163]],true],
+    ['Basamento 1 del extremo noroccidental',[[283,34],[295,34],[296,46],[282,46]]],
+    ['Basamento 2 del extremo noroccidental',[[340,154],[382,165],[371,209],[328,198]]],
+    ['Basamento 3 del extremo noroccidental',[[391,159],[402,162],[398,175],[387,171]]],
+    ['Basamento 4 del extremo noroccidental',[[441,158],[475,163],[473,182],[438,176]]],
+    ['Basamento 5 del extremo noroccidental',[[404,182],[432,184],[431,205],[402,204]]],
+    ['Basamento 6 del extremo noroccidental',[[401,208],[421,217],[416,235],[394,227]]],
+    ['Basamento 7 del extremo noroccidental',[[437,225],[470,235],[466,252],[430,242]]],
+    ['Basamento 8 del extremo noroccidental',[[479,213],[505,196],[519,217],[492,238]]]
+  ];
+  for(const [label,ring,underlay] of northwestHillTraces){
+    const name='Cerro del Oeste · '+label;
+    coreShape(name,ring.map(([x,y])=>hillToCore([112+x/3,20+y/3])),true);
+    add(name,{underlay,sector:'Cerro del Oeste',source:westPlan,
+      note:'Trazo del extremo noroccidental de la planta general, p. 127. Identificación provisional; contorno y encaje geográfico aproximados.'});
+  }
+
   const westHillGroups=[
     ['Inmediaciones de la Gran Plataforma',[
       [[591,841],[599,845],[592,868],[584,865]],
