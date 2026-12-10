@@ -46,6 +46,45 @@ function buildTerritoryInventory(){
   coreShape('Edificio 33',grecaOuterRemains[0].poly,true);
   [82,83].forEach((n,i)=>coreShape('Edificio '+n,arroyoEastRemains[i].poly,true));
 
+  const coreSurvey='https://www.latinamericanstudies.org/tajin/el-tajin.pdf#page=2';
+  for(const [sector,parts,labels] of [
+    ['Vestigios del poniente',westRemains,[
+      [0,'Plataforma junto al Edificio 11'],[2,'Terraza de la barranca occidental'],
+      [3,'Vestigio junto al Edificio 21'],[4,'Vestigio junto a la cancha 34–35']]],
+    ['Basamentos al oriente del Arroyo',arroyoEastRemains,[
+      [2,'Basamento al noroeste del Edificio 82'],[3,'Basamento menor al sur del Edificio 82'],
+      [4,'Basamento alargado al suroeste del Edificio 82'],[5,'Basamento al sureste del Edificio 82'],
+      [6,'Basamento transversal al oriente del Arroyo']]],
+    ['Vestigios alrededor de la Gran Greca',grecaOuterRemains,[
+      [7,'Traza de la terraza occidental de la Gran Greca']]]
+  ]){
+    // Group footprints are still available for framing and access to the
+    // closer model. On the territorial map their members are drawn once.
+    add(sector,{catalogOnly:true});
+    for(const [i,name] of labels){
+      coreShape(name,parts[i].poly,true,parts[i].rise);
+      add(name,{sector,source:coreSurvey,
+        note:'Huella orientativa del vestigio representado en la maqueta del núcleo. La clave y el perímetro preciso quedan pendientes.'});
+    }
+  }
+
+  const exposedNorthPlatforms=northTerraces.filter(part=>part.kind==='north-platform');
+  const northTerraceNames=[
+    'Plataforma occidental al norte de los Nichos','Basamento menor de la terraza norte',
+    'Basamento junto al Edificio de las Pinturas','Muro tras el Edificio 4 · tramo suroeste',
+    'Muro tras el Edificio 4 · tramo sureste','Muro tras el Edificio 4 · tramo noroeste',
+    'Muro tras el Edificio 4 · tramo noreste'
+  ];
+  add('Terrazas al norte de los Nichos',{polys:northTerraces
+    .filter(part=>!['north-retaining','north-platform'].includes(part.kind))
+    .map(part=>part.poly.map(territoryFromCore))});
+  exposedNorthPlatforms.forEach((part,i)=>{
+    const name=northTerraceNames[i];
+    coreShape(name,part.poly,true,part.rise);
+    add(name,{sector:'Terrazas al norte de los Nichos',source:sources.ortho,
+      note:'Tramo o basamento individualizado a partir de la maqueta, con apoyo de la ortofoto. Su relación con las demás huellas y su altura son aproximadas.'});
+  });
+
   // Figura 29 renderizada a 140 ppp. Ajuste por similitud con centros de
   // A, B, C, I, S y U. Conserva los ángulos de la planta publicada.
   const chicoPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=103';
@@ -685,6 +724,10 @@ function buildTerritoryInventory(){
     for(const [name,note] of children){
       add(name,{areaOf:parent,sector:'Proyecto Arqueológico Coatzintla',source:coatzintlaReport+'#page='+page,note});
     }
+  }
+  for(const name of ['El Naranjal','Edificio 4 de El Naranjal','Plataforma larga de El Naranjal']){
+    add(name,{areaOf:'Morgadal Grande',
+      note:records.get(name).note+'. La referencia regional enfoca Morgadal Grande. Falta un plano que ubique el asentamiento y sus edificios.'});
   }
   return [...records.values()];
 }

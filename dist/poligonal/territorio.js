@@ -194,7 +194,7 @@
       labelSpots.push(p);
       svg('text',{x:p[0],y:p[1],class:'urban-label'},context).textContent=name;
     }
-    const visibleStructures=inventory.filter(item=>!item.aliasOf&&item.center&&inside(item.center)&&visible(project(item.center))&&
+    const visibleStructures=inventory.filter(item=>!item.aliasOf&&!item.catalogOnly&&item.center&&inside(item.center)&&visible(project(item.center))&&
       (zoom>=2.1 || item.region&&!item.polys)).sort((a,b)=>Number(Boolean(b.underlay))-Number(Boolean(a.underlay))||Number(Boolean(a.surfaceRise))-Number(Boolean(b.surfaceRise))||project(a.center)[1]-project(b.center)[1]);
     const pinSpots=[];
     for(const entry of visibleStructures){
