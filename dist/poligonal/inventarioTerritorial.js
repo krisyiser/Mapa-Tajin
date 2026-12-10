@@ -802,7 +802,11 @@ function buildTerritoryInventory(){
   for(const [label,coordinates,note] of [
     ['Terraza habitacional · EP5',[136898,83400],'Terraza con vestigios domésticos al sureste de la entrada histórica.'],
     ['Terraza habitacional · EP7',[136460,83675],'Terraza alta en la ladera oriental del Cerro del Oeste.'],
-    ['Terraza habitacional · E2',[136538,83788],'Sector residencial excavado en el Cerro del Oeste.']
+    ['Terraza habitacional · E2',[136538,83788],'Sector residencial del Cerro del Oeste con tres pisos de estuco superpuestos, relacionados con los hallazgos de EP2B y EP3B.'],
+    ['Piso de estuco · EP2B',[136528,83781],'Piso excavado a unos 85 cm bajo la superficie en la misma terraza que E2 y EP3B.'],
+    ['Piso y fogón · EP3B',[136539,83784],'Piso de estuco a unos 55 cm y evidencia de un fogón en un nivel inferior. Comparte terraza con E2 y EP2B.'],
+    ['Montículo habitacional · EP18',[136284,83718],'Montículo alargado junto a un patio en el Cerro del Oeste. La cala documentó dos pisos de estuco y residuos quemados.'],
+    ['Patio del Cerro del Oeste · EP22',[136303,83724],'Cala en el patio vecino al montículo de EP18. El informe documenta un piso a unos 80 cm bajo la superficie.']
   ]){
     add(label,{center:fromKrotserGrid(coordinates),kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',
       source:krotserExcavation,note:note+' El marcador señala la excavación en la cuadrícula histórica. El perímetro de la terraza y las plantas de las viviendas quedan pendientes.'});
