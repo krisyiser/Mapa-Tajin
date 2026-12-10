@@ -817,8 +817,16 @@ function buildTerritoryInventory(){
     note:'Tramo de muro enterrado de la fase 41/TS/III, excavado en el sector L46. La figura 125 delimita el tramo en planta y la 130 muestra sus aplanados, molduras y arranque de cornisa. Su encaje sobre el templo es aproximado y falta el perímetro del cuarto.'});
   add('Subestructura 41/III',{areaOf:earlySouthWall,kind:'closed',sector:'Edificio 41 · Conjunto de las Columnas',
     source:excavation41(206),note:'Etapa temprana del Templo Sur. El tramo excavado en L46 conserva parte de un muro decorado; la relación con el muro de Q46 está documentada, pero el recinto completo sigue sin delimitarse.'});
-  add('EP4C/R49',{areaOf:'Templo Sur del 41',kind:'closed',sector:'Conjunto de las Columnas',
-    source:excavation41(193),note:'Operación en el túnel que conduce a T-M50. Su trazo subterráneo queda pendiente de encaje con la planta general.'});
+  // Fig. 112 and fig. 125 use the excavation grid. Extend the grid
+  // from the summit plan at 58 px/m to locate sectors below the surface.
+  for(const [name,position,page,note] of [
+    ['T-M50',[717,676],194,'Cámara funeraria bajo el Edificio 41. La figura 112 sitúa la cámara en torno a las unidades M49 y M50.'],
+    ['EP4C/R49',[688,385],195,'Sondeo del tramo oriental del túnel funerario, bajo el recinto sur. La figura 112 sitúa la operación en la unidad R49.']
+  ]){
+    add(name,{center:territoryFromCore(fitSouthExcavation(position)),approx:true,kind:'closed',
+      surfaceRise:columns[4].rise,sector:'Edificio 41 · Conjunto de las Columnas',source:excavation41(page),
+      note:note+' El marcador indica una proyección orientativa sobre la maqueta. El vestigio es subterráneo y su cota queda pendiente.'});
+  }
 
   for(const [name,center] of Object.entries(regionalSites)){
     const row=historicSectors.find(item=>item.sitio===name);
