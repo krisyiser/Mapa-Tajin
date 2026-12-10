@@ -47,6 +47,28 @@ function buildTerritoryInventory(){
   [82,83].forEach((n,i)=>coreShape('Edificio '+n,arroyoEastRemains[i].poly,true));
 
   const coreSurvey='https://www.latinamericanstudies.org/tajin/el-tajin.pdf#page=2';
+  const painted11='https://revistas.inah.gob.mx/index.php/elcorreodelrestaurador/article/download/21307/22704/44505#page=2';
+  const building11=sites.find(site=>site.name==='Edificio 11');
+  const paintBase11=building11.measured??points(building11.shapes[0]);
+  const [n11,e11,s11,w11]=paintBase11;
+  const fitPainted11=([u,v])=>[
+    (1-v)*((1-u)*n11[0]+u*e11[0])+v*((1-u)*w11[0]+u*s11[0]),
+    (1-v)*((1-u)*n11[1]+u*e11[1])+v*((1-u)*w11[1]+u*s11[1])
+  ];
+  const paintedFaces11=[
+    ['suroeste',[[.24,.67],[.76,.67],[.76,.74],[.24,.74]]],
+    ['noroeste',[[.20,.26],[.24,.33],[.24,.67],[.20,.74]]],
+    ['noreste',[[.20,.26],[.76,.26],[.76,.33],[.24,.33]]]
+  ];
+  for(const [side,ring] of paintedFaces11){
+    const name='Edificio 11 · Talud pintado '+side;
+    coreShape(name,ring.map(fitPainted11),true);
+    add(name,{sector:'Poniente de la plaza de los Nichos',source:painted11,surfaceRise:modelRise(building11),
+      note:'Uno de los tres taludes del basamento de la primera etapa documentados por el INAH. La ubicación señala el costado descrito; los límites y la altura de la subestructura son aproximados. El mural original se reenterró para su conservación.'});
+  }
+  add('Edificio 11 · Basamento de la primera etapa',{
+    areaOf:'Edificio 11',kind:'closed',sector:'Poniente de la plaza de los Nichos',source:painted11,
+    note:'Subestructura localizada en la parte superior del Edificio 11. El informe registra tres taludes liberados, pisos de estuco y unos 29 m² de superficie pintada en conjunto. El perímetro completo sigue pendiente.'});
   for(const [sector,parts,labels] of [
     ['Vestigios del poniente',westRemains,[
       [0,'Plataforma junto al Edificio 11'],[2,'Terraza de la barranca occidental'],
