@@ -760,6 +760,25 @@ function buildTerritoryInventory(){
       source:tlahuanapaRegionalMap,note:note+' Referencia regional aproximada leída en la cartografía publicada. Faltan plantas individuales.'});
   }
   const librerosStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
+  // Preserve the thesis numbering independently of the Co excavation keys.
+  // The numbered figure is needed to identify the digitized footprints.
+  for(const [letter,description] of [
+    ['A','Edificios 4 al norte, 1 al sur, 3 al este y 2 al oeste.'],
+    ['B','Sobre la plataforma 68. Edificios 28 al norte, 29 al sur, 30 y 31 al este y 27 al oeste.'],
+    ['C','Entre la plataforma 68 y el desnivel de la meseta. El texto menciona las estructuras 13, 14, 15 y 17 a 20 como límites o componentes.'],
+    ['D','Edificios 38 y 69 al norte, 35 al sur, 36 y 37 al este y 33 y 34 al oeste.'],
+    ['E','Al norte de la plataforma 68, entre los edificios 32, 33, 34 y 35.'],
+    ['F','Sobre la plataforma 69. Edificios 44 al norte, 47 al sur, 43 al este y 45 y 46 al oeste.'],
+    ['G','Edificios 52 al norte, 48 al sur, 50 al este y 51 al oeste.'],
+    ['H','Edificios 59 al norte, 56 al sur y 57 y 58 al oeste. Abierta hacia el borde oriental de la meseta.'],
+    ['I','Edificios 60 al norte, 59 al sur y 61 al oeste. Abierta hacia el borde oriental de la meseta.'],
+    ['J','Edificios 65 al norte, 67 al sur, 66 al este y 64 al oeste.']
+  ]){
+    add('Cerro del Oeste · Plaza '+letter+' (Hernández Libreros)',{
+      kind:'closed',catalogOnly:true,sector:'Cerro del Oeste',source:librerosStudy,
+      note:description+' El nombre y la numeración proceden de las páginas 159–161. La correspondencia con los trazos de la maqueta requiere cotejar la figura 82 rotulada.'
+    });
+  }
   // Published site references (pp. 122 and 178), converted to UTM 14N.
   // They anchor each plan provisionally, without implying surveyed controls.
   const [e,n]=[672224.4,2251844.4];
