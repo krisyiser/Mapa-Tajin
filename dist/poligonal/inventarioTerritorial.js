@@ -192,14 +192,37 @@ function buildTerritoryInventory(){
       region:true,approx:true,note:'Huella esquemática de la figura 8. Su ubicación absoluta y el alzado quedan por verificar.'});
   }
   const [me,mn]=regionalSites['Morgadal Grande'];
-  const morgadal={ 'Plaza Sur':[472,756,38,26], 'Plataforma Norte':[366,419,63,34],
-    'Plaza Oriente':[611,651,42,32] };
-  for(const [name,[x,y,w,h]] of Object.entries(morgadal)){
-    const convert=([u,v])=>[me+(u-480)*.45,mn-(v-660)*.45];
-    add(name,{kind:'closed',center:convert([x,y]),polys:[rect(x,y,w/.45,h/.45).map(convert)],
-      region:true,approx:true,sector:'Morgadal Grande',
-      source:'https://biblat.unam.mx/hevila/EstudiosyfuentesdelarteenMexico/2004/no74/17.pdf#page=7',
-      note:'Recinto orientativo a partir de la figura 4. Su encaje absoluto y límites requieren verificación.'});
+  const morgadalPlan='https://biblat.unam.mx/hevila/EstudiosyfuentesdelarteenMexico/2004/no74/17.pdf#page=7';
+  const morgadalReport='https://www.ebooks.esteticas.unam.mx/files/original/fa4ef79da1eaa68e90fdcbdddefd7342.pdf';
+  // Figure 4 at 155 dpi, digitized on a 1.6× crop starting at (350, 425).
+  // Local metric scale comes from the grid (about 115 px per 25 m in the crop).
+  const fromMorgadal=([x,y])=>[me+(x-432)*.216,mn-(y-684)*.216];
+  const morgadal=[
+    ['Plaza Norte',[[288,309],[405,240],[510,346],[514,441],[475,495],[280,477]],true],
+    ['Plaza Central',[[390,603],[510,607],[511,745],[395,750]],true],
+    ['Plaza Sur',[[344,799],[469,798],[503,875],[454,935],[342,933]],true],
+    ['Plaza Oriente',[[623,634],[779,640],[772,802],[622,797]],true],
+    ['Plataforma Norte',[[104,56],[376,173],[333,335],[16,236]],true],
+    ['Plataforma C-Sur',[[174,995],[271,1002],[353,1074],[349,1153],[304,1222],[157,1181]],true],
+    ['Plataforma Oriente',[[961,715],[1125,740],[1104,966],[927,945]],true],
+    ['Morgadal Grande · Edificio 20',[[95,140],[151,159],[126,230],[69,211]],false,49],
+    ['Morgadal Grande · Edificio 17',[[101,284],[228,329],[214,371],[88,325]],false],
+    ['Morgadal Grande · Edificio 10',[[398,750],[478,747],[482,803],[402,806]],false,84],
+    ['Morgadal Grande · Edificio 14',[[379,833],[436,831],[438,877],[377,879]],false,84],
+    ['Morgadal Grande · Altar de la Plaza Central',[[420,647],[452,648],[451,677],[418,676]],false],
+    ['Morgadal Grande · Altar de la Plaza Norte',[[373,357],[412,359],[409,396],[371,394]],false,121],
+    ['Morgadal Grande · Edificio 46',[[1035,856],[1102,872],[1094,899],[1029,883]],false],
+    ['Morgadal Grande · Edificio 47',[[1032,754],[1053,758],[1048,800],[1025,796]],false]
+  ];
+  for(const [name,ring,underlay,reportPage] of morgadal){
+    const center=ring.reduce(([x,y],[u,v])=>[x+u/ring.length,y+v/ring.length],[0,0]);
+    add(name,{kind:'closed',center:fromMorgadal(center),polys:[ring.map(fromMorgadal)],underlay,
+      region:true,approx:true,sector:'Morgadal Grande',source:reportPage?morgadalReport+'#page='+reportPage:morgadalPlan,
+      note:'Contorno aproximado transferido de la figura 4. El plano conserva la distribución local; su encaje absoluto parte del croquis regional y queda por confirmar.'});
+  }
+  for(const [name,page] of [['Casa Roja',66],['Templo Negro',68],['Templo Rojo',67]]){
+    add(name,{...records.get('Plataforma C-Sur'),aliasOf:'Plataforma C-Sur',source:morgadalReport+'#page='+page,
+      note:'Etapa de la Plataforma C-Sur documentada en la excavación. El mapa enfoca la terraza aproximada que la contiene.'});
   }
   return [...records.values()];
 }
