@@ -659,6 +659,26 @@ function buildTerritoryInventory(){
       sector:'Edificio 41 · Conjunto de las Columnas',source:excavation41(page),
       note:note+' Punto orientativo del sector descrito. El perímetro de la operación requiere cotejar la retícula de excavación.'});
   }
+  // Figure 148: 112 px/m in the excavation plate, 11.1 px/m in
+  // figure 110. Register its north arrow at the same R64 sector marker.
+  const r64OnSouth=([x,y])=>templeOnSummit([
+    819+(y-746)*11.1/112,407-(x-216)*11.1/112
+  ]);
+  for(const [label,ring,note] of [
+    ['Talud',[[116,640],[201,637],[256,651],[316,718],[321,745],[116,744]],
+      'Tramo de talud con vestigios de aplanado. El informe documenta más de 2 m de altura y una inclinación actual cercana a 35° tras la deformación del relleno.'],
+    ['Banqueta',[[116,744],[321,745],[322,790],[120,796]],
+      'Franja excavada de la banqueta entre el pie del talud antiguo y el piso de la plaza.']
+  ]){
+    const name='Subestructura 41/II · '+label+' de R64';
+    coreShape(name,ring.map(r64OnSouth),true);
+    add(name,{sector:'Edificio 41 · Conjunto de las Columnas',source:excavation41(215),
+      note:note+' La figura 148 muestra la parte excavada, atribuida en el informe a la fase 41/II. Su encaje en la maqueta es aproximado.'});
+  }
+  add('Subestructura 41/II',{areaOf:'EP4C/R64',kind:'closed',sector:'Edificio 41 · Conjunto de las Columnas',
+    source:excavation41(214),note:'Fase de la Gran Reforma. R64 documenta un tramo de la fachada meridional atribuido a esta fase; falta su perímetro completo.'});
+  add('Subestructura 41/III',{areaOf:'Templo Sur del 41',kind:'closed',sector:'Edificio 41 · Conjunto de las Columnas',
+    source:excavation41(205),note:'Etapa temprana del Templo Sur reconocida en excavación. Falta encajar sus límites totales sobre la planta general.'});
   add('EP4C/R49',{areaOf:'Templo Sur del 41',kind:'closed',sector:'Conjunto de las Columnas',
     source:excavation41(193),note:'Operación en el túnel que conduce a T-M50. Su trazo subterráneo queda pendiente de encaje con la planta general.'});
 
