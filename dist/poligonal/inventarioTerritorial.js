@@ -261,8 +261,18 @@ function buildTerritoryInventory(){
     add(name,{sector:'Conjunto de las Columnas',source:plan40,
       note:note+' Conducto enterrado. Su ubicación en planta es aproximada y la profundidad queda por verificar.'});
   }
-  for(const name of ['T-K3','T-J1','T-J8','T-U6']){
-    add(name,{areaOf:'Edificio 40'});
+  // Relative locations in the west gallery and under the west stair,
+  // using the gallery walls and stair axis as local controls.
+  const cistas40='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=177';
+  for(const [name,east,north,note] of [
+    ['T-K3',-2.05,2.5,'Cista del Guerrero Jaguar, debajo del piso de la galería poniente.'],
+    ['T-J1',-2.05,4.8,'Cista del Guerrero 2, a poco más de dos metros al norte de T-K3.'],
+    ['T-J8',-2.05,-1.5,'Cista del Guerrero 3, unos cuatro metros al sur de T-K3.'],
+    ['T-U6',-7.2,-2.1,'Cista de Lázaro, debajo de la alfarda sur de la escalinata poniente, junto al Ducto Sur.']
+  ]){
+    add(name,{areaOf:'Edificio 40',center:territoryFromCore(fitPlan40([east,north])),
+      approx:true,kind:'closed',surfaceRise:columns[3].rise,source:name==='T-U6'?cistas40.replace('#page=177','#page=137'):cistas40,
+      note:note+' El punto proyecta su posición aproximada sobre la maqueta. La cista es subterránea.'});
   }
 
   const liraPlan='https://www.mesoweb.com/Simposio/pdf/11/Lopez.1998.pdf#page=5';
