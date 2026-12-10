@@ -540,6 +540,47 @@ function buildTerritoryInventory(){
   add('Edificio 40 · Sector noreste',{sector:'Entorno de la Gran Greca',source:liraPlan,
     note:'Huella candidata al norte de la Gran Greca, junto al Edificio 39 de la numeración del croquis. Ubicación y perímetro aproximados.'});
 
+  const grecaSource='https://lugares.inah.gob.mx/es/pagina-de-elemento/2264';
+  const grecaMonograph='https://riunet.upv.es/server/api/core/bitstreams/fe4edafc-13f7-4326-905d-eca74a90bb98/content#page=134';
+  const grecaInterior=[
+    [1,'Patio junto al retorno norte de la Gran Greca','Patio orientativo; sus límites quedan por comprobar.'],
+    [13,'Flanco occidental de la cancha interior poniente','Huella orientativa del flanco.'],
+    [14,'Flanco oriental de la cancha interior poniente','Huella orientativa del flanco.'],
+    [15,'TU29 · Gran Greca','Huella candidata del basamento al poniente de la plaza interior.'],
+    [16,'TU30 · Gran Greca','Huella candidata del basamento al norte de la plaza interior.'],
+    [17,'TU31 · Gran Greca','Huella candidata del basamento al sur de la plaza interior.'],
+    [18,'Flanco occidental de la cancha interior oriente','Huella candidata de uno de los flancos asociados a TU32 y TU33. Falta comprobar su clave individual.'],
+    [19,'Flanco oriental de la cancha interior oriente','Huella candidata de uno de los flancos asociados a TU32 y TU33. Falta comprobar su clave individual.'],
+    [20,'Cancha interior poniente de la Gran Greca','Corredor orientativo entre los dos flancos de la maqueta.'],
+    [21,'Cancha interior oriente de la Gran Greca','Corredor candidato entre dos huellas discontinuas. El INAH documenta dos canchas dentro del recinto.'],
+    [22,'Plaza interior de la Gran Greca','Contorno aproximado de la plaza entre los basamentos.']
+  ];
+  const grecaParts=new Set(grecaInterior.map(([index])=>index));
+  add('Gran Xicalcoliuhqui',{underlay:true,
+    polys:greca.filter((_,i)=>!grecaParts.has(i)).map(part=>part.poly.map(territoryFromCore))});
+  // The alias shares the compound frame while its component polygons
+  // have their own records and click targets.
+  add('Xicalcoliuhqui',{polys:records.get('Gran Xicalcoliuhqui').polys});
+  for(const [index,name,note] of grecaInterior){
+    const part=greca[index];
+    coreShape(name,part.poly,true);
+    add(name,{sector:'Gran Xicalcoliuhqui',source:/^TU|TU32/.test(note+' '+name)?librerosStudy:grecaSource,
+      note:note+' Posición, perímetro y alzado por verificar.'});
+  }
+  for(const label of ['TU32','TU33']){
+    add(label+' · Gran Greca',{areaOf:'Cancha interior oriente de la Gran Greca',sector:'Gran Xicalcoliuhqui',
+      source:librerosStudy,note:'Clave publicada de uno de los dos flancos de la cancha al este de la plaza interior. Falta comprobar cuál de las dos huellas le corresponde.'});
+  }
+  for(const [name,left,right] of [
+    ['Juego de Pelota 30–31',grecaOuterRemains[2].poly,grecaOuterRemains[3].poly],
+    ['Juego de Pelota 30–31 bis',...bisPolys],
+    ['Juego de Pelota 82–83',arroyoEastRemains[0].poly,arroyoEastRemains[1].poly]
+  ]){
+    coreShape(name,grecaPassage(left,right),true);
+    add(name,{sector:'Entorno de la Gran Greca y Plaza del Arroyo',source:grecaMonograph,
+      note:'Trazo orientativo del espacio entre los basamentos del par publicado. La extensión de los cabezales y los límites del corredor siguen por verificar.'});
+  }
+
   const uvPlans='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf';
   const serafinSource='https://www.revistas.inah.gob.mx/index.php/arqueologia/article/download/12538/13663#page=1';
   add('Serafín',{center:[673787.4,2255027.7],region:true,approx:true,kind:'closed',sector:'Serafín',
