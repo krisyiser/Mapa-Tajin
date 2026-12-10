@@ -121,12 +121,18 @@ function buildTerritoryInventory(){
     ['Plataforma de los edificios M, N, O, P y R',[[334,933],[386,883],[499,966],[501,976],[459,1029],[349,945]],
       'La figura 29 dibuja una plataforma común bajo los cinco recintos, con un borde escalonado hacia la plaza.'],
     ['Terraza de los edificios I y J',[[226,973],[330,1070],[288,1134],[404,1240],[471,1170],[479,1180],[405,1254],[277,1135],[314,1081],[210,991]],
-      'Tramo del borde de la terraza que gira alrededor de los edificios I y J y pasa junto al Edificio K. La figura muestra el borde y su talud en planta.']
+      'Tramo del borde de la terraza que gira alrededor de los edificios I y J y pasa junto al Edificio K. La figura muestra el borde y su talud en planta.'],
+    ['Borde de terraza desde los edificios D y E',[[520,1205],[640,1261],[742,1314],[819,1357],[806,1366],[746,1340],[643,1294],[638,1287],[517,1224]],
+      'Franja del borde de la terraza desde el entorno de D y E. El extremo sigue hasta donde termina el dibujo publicado; su continuidad queda por comprobar.']
   ]){
     coreShape(name,ring.map(fitFig29),true);
     add(name,{underlay:true,sector:'Tajín Chico',source:chicoPlan,
       note:note+' El perímetro y su encaje en la maqueta son aproximados. La altura y el estado de conservación requieren cotejo de campo.'});
   }
+  const chicoTerraceProjection='Saliente de la terraza junto al Edificio D';
+  coreShape(chicoTerraceProjection,[[506,1199],[528,1212],[519,1224],[500,1214]].map(fitFig29),true);
+  add(chicoTerraceProjection,{sector:'Tajín Chico',source:chicoPlan,
+    note:'Saliente rectangular dibujado donde el borde cambia de dirección, junto al Edificio D. Su trazo es aproximado. La figura permite ubicarlo respecto al edificio, pero no establece su función ni su altura.'});
   const chicoPlazaStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
   for(const [letter,ring,note] of [
     ['A',[[450,207],[465,188],[489,194],[503,211],[497,219],[475,223]],
