@@ -890,6 +890,18 @@ function buildTerritoryInventory(){
   add('Edificio 40 · Sector noreste',{sector:'Entorno de la Gran Greca',source:liraPlan,
     note:'Huella candidata al norte de la Gran Greca, junto al Edificio 39 de la numeración del croquis. Ubicación y perímetro aproximados.'});
 
+  for(const [name,ring,note] of [
+    ['Plaza Norte de la Gran Greca',
+      [[653,133],[684,127],[705,111],[742,145],[771,153],[774,175],[742,222],[710,235],[647,207],[657,177]],
+      'Espacio entre los edificios 31, 39 y 40, el par 30 bis–31 bis y el lado norte de la Gran Xicalcoliuhqui.'],
+    ['Plaza Noreste de la Gran Greca',
+      [[801,170],[824,140],[845,136],[835,154],[822,178],[808,199],[788,181]],
+      'Corredor abierto entre los edificios 35, 36, 37 y 38 de la numeración del sector noreste.']
+  ]){
+    coreShape(name,ring,true);
+    add(name,{underlay:true,sector:'Entorno de la Gran Greca',source:librerosStudy,
+      note:note+' Plaza identificada en la tabla 4. Contorno interpretado entre las huellas vecinas cotejadas con el croquis de Lira López.'});
+  }
   const grecaSource='https://lugares.inah.gob.mx/es/pagina-de-elemento/2264';
   const grecaMonograph='https://riunet.upv.es/server/api/core/bitstreams/fe4edafc-13f7-4326-905d-eca74a90bb98/content#page=134';
   const grecaInterior=[
