@@ -257,6 +257,93 @@ function buildTerritoryInventory(){
     add(name,{...records.get('Plataforma C-Sur'),aliasOf:'Plataforma C-Sur',source:morgadalReport+'#page='+page,
       note:'Etapa de la Plataforma C-Sur documentada en la excavación. El mapa enfoca la terraza aproximada que la contiene.'});
   }
+  const uvPlans='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf';
+  const serafinSource='https://www.revistas.inah.gob.mx/index.php/arqueologia/article/download/12538/13663#page=1';
+  add('Serafín',{center:[673787.4,2255027.7],region:true,approx:true,kind:'closed',sector:'Serafín',
+    source:serafinSource,note:'También conocido como El Arenal. Punto de referencia del sitio publicado por Jiménez Lara; su posición en la figura 13 es aproximada.'});
+  // The north arrows in figures 9–11 and 13 point to the left.
+  // Scale from published bars, except Tlahuanapa, estimated from the
+  // approximately 100 m between the settlement and the arroyo (p. 30).
+  function traceUV(site,page,anchor,scale,features){
+    const [e,n]=records.get(site).center;
+    const convert=([x,y])=>[e-(y-anchor[1])*scale,n-(x-anchor[0])*scale];
+    for(const [label,ring,underlay] of features){
+      const center=ring.reduce(([x,y],[u,v])=>[x+u/ring.length,y+v/ring.length],[0,0]);
+      const name=site+' · '+(typeof label==='number'?'Edificio '+label:label);
+      add(name,{center:convert(center),polys:[ring.map(convert)],sector:site,region:true,kind:'closed',approx:true,underlay,
+        source:uvPlans+'#page='+page,note:'Trazo orientativo del plano publicado. El encaje absoluto y los bordes en campo quedan por comprobar.'});
+    }
+  }
+  traceUV('Tajín Congregación',28,[837,1027],50/106,[
+    [1,[[766,1095],[976,1093],[979,1136],[766,1138]]],
+    [2,[[981,1047],[1017,1053],[1011,1088],[974,1083]]],
+    [4,[[958,940],[1022,945],[1017,1004],[953,997]]],
+    [7,[[980,849],[1023,860],[1006,929],[963,919]]],
+    [9,[[799,848],[829,852],[823,899],[792,896]]],
+    [10,[[680,937],[748,937],[747,978],[679,978]]],
+    [11,[[678,1096],[722,1096],[723,1178],[679,1180]]],
+    [12,[[619,1101],[654,1104],[649,1188],[613,1184]]],
+    [13,[[655,1194],[688,1186],[698,1216],[662,1226]]],
+    [14,[[578,1069],[604,1068],[600,1250],[575,1250]]],
+    ['Basamento de la Plaza Este',[[895,904],[960,918],[953,945],[889,930]]],
+    ['Basamento entre la cancha y la Plaza Central',[[888,946],[960,968],[944,996],[880,979]]],
+    ['Basamento junto al Edificio 2',[[1044,1020],[1064,1031],[1044,1065],[1024,1054]]],
+    ['Plaza Central',[[753,992],[869,971],[976,1007],[972,1092],[767,1092]],true],
+    ['Plaza Este',[[829,806],[977,791],[970,842],[897,905],[828,899]],true]
+  ]);
+  traceUV('San Lorenzo',29,[568,1360],25/66,[
+    [1,[[547,1177],[587,1168],[598,1237],[557,1244]]],
+    [2,[[477,1274],[556,1256],[563,1289],[483,1306]]],
+    [3,[[443,1303],[475,1297],[500,1458],[466,1461]]],
+    [4,[[525,1465],[653,1440],[659,1483],[531,1509]]],
+    [5,[[659,1240],[692,1235],[706,1410],[657,1417],[651,1327],[665,1325]]],
+    [6,[[595,1245],[658,1239],[662,1278],[598,1283]]],
+    [7,[[688,1252],[721,1248],[730,1332],[693,1338]]],
+    [8,[[765,1246],[791,1243],[798,1331],[771,1334]]],
+    ['Plaza Central',[[484,1300],[597,1281],[661,1280],[652,1328],[658,1414],[531,1463],[499,1455]],true]
+  ]);
+  traceUV('Tlahuanapa',31,[500,590],.33,[
+    [1,[[396,503],[514,462],[543,511],[424,554]]],
+    [2,[[382,770],[462,735],[497,774],[414,809]]],
+    [3,[[420,672],[501,661],[514,722],[434,734]]],
+    [4,[[572,663],[683,642],[712,727],[602,748]]],
+    ['Plaza',[[419,555],[540,515],[645,552],[676,643],[572,663],[512,679],[501,661],[429,670]],true]
+  ]);
+  // Central plate detail on p. 35, doubled from the crop beginning at (675,800).
+  const serafinFeatures=[
+    [2,[[206,630],[278,625],[290,761],[219,771]]],
+    [3,[[202,563],[270,554],[276,607],[207,614]]],
+    [4,[[172,483],[234,463],[248,494],[185,514]]],
+    ['Basamento junto al Edificio 4',[[154,432],[213,409],[230,447],[166,469]]],
+    [6,[[341,713],[388,710],[391,758],[344,763]]],
+    [7,[[405,746],[463,748],[461,775],[402,772]]],
+    [8,[[410,703],[431,706],[424,741],[406,737]]],
+    [9,[[470,705],[499,709],[493,755],[467,750]]],
+    [10,[[420,558],[460,559],[453,671],[415,666]]],
+    [11,[[471,558],[536,562],[532,676],[466,671]]],
+    [12,[[307,557],[368,555],[371,610],[309,614]]],
+    ['Basamento al norte del Edificio 12',[[329,464],[404,497],[385,539],[311,506]]],
+    [16,[[368,401],[597,477],[585,516],[361,441]]],
+    [17,[[345,361],[374,359],[378,388],[347,392]]],
+    [18,[[287,308],[348,347],[335,367],[274,326]]],
+    [19,[[504,757],[625,830],[610,866],[487,786]]],
+    [20,[[533,709],[658,783],[629,824],[508,750]]],
+    [21,[[726,633],[786,646],[752,782],[693,772]]],
+    [22,[[635,499],[752,537],[734,580],[620,540]]],
+    [23,[[1216,157],[1246,144],[1265,178],[1232,192]]],
+    [24,[[1164,59],[1197,59],[1195,120],[1164,119]]],
+    [25,[[1220,58],[1253,71],[1244,89],[1210,75]]],
+    [26,[[1279,75],[1304,71],[1312,129],[1286,134]]],
+    [27,[[1281,174],[1344,175],[1344,201],[1280,201]]],
+    [28,[[1217,201],[1242,225],[1231,237],[1207,213]]],
+    [29,[[1169,145],[1197,141],[1204,190],[1177,196]]],
+    [30,[[1222,143],[1232,138],[1239,147],[1228,153]]],
+    ['Plaza Central',[[543,558],[624,554],[724,590],[692,721],[657,780],[538,706]],true]
+  ];
+  traceUV('Serafín',35,[900,1120],100/105,serafinFeatures.map(([label,ring,underlay])=>[
+    label,ring.map(([x,y])=>[675+x/2,800+y/2]),underlay
+  ]));
+
   const coatzintlaReport='https://proyectos2020.inah.gob.mx/Proyectos/data/avancesAdjuntos/23084_Realizado.pdf';
   const corralillosStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
   // UTM 14N. The report interchanges the latitude/longitude labels;
