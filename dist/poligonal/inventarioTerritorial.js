@@ -755,6 +755,24 @@ function buildTerritoryInventory(){
   add('Morgadal Grande · Edificio 21',{center:fromMorgadal([847,1217]),polys:[building21.map(fromMorgadal)],
     region:true,kind:'closed',approx:true,sector:'Morgadal Grande',source:morgadalNumberedPlan,
     note:'Basamento al este de los escalones de la Plataforma C Oriente. Clave de la imagen 3 y huella cotejada con la figura 4. Encaje aproximado.'});
+  // The excavation grid on p. 84 is at roughly 37 px/m. Register the
+  // drawn areas locally to 10 and 14, whose outlines come from other plates.
+  for(const [name,[sx,sy],target,ring,note] of [
+    ['Morgadal Grande · Pavimento excavado del Edificio 10',[385,277],[428,852],
+      [[370,106],[442,106],[442,289],[407,290],[407,429],[371,429],[371,289],[334,289],[334,215],[371,215]],
+      'Sector de EP9B con mampostería dibujada en el levantamiento, junto al firme de piedra de la Plaza Sur.'],
+    ['Morgadal Grande · Sector excavado del Edificio 14',[544,546],[511,868],
+      [[443,365],[727,365],[727,616],[696,616],[696,728],[440,728],[405,678],[405,439],[443,439]],
+      'Sector de EE10 con los restos superficiales levantados en la parte alta del Edificio 14.']
+  ]){
+    const poly=ring.map(([x,y])=>fromMorgadal([target[0]+(x-sx)/(37*.216),target[1]+(y-sy)/(37*.216)]));
+    add(name,{center:fromMorgadal(target),polys:[poly],kind:'closed',region:true,approx:true,
+      sector:'Morgadal Grande',source:morgadalReport+'#page=84',
+      note:note+' Se representa el área dibujada, con encaje aproximado respecto al edificio y sin asignar alzado.'});
+  }
+  add('Templo Azul',{areaOf:'Plataforma C-Sur',kind:'closed',sector:'Morgadal Grande',
+    source:morgadalReport+'#page=66',
+    note:'Etapa de construcción asociada al estrato II en la excavación. La ficha remite a la Plataforma C-Sur mientras se verifica la extensión de esta fase.'});
   const morgadalCourts=[
     ['Juego de Pelota 1',[[350,493],[359,494],[351,566],[341,566]],'Corredor aproximado entre los edificios 1 y 2.'],
     ['Juego de Pelota 2',[[564,678],[585,682],[567,748],[552,743]],'Corredor aproximado entre los edificios 6 y 8, al sur del 7.'],
