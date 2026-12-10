@@ -194,7 +194,7 @@
       labelSpots.push(p);
       svg('text',{x:p[0],y:p[1],class:'urban-label'},context).textContent=name;
     }
-    const visibleStructures=inventory.filter(item=>item.center&&inside(item.center)&&visible(project(item.center))&&
+    const visibleStructures=inventory.filter(item=>!item.aliasOf&&item.center&&inside(item.center)&&visible(project(item.center))&&
       (zoom>=2.1 || item.region&&!item.polys)).sort((a,b)=>project(a.center)[1]-project(b.center)[1]);
     const pinSpots=[];
     for(const entry of visibleStructures){
@@ -266,7 +266,7 @@
       btn.type='button';btn.textContent='Abrir en la maqueta del núcleo';
       btn.onclick=()=>{
         $('openMaqueta').click();
-        const site=sites.find(item=>item.name===entry.name);
+        const site=sites.find(item=>item.name===(entry.aliasOf??entry.name));
         if(site)select(site,true);
       };
       panel.append(document.createElement('br'),btn);

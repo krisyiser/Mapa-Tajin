@@ -14,7 +14,7 @@ const territoryVisit=new Set([
 function buildTerritoryInventory(){
   const {catalog,historical,historicSectors,regionalSites,cerro}=entornoTerritorial;
   const records=new Map();
-  function add(name,properties){records.set(name,{...records.get(name),name,...properties});}
+  function add(name,properties){records.set(name,{...records.get(name),...properties,name});}
   for(const entry of historical){
     add(entry.identificador_publicado,{sector:entry.sector,source:entry.fuente,note:entry.estado_documental});
   }
@@ -64,6 +64,64 @@ function buildTerritoryInventory(){
   const [ax,ay]=columns[3].poly.reduce(([x,y],[u,v],_,ring)=>[x+u/ring.length,y+v/ring.length],[0,0]);
   coreShape('Edificio 40B',rect(ax+14,ay,10,19),true);
   add('Edificio 40B',{note:'Posición y huella aproximadas según la relación con la escalinata oriental del 40. Figura 28.'});
+
+  const liraPlan='https://www.mesoweb.com/Simposio/pdf/11/Lopez.1998.pdf#page=5';
+  const columnsPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=67';
+  const inahPainting='https://tajinedificioi.inah.gob.mx/index.php?a=edificio&c=publico&id=NA%3D%3D';
+  for(const [name,target,source,note] of [
+    ['Edificio 1','Pirámide de los Nichos',liraPlan,'Clave del edificio identificado como la Pirámide de los Nichos.'],
+    ['Edificio I','Edificio de las Pinturas',inahPainting,'Clave del Edificio de las Pinturas en la documentación del INAH.'],
+    ['Xicalcoliuhqui','Gran Xicalcoliuhqui',liraPlan,'Denominación del mismo recinto.'],
+    ['Palacio de las Columnas','Edificio 42',columnsPlan,'Nombre histórico asociado al Edificio de las Columnas. La referencia enfoca el 42; el conjunto abarca más edificios.']
+  ]){
+    const original=records.get(target);
+    add(name,{...original,aliasOf:target,source,note});
+  }
+
+  // Correspondencia con la huella provisional ya trazada en el sector de T.
+  coreShape('Edificio T',[[316,311],[359,309],[360,351],[320,353]],true);
+  add('Edificio T',{source:liraPlan,note:'Huella orientativa del basamento T en la figura 1. La ficha T-UH02 corresponde a una vivienda de su plaza.'});
+
+  // Ajuste local de la figura 1 con A, B, C, I, Nichos y Edificio 4.
+  const fitLira=([x,y])=>[1.0904*x+.0317*y-181.274,.0251*x+1.0271*y-378.602];
+  coreShape('Edificio Y',[[494,737],[521,703],[535,712],[505,746]].map(fitLira),true);
+  add('Edificio Y',{source:liraPlan,note:'Huella orientativa en el borde de la terraza, detrás de la plaza del Juego de Pelota Norte. Alzado pendiente.'});
+
+  add('Juego 11–11 bis',{center:territoryFromCore([335,521]),approx:true,
+    source:'https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143',
+    note:'Marcador del sector de los edificios 11 y 11 bis, identificados en la figura 3.4. Los límites y la orientación de la cancha quedan por confirmar.'});
+
+  const westPlan='https://www.ebooks.esteticas.unam.mx/files/original/fa4ef79da1eaa68e90fdcbdddefd7342.pdf#page=127';
+  for(const [name,note] of [
+    ['Co11','Basamento en el extremo oriental del detalle ampliado.'],
+    ['Co12','Basamento al sur de Co21 y al poniente de Co11.'],
+    ['Co14','Basamento que cierra el norte de la plaza. La lámina marca la excavación EP1.'],
+    ['Co21','Basamento alargado en el lado oriental del corredor de la cancha.'],
+    ['Co23','Flanco poniente de la cancha. La lámina marca la excavación EP1B.'],
+    ['Gran Plataforma','Soporte del conjunto ampliado en la lámina.'],
+    ['Cancha del Cerro del Oeste','Corredor entre Co23 y el flanco oriental.']
+  ]){
+    add(name,{source:westPlan,note:note+' La planta de la página 127 permite localizarlo en el plano del cerro. Falta registrar el plano en la cuadrícula de la maqueta.'});
+  }
+
+  const wall=northTerraces.filter(part=>part.kind==='north-retaining');
+  add('Muro de contención',{center:territoryFromCore([426,393]),approx:true,source:'https://lugares.inah.gob.mx/es/node/6134',
+    polys:wall.map(part=>part.poly.map(territoryFromCore)),note:'Tramo representado entre los Nichos y el Juego de Pelota Norte. Continuidad y dimensiones aproximadas.'});
+
+  add('Edificio 43',{center:territoryFromCore([335,146]),approx:true,
+    note:'Marcador en la fachada poniente del 42, donde la publicación sitúa el adosamiento. Perímetro y posición precisa pendientes.'});
+
+  // Planta de Lira López reproducida en la figura 14. Se conserva la
+  // distribución interna, con una traslación aproximada a la cima del 42.
+  const fitCourt=([x,y])=>[367+(x-305)/6.8,148+(y-378)/6.8];
+  for(const [name,ring] of [
+    ['Patio Hundido del 42',[[207,314],[385,351],[356,444],[201,400]]],
+    ['Pórtico Oriente del 42',[[385,351],[405,357],[375,451],[356,444]]],
+    ['Pórtico Poniente del 42',[[191,310],[207,314],[201,400],[184,395]]]
+  ]){
+    coreShape(name,ring.map(fitCourt),true,columns[2].rise);
+    add(name,{source:columnsPlan,note:'Componente de la planta superior del 42. Trazo simplificado y posición aproximada dentro del edificio.'});
+  }
 
   for(const [name,center] of Object.entries(regionalSites)){
     const row=historicSectors.find(item=>item.sitio===name);
