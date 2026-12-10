@@ -828,6 +828,12 @@ function buildTerritoryInventory(){
       note:note+' El marcador indica una proyección orientativa sobre la maqueta. El vestigio es subterráneo y su cota queda pendiente.'});
   }
 
+  // The early chamber underlies T-M50 and its walls were reused as
+  // foundations. Both phases share the same plan reference point.
+  add('T-L51',{center:records.get('T-M50').center,approx:true,kind:'closed',surfaceRise:columns[4].rise,
+    sector:'Edificio 41 · Conjunto de las Columnas',source:excavation41(220),
+    note:'Tumba de la Bóveda, debajo de T-M50. Su piso se documentó unos 60 cm por debajo del piso de la fase del Gran Gobernante. Se conserva el arranque de los muros reutilizados como cimientos y se recuperaron fragmentos de la bóveda. Comparte un marcador aproximado en planta con T-M50; falta delimitar su extensión propia.'});
+
   for(const [name,center] of Object.entries(regionalSites)){
     const row=historicSectors.find(item=>item.sitio===name);
     add(name,{kind:'closed',center,region:true,approx:true,
