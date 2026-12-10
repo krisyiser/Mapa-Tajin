@@ -205,6 +205,30 @@ function buildTerritoryInventory(){
   coreShape('Gran Plataforma',[[576,869],[638,872],[638,933],[615,943],[581,945],[554,939],[557,917]].map(hillToCore),true);
   add('Gran Plataforma',{underlay:true,source:westPlan,note:'Contorno interpretado de la terraza que sostiene el conjunto. Se cotejó la posición de la loma con el relieve y la cubierta vegetal con la ortofoto. El borde y el alzado quedan por verificar.'});
 
+  // Northern ridge detail from the same plate, enlarged from (230, 85).
+  const northHillTraces=[
+    ['Recinto aterrazado de la cresta norte',[[298,57],[358,96],[426,156],[459,170],[515,257],[534,322],[511,343],[481,284],[453,247],[370,199],[335,165],[315,120]],true],
+    ['Basamento 1 de la cresta norte',[[345,128],[363,113],[374,123],[356,139]]],
+    ['Basamento 2 de la cresta norte',[[352,164],[362,155],[371,165],[362,174]]],
+    ['Basamento 3 de la cresta norte',[[383,189],[421,162],[430,175],[392,203]]],
+    ['Basamento 4 de la cresta norte',[[452,259],[462,249],[482,268],[473,278]]],
+    ['Basamento 5 de la cresta norte',[[490,309],[496,304],[507,322],[499,328]]],
+    ['Tramo transversal de la cresta norte',[[501,327],[532,311],[537,326],[511,343]]],
+    ['Plataforma del extremo sur de la cresta norte',[[462,462],[484,460],[516,374],[560,364],[581,354],[607,463],[627,589],[478,603],[484,548],[469,524]],true],
+    ['Basamento 1 de la plataforma de la cresta norte',[[522,370],[558,363],[562,381],[525,388]]],
+    ['Basamento 2 de la plataforma de la cresta norte',[[536,389],[561,397],[554,416],[530,407]]],
+    ['Basamento 3 de la plataforma de la cresta norte',[[516,418],[530,418],[530,476],[516,476]]],
+    ['Basamento 4 de la plataforma de la cresta norte',[[559,416],[570,412],[583,463],[570,467]]],
+    ['Basamento 5 de la plataforma de la cresta norte',[[529,490],[585,485],[586,499],[530,503]]],
+    ['Basamento 6 de la plataforma de la cresta norte',[[616,512],[640,513],[640,528],[616,528]]]
+  ];
+  for(const [label,ring,underlay] of northHillTraces){
+    const name='Cerro del Oeste · '+label;
+    coreShape(name,ring.map(([x,y])=>hillToCore([230+x/2,85+y/2])),true);
+    add(name,{underlay,sector:'Cerro del Oeste',source:westPlan,
+      note:'Trazo de la planta general de la página 127. Rótulo provisional; clave, contorno y encaje geográfico aproximados.'});
+  }
+
   const westHillGroups=[
     ['Inmediaciones de la Gran Plataforma',[
       [[591,841],[599,845],[592,868],[584,865]],
