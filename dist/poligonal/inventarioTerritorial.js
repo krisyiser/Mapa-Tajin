@@ -612,18 +612,34 @@ function buildTerritoryInventory(){
     [2,[[981,1047],[1017,1053],[1011,1088],[974,1083]]],
     [4,[[958,940],[1022,945],[1017,1004],[953,997]]],
     [7,[[980,849],[1023,860],[1006,929],[963,919]]],
+    [8,[[877,722],[1006,746],[998,788],[868,765]]],
     [9,[[799,848],[829,852],[823,899],[792,896]]],
     [10,[[680,937],[748,937],[747,978],[679,978]]],
     [11,[[678,1096],[722,1096],[723,1178],[679,1180]]],
     [12,[[619,1101],[654,1104],[649,1188],[613,1184]]],
     [13,[[655,1194],[688,1186],[698,1216],[662,1226]]],
     [14,[[578,1069],[604,1068],[600,1250],[575,1250]]],
-    ['Basamento de la Plaza Este',[[895,904],[960,918],[953,945],[889,930]]],
-    ['Basamento entre la cancha y la Plaza Central',[[888,946],[960,968],[944,996],[880,979]]],
-    ['Basamento junto al Edificio 2',[[1044,1020],[1064,1031],[1044,1065],[1024,1054]]],
+    [6,[[895,904],[960,918],[953,945],[889,930]]],
+    [5,[[888,946],[960,968],[944,996],[880,979]]],
+    [3,[[1044,1020],[1064,1031],[1044,1065],[1024,1054]]],
+    ['Juego de Pelota 5–6',[[894,931],[955,945],[952,965],[890,946]],true],
+    ['Juego de Pelota 11–12',[[655,1106],[677,1105],[678,1181],[650,1186]],true],
     ['Plaza Central',[[753,992],[869,971],[976,1007],[972,1092],[767,1092]],true],
-    ['Plaza Este',[[829,806],[977,791],[970,842],[897,905],[828,899]],true]
+    ['Plaza Este',[[830,799],[872,768],[1001,791],[1003,845],[979,848],[958,915],[895,904],[829,885]],true]
   ]);
+  for(const [name,note] of [
+    ['Edificio 3','Huella candidata junto al Edificio 2 en el extremo de la Plaza Central.'],
+    ['Edificio 5','Basamento junto al 4 que limita un lado de la cancha señalada como JP en la lámina.'],
+    ['Edificio 6','Basamento entre la cancha 5–6 y la Plaza Este.'],
+    ['Edificio 8','Basamento largo junto al borde de la terraza de la Plaza Este.'],
+    ['Juego de Pelota 5–6','Cancha entre los edificios 5 y 6, con el Edificio 4 en un extremo. La figura 9 la rotula JP.'],
+    ['Juego de Pelota 11–12','Cancha descrita por Hernández Libreros entre los edificios 11 y 12, con el 13 en un extremo.']
+  ]){
+    add('Tajín Congregación · '+name,{source:librerosStudy,note:note+' Cotejo de la tabla 4 con la figura 9 de Jiménez Lara. Trazo y emplazamiento aproximados.'});
+  }
+  add('Tajín Congregación · Edificio 15',{
+    sector:'Tajín Congregación',kind:'closed',source:librerosStudy,catalogOnly:true,
+    note:'Adoratorio citado en el interior de la Plaza Central. Falta identificar su huella en la figura 9 para situarlo con precisión.'});
   // Published reference (Hernández Libreros, p. 197), converted to UTM 14N.
   add('San Lorenzo',{center:[670699.4,2259363.6],source:librerosStudy,
     note:'Referencia de Hernández Libreros, p. 197, en las inmediaciones del rancho Tlahuanapa. El ajuste de la figura 10 a ese punto es aproximado.'});
