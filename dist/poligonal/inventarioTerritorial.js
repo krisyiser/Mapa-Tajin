@@ -117,6 +117,24 @@ function buildTerritoryInventory(){
     add(name,{sector:'Tajín Chico',source:chicoPlan,
       note:'Contorno de la figura 29 con ajuste aproximado. La posición precisa, los límites conservados y el alzado siguen por comprobar.'});
   }
+  const chicoTopographicPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=261';
+  // Figure 185, normalized to a 950 px page with a 119 px / 30 m scale.
+  // Anchor the drawing to the modeled center of A and its existing axis.
+  const fitChicoA=([x,y])=>[454+(x-306)*30/119,227+(y-214)*30/119];
+  for(const [name,ring,note] of [
+    ['Edificio A · Vestigio sur poniente',[[273,241],[286,247],[282,256],[267,252]],
+      'Vestigio occidental al pie de la fachada sur.'],
+    ['Edificio A · Vestigio sur oriente',[[287,247],[299,253],[294,265],[282,260]],
+      'Vestigio oriental al pie de la fachada sur.'],
+    ['Edificio A · Adosamiento oriental',[[373,231],[382,235],[372,258],[364,253]],
+      'Saliente visible al este del basamento principal.']
+  ]){
+    coreShape(name,ring.map(fitChicoA),true);
+    add(name,{sector:'Tajín Chico',source:chicoTopographicPlan,
+      note:note+' Huella leída en la figura 185. Identificación del componente, encaje y alzado por confirmar.'});
+  }
+  add('Edificio A',{note:'El levantamiento de 2022 distingue vestigios junto a la fachada sur y una saliente oriental. La publicación documenta varias etapas de la escalinata sur y conserva fotos anteriores a las intervenciones.',
+    source:chicoTopographicPlan});
   // Fig. 28a is drawn with north at right. Register the two traces to
   // the east flank of the 40, using that flank as the local scale.
   const [flankNorth,flankSouth]=alignColumns([[817,643],[786,772]]);
