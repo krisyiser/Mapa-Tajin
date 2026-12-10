@@ -460,6 +460,20 @@ function buildTerritoryInventory(){
     });
   }
 
+  for(const [label,ring,note] of [
+    ['Plaza de la plataforma de la cresta norte',[[496,295],[509,293],[515,322],[521,327],[496,330]],
+      'Espacio entre los basamentos de la plataforma situada al sur del recinto alargado de la cresta norte.'],
+    ['Plaza de la loma intermedia',[[552,717],[579,723],[582,751],[565,756],[553,735],[548,727]],
+      'Espacio central del grupo superior de la loma intermedia, delimitado por cuatro huellas y un quiebre de la terraza.'],
+    ['Plaza alta del espolón sur',[[632,1005],[646,1006],[657,1005],[665,1018],[658,1022],[657,1051],[645,1052],[644,1022],[632,1022]],
+      'Espacio entre los basamentos paralelos del espolón, al sur de la Gran Plataforma.']
+  ]){
+    const name='Cerro del Oeste · '+label;
+    coreShape(name,ring.map(hillToCore),true);
+    add(name,{underlay:true,sector:'Cerro del Oeste',source:westPlan,
+      note:note+' La huella interpreta el espacio libre de la planta de la p. 127. La correspondencia con las claves A–J de Hernández Libreros queda pendiente.'});
+  }
+
   for(const [name,ring] of [
     ['Terraza superior de la loma intermedia',[[535,700],[556,702],[591,707],[625,723],[633,735],[620,736],[594,762],[588,775],[560,775],[549,763],[531,727]]],
     ['Terraza inferior de la loma intermedia',[[592,763],[622,752],[638,757],[646,781],[648,802],[640,808],[629,809],[628,814],[620,815],[619,810],[605,813],[598,796]]]
