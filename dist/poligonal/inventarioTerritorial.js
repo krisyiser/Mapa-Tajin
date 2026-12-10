@@ -46,18 +46,37 @@ function buildTerritoryInventory(){
   coreShape('Edificio 33',grecaOuterRemains[0].poly,true);
   [82,83].forEach((n,i)=>coreShape('Edificio '+n,arroyoEastRemains[i].poly,true));
 
-  // Figura 29, Pascual Soto. Ajuste orientativo contra A, B, C e I.
-  const planChico={D:[347,854,23,12],E:[389,853,32,13],F:[475,780,57,34],
-    G:[514,860,38,53],H:[562,916,23,25],J:[305,859,24,20],K:[225,735,37,14],
-    L:[305,630,24,17],M:[278,651,16,13],N:[274,659,14,12],O:[268,668,13,12],
-    P:[282,687,20,13],Q:[412,715,23,10],R:[328,717,15,13],S:[191,675,43,48],
-    U:[237,619,31,15],V:[159,600,24,12]};
-  const fitFig29=([x,y])=>[.0702*x+1.1678*y-474.064,-.5808*x-.3196*y+704.065];
-  for(const [letter,[x,y,w,h]] of Object.entries(planChico)){
-    const name='Edificio '+letter;
-    coreShape(name,rect(x,y,w,h).map(fitFig29),true);
-    add(name,{source:'https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=103',
-      note:'Huella de referencia, ajustada de forma aproximada a partir de la figura 29.'});
+  // Figura 29 renderizada a 140 ppp. Ajuste por similitud con centros de
+  // A, B, C, I, S y U. Conserva los ángulos de la planta publicada.
+  const chicoPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=103';
+  const fitFig29=([x,y])=>[-.029338*x+.377086*y+71.113685,-.377086*x-.029338*y+464.264093];
+  const chicoFootprints=[
+    ['Edificio D',[[482,1161],[511,1182],[502,1194],[465,1174]]],
+    ['Edificio E',[[535,1170],[546,1176],[550,1171],[559,1176],[556,1182],[570,1189],[558,1209],[519,1188]]],
+    ['Edificio F',[[635,1043],[714,1092],[688,1138],[606,1081]]],
+    ['Edificio G',[[735,1140],[756,1153],[740,1178],[754,1188],[725,1239],[709,1229],[695,1248],[671,1234],[682,1213],[672,1204],[703,1156],[716,1164]]],
+    ['Edificio H',[[778,1246],[810,1266],[786,1307],[750,1284]]],
+    ['Edificio J',[[428,1170],[447,1186],[416,1224],[399,1207]]],
+    ['Edificio K',[[296,989],[310,1000],[314,996],[319,1002],[315,1006],[345,1034],[331,1051],[281,1006]]],
+    ['Edificio L',[[414,854],[446,875],[430,897],[399,875]]],
+    ['Edificio M',[[385,892],[407,906],[397,919],[376,905]]],
+    ['Edificio N',[[376,905],[397,919],[387,933],[367,918]]],
+    ['Edificio O',[[367,918],[387,933],[376,947],[355,933]]],
+    ['Edificio P',[[389,940],[411,956],[401,968],[381,952]]],
+    ['Edificio Q',[[560,976],[599,1004],[591,1015],[552,988]]],
+    ['Edificio R',[[451,981],[472,997],[462,1011],[441,993]]],
+    ['Edificio S',[[263,881],[319,925],[274,992],[213,949]]],
+    ['Edificio U',[[318,835],[356,868],[340,889],[300,856]]],
+    ['Edificio V',[[208,818],[243,833],[236,851],[200,837]]],
+    ['Basamento entre V y U',[[274,832],[294,846],[285,858],[266,844]]],
+    ['Basamento al noreste de F',[[729,1078],[776,1109],[767,1128],[717,1098]]],
+    ['Basamento al extremo noreste de F',[[807,1088],[829,1101],[802,1150],[779,1136]]],
+    ['Basamento entre I y J',[[345,1160],[373,1182],[363,1197],[335,1175]]]
+  ];
+  for(const [name,ring] of chicoFootprints){
+    coreShape(name,ring.map(fitFig29),true);
+    add(name,{sector:'Tajín Chico',source:chicoPlan,
+      note:'Contorno de la figura 29 con ajuste aproximado. La posición precisa, los límites conservados y el alzado siguen por comprobar.'});
   }
   add('T-UH02',{kind:'house',center:territoryFromCore([337,333]),approx:true,
     note:'Marcador del sector de la plaza T. La planta de esta vivienda existe, pero su encaje exacto con la cartografía aún debe verificarse.'});
