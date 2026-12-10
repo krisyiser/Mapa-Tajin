@@ -232,3 +232,15 @@ dialog{max-height:85dvh}
   .territory-key{gap:5px;margin-bottom:6px}
   .territory-notes{align-self:end}
 }
+
+#territoryMap{cursor:grab;touch-action:pan-y}
+#territoryMap:active{cursor:grabbing}
+#territoryMap:focus-visible{outline:2px solid #557451;outline-offset:-2px;border-radius:10px}
+#decreeVertices text,#coreLocation text{font-size:17px;stroke-width:4.5}
+.territory-hint{font-size:.76rem;color:#4f5e50;margin:0 0 12px}
+#territoryRelief{width:100%;height:100%;display:block;pointer-events:none}
+@media(max-width:680px){
+  .territory{align-content:start;grid-template-rows:auto minmax(215px,min(63dvh,470px)) auto}
+  .territory-notes{align-self:start}
+  .territory-header button{font-size:.72rem;padding-inline:7px}
+}
