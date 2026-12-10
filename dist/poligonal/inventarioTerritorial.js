@@ -279,6 +279,22 @@ function buildTerritoryInventory(){
   coreShape(earlyPainting,earlyPaintingRing.map(fitPainting),true);
   add(earlyPainting,{underlay:true,sector:'Tajín Chico',source:'https://tajinedificioi.inah.gob.mx/img/multimedia_etapas/1752247579.JPG',
     note:'Área de la etapa I resaltada en la planta del INAH. El registro documenta taludes, banqueta y cornisa de la construcción anterior. La huella representa la extensión señalada en la lámina; el encaje es aproximado y no se reconstruye el perímetro completo del edificio antiguo.'});
+  const paintingPhaseII='https://tajinedificioi.inah.gob.mx/index.php?a=etapa_edificio&c=publico&id=Mg%3D%3D';
+  const northPaintingPortico='Edificio I · Pórtico norte de la etapa II';
+  // The elevation identifies the long bay and returns, but has no
+  // surveyed tie to the later-stage plan. Use an orientative north-side area.
+  coreShape(northPaintingPortico,[[535,300],[1580,302],[1650,363],[1631,524],[1578,522],[1579,367],[538,369],[532,512],[481,502],[486,362]].map(fitPainting),true);
+  add(northPaintingPortico,{underlay:true,sector:'Tajín Chico',source:paintingPhaseII,
+    surfaceRise:modelRise(paintingBuilding),
+    note:'El esquema del INAH documenta un pórtico longitudinal con retornos y dos accesos a un nivel superior. La huella es una hipótesis de encaje en el costado norte, pendiente de una planta de fase con puntos de control.'});
+  for(const [label,note] of [
+    ['Talud 1 del pórtico norte','Superficie con pintura del grupo de los Medallones, identificada como Talud 1 por el INAH.'],
+    ['Talud 2 del pórtico norte','Segunda superficie distinguida por separado en el registro fotográfico de los Medallones.'],
+    ['Nicho con alfarda de la etapa II','Detalle de la fase del pórtico identificado por el INAH como Nicho con Alfarda 1.']
+  ]){
+    add('Edificio I · '+label,{areaOf:northPaintingPortico,kind:'closed',sector:'Tajín Chico',source:paintingPhaseII,
+      note:note+' Su posición individual dentro del conjunto queda pendiente.'});
+  }
   for(const [name,target,source,note] of [
     ['Edificio 1','Pirámide de los Nichos',liraPlan,'Clave del edificio identificado como la Pirámide de los Nichos.'],
     ['Edificio I','Edificio de las Pinturas',inahPainting,'Clave del Edificio de las Pinturas en la documentación del INAH.'],
