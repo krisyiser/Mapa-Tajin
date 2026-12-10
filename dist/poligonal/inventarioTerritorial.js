@@ -677,8 +677,17 @@ function buildTerritoryInventory(){
   }
   add('Subestructura 41/II',{areaOf:'EP4C/R64',kind:'closed',sector:'Edificio 41 · Conjunto de las Columnas',
     source:excavation41(214),note:'Fase de la Gran Reforma. R64 documenta un tramo de la fachada meridional atribuido a esta fase; falta su perímetro completo.'});
-  add('Subestructura 41/III',{areaOf:'Templo Sur del 41',kind:'closed',sector:'Edificio 41 · Conjunto de las Columnas',
-    source:excavation41(205),note:'Etapa temprana del Templo Sur reconocida en excavación. Falta encajar sus límites totales sobre la planta general.'});
+  // Fig. 125 (58 px/m) shows the excavated segment at columns 45–46
+  // and rows O–N. Fig. 130 identifies its face in those same rows.
+  const earlySouthWall='Subestructura III · Templo Sur del 41';
+  const earlyWallTrace=[[499,551],[514,553],[523,572],[524,618],[510,640],[491,644],[488,625],[494,599],[490,575]];
+  coreShape(earlySouthWall,earlyWallTrace.map(([x,y])=>templeOnSummit([
+    596+(x-506)*11.1/58,351+(y-598)*11.1/58
+  ])),true);
+  add(earlySouthWall,{areaOf:null,surfaceRise:columns[4].rise,
+    note:'Tramo de muro enterrado de la fase 41/TS/III, excavado en el sector L46. La figura 125 delimita el tramo en planta y la 130 muestra sus aplanados, molduras y arranque de cornisa. Su encaje sobre el templo es aproximado y falta el perímetro del cuarto.'});
+  add('Subestructura 41/III',{areaOf:earlySouthWall,kind:'closed',sector:'Edificio 41 · Conjunto de las Columnas',
+    source:excavation41(206),note:'Etapa temprana del Templo Sur. El tramo excavado en L46 conserva parte de un muro decorado; la relación con el muro de Q46 está documentada, pero el recinto completo sigue sin delimitarse.'});
   add('EP4C/R49',{areaOf:'Templo Sur del 41',kind:'closed',sector:'Conjunto de las Columnas',
     source:excavation41(193),note:'Operación en el túnel que conduce a T-M50. Su trazo subterráneo queda pendiente de encaje con la planta general.'});
 
