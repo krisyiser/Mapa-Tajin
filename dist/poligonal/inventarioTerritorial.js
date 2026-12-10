@@ -1554,6 +1554,27 @@ function buildTerritoryInventory(){
   ]){
     add('Tajín Congregación · '+name,{source:librerosStudy,note:note+' Cotejo de la tabla 4 con la figura 9 de Jiménez Lara. Trazo y emplazamiento aproximados.'});
   }
+  // Fig. 9 draws nested contours for these basements. The coordinates
+  // are read in the crop and translated to the full-page registration.
+  const congregationSummits=[
+    [1,[[303,457],[488,456],[488,476],[303,477]]],
+    [7,[[514,218],[530,222],[518,260],[503,256]]],
+    [8,[[409,86],[520,108],[516,126],[406,105]]],
+    [9,[[330,213],[345,216],[340,239],[326,237]]],
+    [10,[[217,299],[260,299],[260,314],[217,314]]],
+    [11,[[216,465],[225,465],[225,512],[216,512]]],
+    [12,[[153,468],[165,469],[162,524],[150,523]]],
+    [13,[[189,550],[205,546],[209,559],[193,563]]],
+    [14,[[111,435],[119,435],[116,585],[108,585]]]
+  ];
+  traceUV('Tajín Congregación',28,[837,1027],50/106,congregationSummits.map(([number,ring])=>[
+    'Edificio '+number+' · Contorno superior',ring.map(([x,y])=>[x+475,y+650])
+  ]));
+  for(const [number] of congregationSummits){
+    const name='Tajín Congregación · Edificio '+number;
+    add(name+' · Contorno superior',{areaOf:name,
+      note:'Contorno interior del basamento leído en la figura 9 de Jiménez Lara. Se conserva su proporción en planta. El encaje en campo y la altura siguen por verificar.'});
+  }
   add('Tajín Congregación · Edificio 15',{
     sector:'Tajín Congregación',kind:'closed',source:librerosStudy,catalogOnly:true,
     note:'Adoratorio citado en el interior de la Plaza Central. Falta identificar su huella en la figura 9 para situarlo con precisión.'});
