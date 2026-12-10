@@ -542,6 +542,32 @@ function buildTerritoryInventory(){
     }
   }
 
+  const excavation42=columnsPlan.replace('#page=67','#page=75');
+  // Positions refer to the sectors described in the report, registered
+  // against the west façade of the Santiago survey. They are not grid corners.
+  for(const [code,position,note] of [
+    ['EP8A y EP8B',[613,466],'Dos sondeos parcialmente superpuestos al pie de la escalinata poniente. Comparten las unidades 73R′ y 74R′.'],
+    ['EP8C',[604,466],'Sondeo en la banqueta que antecede a la escalinata, en las unidades 74S′ y 74T′.'],
+    ['EP8D',[592,467],'Sondeo en la plaza frente a la fachada, en las unidades 75Q′, 75R′, 76Q′ y 76R′.'],
+    ['EP8E',[632,394],'Sondeo en la esquina norte de la fachada poniente. El perfil registra taludes y pisos superpuestos.']
+  ]){
+    add(code,{center:territoryFromCore(alignColumns([position])[0]),approx:true,kind:'closed',
+      sector:'Edificio 42 · Conjunto de las Columnas',source:excavation42,
+      note:note+' El punto identifica el sector aproximado. Faltan puntos de control comunes con la retícula de Lira López.'});
+  }
+  for(const code of ['EP8A','EP8B']){
+    add(code,{...records.get('EP8A y EP8B'),aliasOf:'EP8A y EP8B'});
+  }
+  for(const [name,areaOf,note,page] of [
+    ['Estructura 42/I','Edificio 42','Última etapa constructiva del Edificio 42. La ficha remite al basamento que se conserva.',68],
+    ['Subestructura 42/II','Patio Hundido del 42','Etapa en que se unieron las plataformas de la cima para formar el Patio Hundido. La extensión propia de esta fase sigue pendiente.',65],
+    ['Subestructura 42/III','EP8E','Etapa anterior al Patio Hundido, con plataformas separadas en la cima y testimonios de talud en la fachada poniente.',69],
+    ['Subestructura 42/IV','EP8E','Basamento temprano documentado de forma parcial en la esquina norte de la fachada poniente. El corte conserva la secuencia de pisos de su banqueta.',81]
+  ]){
+    add(name,{areaOf,kind:'closed',sector:'Edificio 42 · Conjunto de las Columnas',
+      source:columnsPlan.replace('#page=67','#page='+page),note});
+  }
+
   const columnSurvey='https://www.scielo.org.mx/pdf/aa/v57n1/2448-6221-aa-57-01-9.pdf#page=2';
   const plazaColumns='Plaza de las Columnas';
   // Open surface read against the grid ticks of Santiago's figure 1.
