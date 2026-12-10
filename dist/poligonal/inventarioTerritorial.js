@@ -257,5 +257,47 @@ function buildTerritoryInventory(){
     add(name,{...records.get('Plataforma C-Sur'),aliasOf:'Plataforma C-Sur',source:morgadalReport+'#page='+page,
       note:'Etapa de la Plataforma C-Sur documentada en la excavación. El mapa enfoca la terraza aproximada que la contiene.'});
   }
+  const coatzintlaReport='https://proyectos2020.inah.gob.mx/Proyectos/data/avancesAdjuntos/23084_Realizado.pdf';
+  const corralillosStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
+  // UTM 14N. The report interchanges the latitude/longitude labels;
+  // the magnitudes and locality establish which axis and hemisphere to use.
+  add('Corralillos',{center:[654754.2,2265915.8],region:true,approx:true,kind:'closed',source:corralillosStudy,
+    sector:'Proyecto Arqueológico Coatzintla',note:'Referencia regional de Hernández Libreros, p. 106. Señala el área del sitio; faltan controles para encajar la planta de los conjuntos A, B y C.'});
+  for(const [letter,center,page] of [
+    ['E',[652394.8,2264049.5],21],['F',[651518.1,2264872],22],['G',[652171,2269644.2],23]
+  ]){
+    add('Conjunto '+letter,{center,region:true,approx:true,kind:'closed',source:coatzintlaReport+'#page='+page,
+      note:(letter==='G'?'También denominado La Estrella. ':'')+'Referencia del sector a partir de las coordenadas históricas del informe. Datum original y huellas individuales por verificar.'});
+  }
+  for(const [parent,page,children] of [
+    ['Corralillos',24,[
+      ['Conjunto A','Conjunto al noreste del sitio. Incluye el edificio mayor y una cancha.'],
+      ['Edificio mayor del Conjunto A','Edificio principal identificado en el plano general.'],
+      ['Juego de Pelota del Conjunto A','Cancha citada en el plano general del sitio.'],
+      ['Conjunto B','Conjunto en una posición elevada sobre la explanada.'],
+      ['Conjunto C','Conjunto menor con función habitacional propuesta.']]],
+    ['Conjunto D',20,[
+      ['Montículo 1 del Conjunto D','Base de unos 88 m² y altura conservada de unos 2 m según el reconocimiento.'],
+      ['Plaza del Conjunto D','Plaza rodeada por nueve edificios dispuestos sobre dos terrazas.']]],
+    ['Conjunto E',21,[
+      ['Juego de Pelota del Conjunto E','Cancha identificada en el reconocimiento.'],
+      ['Plataforma principal del Conjunto E','Plataforma acondicionada que sostiene tres edificios.'],
+      ['Edificio longitudinal del Conjunto E','Ocupa gran parte del ancho de la plataforma y está orientado de sur a norte.'],
+      ['Edificios transversales del Conjunto E','Dos edificios paralelos entre sí, perpendiculares al edificio longitudinal.'],
+      ['Montículo cuadrado de la plaza del Conjunto E','Uno de los dos montículos hacia el oriente de la plaza.'],
+      ['Montículo rectangular de la plaza del Conjunto E','Uno de los dos montículos hacia el oriente de la plaza.'],
+      ['Posible altar del Conjunto E','Montículo cuadrangular al noreste de la plataforma principal. Su función es una hipótesis.']]],
+    ['Conjunto F',22,[
+      ['Montículo principal del Conjunto F','Montículo reconocido sobre una plataforma acondicionada.'],
+      ['Plataforma del Conjunto F','Soporte del montículo principal.']]],
+    ['Conjunto G',23,[
+      ['Plataforma del Conjunto G','Plataforma rectangular orientada de este a oeste.'],
+      ['Montículo conservado del Conjunto G','Uno de dos montículos que existieron sobre la plataforma según el informe.'],
+      ['Plaza norte del Conjunto G','Plaza menor formada por elevaciones hacia el norte.']]]
+  ]){
+    for(const [name,note] of children){
+      add(name,{areaOf:parent,sector:'Proyecto Arqueológico Coatzintla',source:coatzintlaReport+'#page='+page,note});
+    }
+  }
   return [...records.values()];
 }

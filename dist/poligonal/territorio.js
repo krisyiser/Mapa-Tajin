@@ -262,6 +262,13 @@
       panel.append(entry.approx?'Ubicación aproximada. ':'');
     }else panel.append('Sin emplazamiento individual verificable. ');
     panel.append(entry.note??'');
+    const area=entry.areaOf&&inventory.find(item=>item.name===entry.areaOf&&item.center);
+    if(area){
+      const btn=document.createElement('button');
+      btn.type='button';btn.textContent='Ver sector: '+area.name;
+      btn.onclick=()=>selectEntry(area);
+      panel.append(document.createElement('br'),btn);
+    }
     if(entry.core){
       const btn=document.createElement('button');
       btn.type='button';btn.textContent='Abrir en la maqueta del núcleo';
