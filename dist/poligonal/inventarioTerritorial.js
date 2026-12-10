@@ -334,8 +334,14 @@ function buildTerritoryInventory(){
   add('Muro de contención',{center:territoryFromCore([426,393]),approx:true,source:'https://lugares.inah.gob.mx/es/node/6134',
     polys:wall.map(part=>part.poly.map(territoryFromCore)),note:'Tramo representado entre los Nichos y el Juego de Pelota Norte. Continuidad y dimensiones aproximadas.'});
 
-  add('Edificio 43',{center:territoryFromCore([335,146]),approx:true,
-    note:'Marcador en la fachada poniente del 42, donde la publicación sitúa el adosamiento. Perímetro y posición precisa pendientes.'});
+  // Candidate at the west foot of the 42, based on Santiago's contours
+  // (Fig. 1), read against the easting and northing ticks.
+  const building43=[[669131.9,2262236.4],[669134.7,2262236.1],[669136.0,2262222.8],
+    [669138.2,2262219.9],[669134.2,2262219.6],[669131.8,2262221.5],[669132.5,2262227.9]];
+  add('Edificio 43',{center:[669134.2,2262228],polys:[building43],kind:'closed',approx:true,
+    sector:'Conjunto de las Columnas',
+    source:'https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=51',
+    note:'Huella candidata adosada al poniente del Edificio 42, según la descripción del capítulo III y el resalte de las curvas de la figura 1. Contorno, escalinatas y altura pendientes de verificar.'});
 
   // Planta de Lira López reproducida en la figura 14. Se conserva la
   // distribución interna, con una traslación aproximada a la cima del 42.
