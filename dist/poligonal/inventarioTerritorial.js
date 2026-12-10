@@ -78,8 +78,6 @@ function buildTerritoryInventory(){
     add(name,{sector:'Tajín Chico',source:chicoPlan,
       note:'Contorno de la figura 29 con ajuste aproximado. La posición precisa, los límites conservados y el alzado siguen por comprobar.'});
   }
-  add('T-UH02',{kind:'house',center:territoryFromCore([337,333]),approx:true,
-    note:'Marcador del sector de la plaza T. La planta de esta vivienda existe, pero su encaje exacto con la cartografía aún debe verificarse.'});
   const [ax,ay]=columns[3].poly.reduce(([x,y],[u,v],_,ring)=>[x+u/ring.length,y+v/ring.length],[0,0]);
   coreShape('Edificio 40B',rect(ax+14,ay,10,19),true);
   add('Edificio 40B',{note:'Posición y huella aproximadas según la relación con la escalinata oriental del 40. Figura 28.'});
@@ -109,6 +107,35 @@ function buildTerritoryInventory(){
   add('Juego 11–11 bis',{center:territoryFromCore([335,521]),approx:true,
     source:'https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143',
     note:'Marcador del sector de los edificios 11 y 11 bis, identificados en la figura 3.4. Los límites y la orientación de la cancha quedan por confirmar.'});
+
+  const tStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
+  // Local translation to make the centre of T in Lira's sketch coincide
+  // with the existing approximate footprint of T in the model.
+  const fitPlazaT=point=>{
+    const [x,y]=fitLira(point);
+    return [x+18,y-2];
+  };
+  coreShape('Plaza del Edificio T',[[374,667],[413,654],[414,709],[466,711],[467,745],[446,770],[368,741]].map(fitPlazaT),true);
+  add('Plaza del Edificio T',{underlay:true,sector:'Poniente de Tajín Chico',source:liraPlan,
+    note:'Envolvente orientativa del sector de la plaza. Sus bordes y el trazado de los accesos requieren comprobación.'});
+  const plazaTBasements=[
+    [[357,670],[368,670],[369,692],[357,693]],
+    [[371,685],[395,691],[391,704],[369,698]],
+    [[353,699],[365,698],[365,718],[353,718]],
+    [[377,702],[400,709],[395,724],[373,716]],
+    [[360,720],[372,721],[372,739],[360,740]],
+    [[407,628],[433,626],[434,644],[409,644]]
+  ];
+  plazaTBasements.forEach((ring,i)=>{
+    const name='Plaza del Edificio T · Basamento '+(i+1);
+    coreShape(name,ring.map(fitPlazaT),true);
+    add(name,{sector:'Poniente de Tajín Chico',source:liraPlan,
+      note:'Huella sin clave en el croquis de Lira López. Rótulo provisional; su relación con las viviendas excavadas y su función requieren comprobación.'});
+  });
+  add('T-UH02',{kind:'house',center:territoryFromCore([308,351]),approx:true,sector:'Plaza del Edificio T',
+    note:'Marcador del sector residencial. La figura 56 documenta un basamento con tres habitaciones. Su correspondencia con una huella del plano general sigue pendiente.'});
+  add('UH01a',{kind:'house',areaOf:'Plaza del Edificio T',sector:'Poniente de Tajín Chico',source:tStudy,
+    note:'Plataforma habitacional documentada en la figura 7.5 a partir del levantamiento de 2019. Falta verificar su correspondencia con un contorno del croquis.'});
 
   const westPlan='https://www.ebooks.esteticas.unam.mx/files/original/fa4ef79da1eaa68e90fdcbdddefd7342.pdf#page=127';
   // Página 127 renderizada a 130 ppp. Los extremos de las dos líneas guía
