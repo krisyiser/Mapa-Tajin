@@ -257,6 +257,52 @@ function buildTerritoryInventory(){
     add(name,{...records.get('Plataforma C-Sur'),aliasOf:'Plataforma C-Sur',source:morgadalReport+'#page='+page,
       note:'Etapa de la Plataforma C-Sur documentada en la excavación. El mapa enfoca la terraza aproximada que la contiene.'});
   }
+  const krotserFigure='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143';
+  // Fit figure 3.4 to eight known footprints in the core. The simplified
+  // historical drawing has local distortion and the fit extrapolates outside it.
+  const fromKrotserFigure=([x,y])=>[2.02483*x+.04333*y-867.565,.08936*x+2.20264*y-541.042];
+  const krotserOutskirts=[
+    ['Poniente, frente al núcleo norte',[
+      [[456,395],[464,394],[465,402],[457,403]],[[454,404],[461,403],[462,410],[455,411]],
+      [[472,399],[480,398],[481,405],[473,406]],[[475,411],[480,410],[481,419],[475,419]],
+      [[480,391],[488,391],[488,397],[480,397]],[[483,407],[489,406],[490,413],[483,414]],
+      [[488,396],[494,394],[495,401],[489,403]],[[495,391],[502,391],[502,397],[495,398]],
+      [[486,418],[492,418],[492,425],[486,425]],[[487,427],[492,427],[492,433],[487,433]],
+      [[486,433],[491,433],[491,439],[486,439]]
+    ]],
+    ['Poniente, frente al núcleo central',[
+      [[449,469],[469,472],[468,482],[448,479]],[[447,483],[454,484],[453,498],[446,497]],
+      [[455,494],[465,495],[465,501],[455,500]],[[466,481],[475,482],[474,496],[466,496]],
+      [[475,499],[484,497],[488,519],[478,522]],[[493,462],[502,462],[499,479],[491,478]]
+    ]],
+    ['Loma al oriente de la Gran Greca',[
+      [[826,259],[837,240],[854,250],[841,272]],[[828,290],[843,268],[859,278],[844,301]],
+      [[803,279],[816,263],[832,274],[819,290]],[[803,308],[816,293],[831,302],[817,320]],
+      [[792,331],[806,314],[821,324],[807,341]],[[772,263],[784,250],[804,262],[792,279]]
+    ]],
+    ['Oriente, más allá del arroyo',[
+      [[909,299],[917,302],[913,312],[905,308]],[[894,317],[905,322],[901,335],[889,330]],
+      [[909,347],[918,351],[913,364],[904,359]],[[876,362],[886,364],[883,377],[874,375]],
+      [[891,370],[902,376],[899,387],[888,383]],[[904,388],[913,392],[909,404],[901,400]],
+      [[880,403],[888,398],[895,408],[886,415]],[[890,478],[904,485],[900,497],[886,490]]
+    ]],
+    ['Sureste, más allá del Arroyo',[
+      [[709,699],[716,699],[716,708],[710,709]],[[714,711],[721,711],[722,719],[714,718]],
+      [[730,708],[737,708],[737,715],[730,716]],[[763,694],[779,694],[778,718],[764,718]],
+      [[764,722],[775,722],[776,728],[764,729]],[[754,717],[763,717],[763,745],[753,744]],
+      [[737,743],[747,734],[754,742],[744,753]],[[758,746],[773,747],[771,764],[757,763]],
+      [[764,766],[776,767],[775,776],[763,775]],[[787,766],[797,774],[791,780],[783,773]],
+      [[756,777],[763,779],[762,788],[755,786]],[[788,778],[795,779],[794,789],[787,789]]
+    ]]
+  ];
+  for(const [sector,rings] of krotserOutskirts){
+    rings.forEach((ring,i)=>{
+      const name=sector+' · Huella '+(i+1);
+      coreShape(name,ring.map(fromKrotserFigure),true);
+      add(name,{sector,source:krotserFigure,note:'Rasgo dibujado en la figura 3.4, con rótulo provisional. Su identidad, función y posición precisa siguen por comprobar.'});
+    });
+  }
+
   const uvPlans='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf';
   const serafinSource='https://www.revistas.inah.gob.mx/index.php/arqueologia/article/download/12538/13663#page=1';
   add('Serafín',{center:[673787.4,2255027.7],region:true,approx:true,kind:'closed',sector:'Serafín',
