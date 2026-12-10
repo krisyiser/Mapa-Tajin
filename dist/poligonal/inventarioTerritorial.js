@@ -117,6 +117,20 @@ function buildTerritoryInventory(){
     add(name,{sector:'Tajín Chico',source:chicoPlan,
       note:'Contorno de la figura 29 con ajuste aproximado. La posición precisa, los límites conservados y el alzado siguen por comprobar.'});
   }
+  const chicoPlazaStudy='https://www.academia.edu/51634142/Tesis_Lic_UV_Luis_%C3%81ngel_H_Libreros_2017_Un_estudio_de_distribuci%C3%B3n_espacial_de_los_conjuntos_de_estructuras_arquitect%C3%B3nicas_en_la_regi%C3%B3n_centro_norte_de_Veracruz_y_parte_de_la_Sierra_Norte_de_Puebla_durante_el_periodo_Cl%C3%A1sico';
+  for(const [letter,ring,note] of [
+    ['A',[[450,207],[465,188],[489,194],[503,211],[497,219],[475,223]],
+      'Espacio junto a los edificios A y E. La tabla 4 también lo relaciona con 6A y TC7, cuyas correspondencias en la maqueta siguen pendientes.'],
+    ['B',[[436,233],[463,246],[473,255],[461,264],[451,279],[433,274],[424,257]],
+      'Espacio entre A, B y C. El estudio usa además la clave TC20 en el borde sur.'],
+    ['C',[[451,282],[440,304],[434,324],[414,315],[408,302],[419,292],[427,279]],
+      'Franja entre C, K y S, con N y P en el borde poniente. La tabla 4 incluye también TC20.']
+  ]){
+    const name='Plaza Tajín Chico '+letter;
+    coreShape(name,ring,true);
+    add(name,{underlay:true,sector:'Tajín Chico',source:chicoPlazaStudy,
+      note:note+' El perímetro es una interpretación de la distribución relativa, ajustada a la figura 29 y a las huellas del mapa.'});
+  }
   const chicoTopographicPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=261';
   // Figure 185, normalized to a 950 px page with a 119 px / 30 m scale.
   // Anchor the drawing to the modeled center of A and its existing axis.
