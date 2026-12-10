@@ -624,6 +624,9 @@ function buildTerritoryInventory(){
     ['Plaza Central',[[753,992],[869,971],[976,1007],[972,1092],[767,1092]],true],
     ['Plaza Este',[[829,806],[977,791],[970,842],[897,905],[828,899]],true]
   ]);
+  // Published reference (Hernández Libreros, p. 197), converted to UTM 14N.
+  add('San Lorenzo',{center:[670699.4,2259363.6],source:librerosStudy,
+    note:'Referencia de Hernández Libreros, p. 197, en las inmediaciones del rancho Tlahuanapa. El ajuste de la figura 10 a ese punto es aproximado.'});
   traceUV('San Lorenzo',29,[568,1360],25/66,[
     [1,[[547,1177],[587,1168],[598,1237],[557,1244]]],
     [2,[[477,1274],[556,1256],[563,1289],[483,1306]]],
@@ -633,8 +636,18 @@ function buildTerritoryInventory(){
     [6,[[595,1245],[658,1239],[662,1278],[598,1283]]],
     [7,[[688,1252],[721,1248],[730,1332],[693,1338]]],
     [8,[[765,1246],[791,1243],[798,1331],[771,1334]]],
+    ['Juego de Pelota 7–8',[[722,1253],[766,1248],[771,1331],[729,1334]],true],
     ['Plaza Central',[[484,1300],[597,1281],[661,1280],[652,1328],[658,1414],[531,1463],[499,1455]],true]
   ]);
+  add('San Lorenzo · Juego de Pelota 7–8',{source:librerosStudy,
+    note:'Corredor entre los edificios 7 y 8. Hernández Libreros (tabla 7) publica aproximadamente 29 m de largo y 16–17 m de ancho. Huella interpretada sobre la figura 10; faltan controles geográficos de campo.'});
+  add('San Lorenzo · Plaza Central',{source:librerosStudy,
+    note:'Plaza definida por los edificios 1 a 6 según la tabla 7. Su perímetro en la maqueta sigue el espacio libre visible en la figura 10 y es aproximado.'});
+  for(let number=1;number<=8;number++){
+    const detail=number===1?'El reconocimiento publica 8 m de altura para el montículo principal.':'El reconocimiento describe alturas de unos 4 m para los demás montículos.';
+    add('San Lorenzo · Edificio '+number,{rise:number===1?8:4,source:librerosStudy,
+      note:detail+' Altura representada con un volumen esquemático. Huella de la figura 10 y encaje geográfico aproximados.'});
+  }
   traceUV('Tlahuanapa',31,[500,590],.33,[
     [1,[[396,503],[514,462],[543,511],[424,554]]],
     [2,[[382,770],[462,735],[497,774],[414,809]]],
