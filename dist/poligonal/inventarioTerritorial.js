@@ -482,7 +482,6 @@ function buildTerritoryInventory(){
     ['Morgadal Grande · Basamento al noroeste de la Plataforma Norte',[[0,7],[49,26],[34,61],[0,44]]],
     ['Morgadal Grande · Basamento al norte de la Plaza Oriente',[[631,684],[653,688],[653,726],[633,725]]],
     ['Morgadal Grande · Basamento noreste de la Plaza Oriente',[[657,699],[684,700],[687,727],[657,730]]],
-    ['Morgadal Grande · Basamento intermedio de la Plaza Oriente',[[700,731],[715,716],[733,738],[716,753]]],
     ['Morgadal Grande · Basamento al sur del Edificio 50',[[694,963],[717,971],[710,993],[688,984]]],
     ['Plaza Poniente de Morgadal Grande',[[143,139],[186,155],[260,189],[237,270],[128,236]],true],
     ['Plaza Sureste de Morgadal Grande',[[988,737],[1093,755],[1083,855],[1032,856],[1026,887],[944,867]],true],
@@ -496,9 +495,48 @@ function buildTerritoryInventory(){
   }
   add('Morgadal Grande · UH04/1',{kind:'house',
     note:'Unidad habitacional vinculada al sondeo EP6B en la Plataforma C-Sur. Se indica el sector de excavación de forma aproximada; el perímetro de la vivienda requiere comprobarse.'});
-  add('Morgadal Grande · Edificio 14',{center:fromMorgadal([489,870]),region:true,approx:true,kind:'closed',
-    sector:'Morgadal Grande',source:morgadalReport+'#page=84',
-    note:'Marcador del sector oriental de la Plaza Sur, donde se documentó el edificio. La huella previa correspondía al 10; el perímetro del 14 sigue pendiente de cotejo.'});
+  const morgadalNumberedPlan='https://tesiunamdocumentos.dgb.unam.mx/ptb2010/noviembre/0664544/0664544_A1.pdf#page=34';
+  // Image 3 (1.4× rendering) and Figure 4 use different schematic outlines.
+  // Tie each group to neighboring buildings common to both drawings.
+  const morgadalNumberedGroups=[
+    [[242,337],[158,328],1.73,[
+      [24,[[168,290],[190,298],[181,322],[158,313]]],
+      [26,[[211,202],[257,218],[249,237],[204,221]]]
+    ]],
+    [[380,641],[404,857],1.73,[
+      [11,[[336,628],[351,628],[351,648],[336,648]]],
+      [12,[[336,650],[352,650],[353,677],[336,677]]],
+      [13,[[384,676],[415,661],[423,677],[391,693]]],
+      [14,[[432,624],[448,630],[457,625],[458,650],[450,666],[421,654]]],
+      [22,[[262,617],[280,619],[275,651],[257,648]]],
+      [23,[[330,593],[346,593],[347,622],[330,622]]],
+      [49,[[355,680],[373,680],[373,693],[355,693]]],
+      [36,[[333,729],[347,730],[346,747],[332,746]]],
+      [35,[[348,749],[367,750],[366,758],[348,757]]],
+      [34,[[369,752],[393,753],[391,763],[368,760]]],
+      [33,[[434,690],[447,685],[462,717],[448,726]]],
+      [30,[[421,692],[433,689],[449,724],[435,730]]],
+      [31,[[456,677],[480,684],[474,700],[451,691]]]
+    ]],
+    [[589,534],[744,770],1.73,[
+      [37,[[516,547],[528,546],[530,568],[518,569]]],
+      [38,[[530,552],[544,552],[546,570],[532,571]]],
+      [39,[[560,522],[573,528],[565,541],[552,534]]]
+    ]],
+    [[582,600],[722,911],1.73,[
+      [29,[[497,612],[556,625],[547,651],[489,632]]],
+      [41,[[562,628],[582,628],[583,650],[560,646]]]
+    ]]
+  ];
+  for(const [[sx,sy],[tx,ty],scale,features] of morgadalNumberedGroups){
+    for(const [number,ring] of features){
+      const polys=ring.map(([x,y])=>fromMorgadal([tx+(x-sx)*scale,ty+(y-sy)*scale]));
+      const center=polys.reduce(([x,y],[u,v])=>[x+u/polys.length,y+v/polys.length],[0,0]);
+      add('Morgadal Grande · Edificio '+number,{center,polys:[polys],region:true,kind:'closed',approx:true,
+        sector:'Morgadal Grande',source:morgadalNumberedPlan,
+        note:'Clave y contorno tomados de la imagen 3, basada en el plano del Proyecto El Tajín. El ajuste por edificios vecinos y la huella son aproximados.'});
+    }
+  }
   const morgadalCourts=[
     ['Juego de Pelota 1',[[350,493],[359,494],[351,566],[341,566]],'Corredor aproximado entre los edificios 1 y 2.'],
     ['Juego de Pelota 2',[[564,678],[585,682],[567,748],[552,743]],'Corredor aproximado entre los edificios 6 y 8, al sur del 7.'],
