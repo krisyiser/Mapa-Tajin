@@ -275,6 +275,13 @@ function buildTerritoryInventory(){
       [[599,763],[627,751],[642,781],[612,793]],
       [[651,785],[667,783],[671,795],[652,797]]
     ]],
+    ['Enlace de la loma intermedia',[
+      [[547,741],[552,737],[562,752],[557,756]],
+      [[634,748],[639,744],[650,768],[645,772]],
+      [[584,781],[590,779],[598,788],[594,797],[589,796]],
+      [[613,794],[630,790],[633,801],[615,805]],
+      [[666,796],[672,795],[676,829],[670,830]]
+    ]],
     ['Espolón sur',[
       [[646,977],[656,977],[657,1005],[646,1005]],
       [[634,1022],[644,1022],[644,1050],[635,1050]],
@@ -297,6 +304,15 @@ function buildTerritoryInventory(){
       add(name,{sector:'Cerro del Oeste',source:westPlan,
         note:'Huella sin clave legible en la planta general de la página 127. Rótulo provisional; el perímetro y su encaje geográfico son aproximados.'});
     });
+  }
+
+  for(const [name,ring] of [
+    ['Terraza superior de la loma intermedia',[[535,700],[556,702],[591,707],[625,723],[633,735],[620,736],[594,762],[588,775],[560,775],[549,763],[531,727]]],
+    ['Terraza inferior de la loma intermedia',[[592,763],[622,752],[638,757],[646,781],[648,802],[640,808],[629,809],[628,814],[620,815],[619,810],[605,813],[598,796]]]
+  ]){
+    coreShape('Cerro del Oeste · '+name,ring.map(hillToCore),true);
+    add('Cerro del Oeste · '+name,{underlay:true,sector:'Cerro del Oeste',source:westPlan,
+      note:'Borde interpretado del escalonamiento dibujado en la p. 127. La planta indica su relación con los basamentos; contorno, emplazamiento y desnivel por comprobar.'});
   }
 
   const wall=northTerraces.filter(part=>part.kind==='north-retaining');
