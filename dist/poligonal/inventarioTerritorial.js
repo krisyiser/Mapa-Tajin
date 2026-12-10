@@ -246,6 +246,30 @@ function buildTerritoryInventory(){
   const liraPlan='https://www.mesoweb.com/Simposio/pdf/11/Lopez.1998.pdf#page=5';
   const columnsPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=67';
   const inahPainting='https://tajinedificioi.inah.gob.mx/index.php?a=edificio&c=publico&id=NA%3D%3D';
+  const paintingPlan='https://tajinedificioi.inah.gob.mx/img/multimedia_etapas/1752247651.JPG';
+  const paintingBuilding=sites.find(site=>site.name==='Edificio de las Pinturas');
+  // Register the INAH plan to the site's 20 × 12.5 m base.
+  const [p0,p1,,p3]=paintingBuilding.measured;
+  const fitPainting=([x,y])=>[
+    p0[0]+(p1[0]-p0[0])*(x-40)/2070+(p3[0]-p0[0])*(y-130)/1320,
+    p0[1]+(p1[1]-p0[1])*(x-40)/2070+(p3[1]-p0[1])*(y-130)/1320
+  ];
+  for(const [label,ring,note] of [
+    ['Muro interior longitudinal',[[885,919],[945,920],[957,954],[1072,971],[1266,952],[1346,934],[1343,1004],[889,1010]],
+      'Tramo longitudinal destacado en la planta del INAH.'],
+    ['Muro transversal izquierdo del acceso',[[625,954],[728,948],[738,1217],[730,1351],[612,1354],[603,1325]],
+      'Arranque transversal a la izquierda del ingreso al mirar hacia el interior.'],
+    ['Muro transversal derecho del acceso',[[1480,935],[1547,936],[1586,1206],[1600,1308],[1482,1320],[1464,1074]],
+      'Arranque transversal a la derecha del ingreso al mirar hacia el interior.'],
+    ['Escalinata del acceso',[[888,1441],[1118,1429],[1127,1533],[887,1541]],
+      'Escalones dibujados junto al vano del acceso en la planta del INAH.']
+  ]){
+    const name='Edificio I · '+label;
+    coreShape(name,ring.map(fitPainting),true);
+    add(name,{sector:'Tajín Chico',source:paintingPlan,
+      surfaceRise:label.startsWith('Muro')?modelRise(paintingBuilding):0,
+      note:note+' Contorno parcial ajustado a la base publicada. La posición fina y el alzado quedan pendientes.'});
+  }
   for(const [name,target,source,note] of [
     ['Edificio 1','Pirámide de los Nichos',liraPlan,'Clave del edificio identificado como la Pirámide de los Nichos.'],
     ['Edificio I','Edificio de las Pinturas',inahPainting,'Clave del Edificio de las Pinturas en la documentación del INAH.'],
