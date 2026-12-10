@@ -536,6 +536,35 @@ function buildTerritoryInventory(){
     add('Morgadal Grande · Edificio '+number,{source:morgadalNumberedPlan,
       note:'Clave interpretada al cotejar la imagen 3 con la huella ya trazada en la figura 4. Correspondencia y emplazamiento aproximados.'});
   }
+  const morgadalTerraces=[
+    [[380,641],[404,857],[
+      ['Plataforma A-Sur',[[314,708],[393,710],[412,723],[397,756],[313,755]]],
+      ['Plataforma B-Sur',[[309,755],[397,756],[400,774],[310,768]]],
+      ['Plataforma D-Sur',[[292,784],[412,794],[420,773],[429,775],[424,819],[288,802]]]
+    ]],
+    [[582,600],[722,911],[
+      ['Plataforma A Oriente',[[480,510],[604,519],[592,700],[543,684],[554,649],[558,617],[500,607]]],
+      ['Plataforma B Oriente',[[552,686],[591,702],[608,728],[570,741]]],
+      ['Plataforma C Oriente',[[568,744],[607,728],[630,771],[585,795]]]
+    ]],
+    [[769,660],[1066,877],[
+      ['Plataforma F Oriente',[[691,662],[790,674],[789,718],[703,706],[706,689],[691,687]]],
+      ['Plataforma G Oriente',[[704,707],[789,721],[783,752],[698,739]]]
+    ]]
+  ];
+  for(const [[sx,sy],[tx,ty],features] of morgadalTerraces){
+    for(const [label,ring] of features){
+      const poly=ring.map(([x,y])=>fromMorgadal([tx+(x-sx)*1.73,ty+(y-sy)*1.73]));
+      const center=poly.reduce(([x,y],[u,v])=>[x+u/poly.length,y+v/poly.length],[0,0]);
+      add('Morgadal Grande · '+label,{center,polys:[poly],underlay:true,region:true,kind:'closed',approx:true,
+        sector:'Morgadal Grande',source:morgadalNumberedPlan,
+        note:'Terraza rotulada en la imagen 3. Extensión interpretada en planta y encaje aproximado tomando como referencia los edificios vecinos. Desnivel sin verificar.'});
+    }
+  }
+  const building21=[[839,1199],[866,1212],[856,1234],[827,1220]];
+  add('Morgadal Grande · Edificio 21',{center:fromMorgadal([847,1217]),polys:[building21.map(fromMorgadal)],
+    region:true,kind:'closed',approx:true,sector:'Morgadal Grande',source:morgadalNumberedPlan,
+    note:'Basamento al este de los escalones de la Plataforma C Oriente. Clave de la imagen 3 y huella cotejada con la figura 4. Encaje aproximado.'});
   const morgadalCourts=[
     ['Juego de Pelota 1',[[350,493],[359,494],[351,566],[341,566]],'Corredor aproximado entre los edificios 1 y 2.'],
     ['Juego de Pelota 2',[[564,678],[585,682],[567,748],[552,743]],'Corredor aproximado entre los edificios 6 y 8, al sur del 7.'],
