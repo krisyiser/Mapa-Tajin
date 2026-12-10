@@ -809,7 +809,7 @@ function buildTerritoryInventory(){
     ['Patio del Cerro del Oeste · EP22',[136303,83724],'Cala en el patio vecino al montículo de EP18. El informe documenta un piso a unos 80 cm bajo la superficie.']
   ]){
     add(label,{center:fromKrotserGrid(coordinates),kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',
-      source:krotserExcavation,note:note+' El marcador señala la excavación en la cuadrícula histórica. El perímetro de la terraza y las plantas de las viviendas quedan pendientes.'});
+      source:krotserExcavation,note:note+' El marcador señala la excavación en la cuadrícula histórica. La extensión de los restos y su relación con las huellas vecinas quedan pendientes.'});
   }
   const krotserFigure='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143';
   // Fit figure 3.4 to eight known footprints in the core. The simplified
