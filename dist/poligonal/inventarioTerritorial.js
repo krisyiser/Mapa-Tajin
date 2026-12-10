@@ -976,6 +976,28 @@ function buildTerritoryInventory(){
       region:true,approx:true,sector:'Cerro Grande',source:cerroPlan,
       note:'Contorno aproximado de la figura 8. El encaje absoluto parte de la referencia geográfica publicada por Hernández Libreros; el alzado queda por verificar.'});
   }
+  // Details from the north and south crops of fig. 8, registered to
+  // the same drawing as the basements.
+  for(const [label,parent,ring,south,note] of [
+    ['1 · Escalinata',1,[[682,207],[723,188],[737,214],[696,235]],false,'Escalinata que comunica el acceso lateral con la cima del Edificio 1.'],
+    ['2 · Contorno superior',2,[[577,416],[667,382],[679,415],[587,445]],false,'Contorno superior alargado del Edificio 2.'],
+    ['5 · Escalinata',5,[[121,463],[162,445],[174,469],[133,489]],false,'Escalinata lateral dibujada en el Edificio 5, junto al extremo poniente de la plaza.'],
+    ['6 · Plataforma occidental de la cima',6,[[408,151],[438,142],[451,166],[422,181]],false,'Vestigio superior en el extremo occidental del Edificio 6.'],
+    ['6 · Plataforma oriental de la cima',6,[[504,112],[532,98],[545,123],[517,137]],false,'Vestigio superior en el extremo oriental del Edificio 6.'],
+    ['30 · Recinto superior poniente',30,[[138,205],[156,204],[157,222],[138,223]],true,'Uno de los dos pequeños recintos que se dibujan sobre el Edificio 30.'],
+    ['30 · Recinto superior oriente',30,[[167,203],[184,202],[185,221],[168,222]],true,'Segundo recinto en la cima del Edificio 30.'],
+    ['30 · Escalinata',30,[[153,229],[174,228],[178,253],[154,254]],true,'Escalinata en el costado que mira hacia la Plaza Sur.']
+  ]){
+    const points=ring.map(([x,y])=>fromCerro([
+      (south?387:291)+x*.475,(south?690:350)+y*.475
+    ]));
+    const center=points.reduce(([easting,northing],[x,y])=>[
+      easting+x/points.length,northing+y/points.length
+    ],[0,0]);
+    add('Cerro Grande '+label,{kind:'closed',center,polys:[points],areaOf:'Cerro Grande '+parent,
+      region:true,approx:true,sector:'Cerro Grande',source:cerroPlan,
+      note:note+' Huella aproximada en planta según la figura 8. El alzado queda por verificar.'});
+  }
   add('Cerro Grande 32',{note:'Rasgo de planta redondeada en la figura 8. Posición absoluta y función por confirmar.'});
   for(const [label,note] of [
     ['5','Edificio excavado mediante EP3. La huella sigue el basamento al sur del 15 que lleva la clave 5 en la figura 8.'],
