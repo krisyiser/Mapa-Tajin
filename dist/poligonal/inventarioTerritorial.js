@@ -1531,8 +1531,19 @@ function buildTerritoryInventory(){
     [3,[[420,672],[501,661],[514,722],[434,734]]],
     [4,[[572,663],[683,642],[712,727],[602,748]]],
     [5,[[354,544],[404,546],[398,622],[348,620]]],
+    ['Edificio 1 · Plataforma superior',[[414,510],[505,480],[524,504],[431,535]]],
+    ['Edificio 2 · Plataforma superior',[[407,774],[458,752],[474,767],[422,790]]],
+    ['Edificio 3 · Núcleo superior',[[443,682],[486,675],[498,711],[451,720]]],
+    ['Edificio 4 · Núcleo superior',[[596,673],[667,659],[690,718],[620,731]]],
     ['Plaza',[[404,547],[419,554],[540,515],[645,552],[676,643],[572,663],[512,679],[501,661],[429,670],[402,621]],true]
   ]);
+  for(const [number,label,rise] of [[1,'Plataforma',4],[2,'Plataforma',4],[3,'Núcleo',6],[4,'Núcleo',6]]){
+    add('Tlahuanapa · Edificio '+number+' · '+label+' superior',{
+      surfaceRise:rise,note:'Contorno interior del basamento dibujado en la figura 11. Su posición relativa deriva del croquis; el perímetro y la cota sobre el basamento son aproximados.'
+    });
+  }
+  add('Tlahuanapa · Área habitacional al norte',{areaOf:'Tlahuanapa',kind:'closed',sector:'Tlahuanapa',
+    source:uvPlans+'#page=30',note:'Área al norte de los edificios mayores según el reconocimiento. Jiménez Lara registra siete construcciones menores en el sitio. El croquis público sólo permite ubicar algunas de las huellas y aún falta delimitar el área habitacional.'});
   add('Tlahuanapa · Edificio 5',{source:librerosStudy,
     note:'Candidato al montículo 5 de la tabla 10. Se interpreta como el rectángulo discontinuo al norte de la plaza en la figura 11. Clave, perímetro y encaje geográfico aproximados.'});
   add('Tlahuanapa · Plaza',{source:librerosStudy,
