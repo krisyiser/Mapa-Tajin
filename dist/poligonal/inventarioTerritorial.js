@@ -408,7 +408,8 @@ function buildTerritoryInventory(){
     ['2',[[554,535],[620,512],[634,555],[571,578]]],
     ['3',[[496,566],[542,546],[553,583],[510,605]]],
     ['4',[[379,504],[461,469],[496,552],[413,585]]],
-    ['5',[[351,490],[378,490],[382,540],[348,540]]],
+    ['5',[[349,557],[375,545],[394,581],[369,592]]],
+    ['15',[[351,490],[378,490],[382,540],[348,540]]],
     ['6',[[478,420],[549,388],[563,416],[487,447]]],
     ['9',[[438,595],[485,577],[491,588],[445,607]]],
     ['10',[[471,608],[484,601],[489,610],[475,615]]],
@@ -426,11 +427,14 @@ function buildTerritoryInventory(){
     ['36',[[469,908],[493,911],[488,934],[465,931]]],
     ['37',[[465,946],[489,949],[485,972],[460,968]]],
     ['Basamento al noroeste',[[321,392],[378,394],[367,423],[322,424]]],
-    ['Basamento al norte del Edificio 1',[[589,384],[653,356],[673,387],[605,415]]],
+    ['7',[[589,384],[653,356],[673,387],[605,415]]],
     ['Altar de la Plaza Central',[[537,489],[554,481],[565,504],[544,512]]],
+    ['Juego de Pelota 4–9',[[414,590],[488,553],[493,575],[434,602]],true],
+    ['Juego de Pelota 1–7',[[605,415],[673,387],[677,398],[609,425]],true],
+    ['Posible Juego de Pelota 14–30',[[434,753],[486,748],[489,769],[438,770]],true],
     ['Plaza Central',[[494,449],[607,421],[633,476],[612,512],[557,536],[492,550],[463,482]],true],
     ['Plaza Poniente',[[423,600],[535,598],[506,688],[428,688]],true],
-    ['Plaza Sur',[[433,811],[538,804],[547,966],[427,955]],true]
+    ['Plaza Sur',[[434,812],[538,804],[544,894],[499,895],[497,869],[451,859],[434,859]],true]
   ];
   for(const [label,ring,underlay] of cerro){
     const center=ring.reduce(([x,y],[u,v])=>[x+u/ring.length,y+v/ring.length],[0,0]);
@@ -439,6 +443,17 @@ function buildTerritoryInventory(){
       note:'Contorno aproximado de la figura 8. El encaje absoluto parte de la referencia geográfica publicada por Hernández Libreros; el alzado queda por verificar.'});
   }
   add('Cerro Grande 32',{note:'Rasgo de planta redondeada en la figura 8. Posición absoluta y función por confirmar.'});
+  for(const [label,note] of [
+    ['5','Edificio excavado mediante EP3. La huella sigue el basamento al sur del 15 que lleva la clave 5 en la figura 8.'],
+    ['15','Basamento al norte del 5, en el borde poniente de la Plaza Central. La clave se cotejó con la figura 8.'],
+    ['7','Basamento al norte del Edificio 1, identificado por la figura 8 y por su relación con la segunda cancha descrita en la tabla 3.'],
+    ['Juego de Pelota 4–9','Primera cancha documentada. La tabla 3 publica 68 × 11 m y el estudio sitúa el Edificio 16 en un extremo.'],
+    ['Juego de Pelota 1–7','Segunda cancha documentada. La tabla 3 publica 68 × 13 m.'],
+    ['Posible Juego de Pelota 14–30','Corredor entre 14 y 30. Hernández Libreros (p. 132) propone su identificación como cancha.'],
+    ['Plaza Sur','Plaza delimitada por los edificios 30, 31, 32, 33 y 35 según la tabla 3.']
+  ]){
+    add('Cerro Grande '+label,{source:librerosStudy,note:note+' Trazo y emplazamiento interpretados sobre la figura 8 de Pascual Soto.'});
+  }
   const morgadalPlan='https://biblat.unam.mx/hevila/EstudiosyfuentesdelarteenMexico/2004/no74/17.pdf#page=7';
   const morgadalReport='https://www.ebooks.esteticas.unam.mx/files/original/fa4ef79da1eaa68e90fdcbdddefd7342.pdf';
   // Figure 4 at 155 dpi, digitized on a 1.6× crop starting at (350, 425).
