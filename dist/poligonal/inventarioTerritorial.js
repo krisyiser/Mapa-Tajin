@@ -1365,15 +1365,29 @@ function buildTerritoryInventory(){
     add(key+' · El Tajín',{...entry,aliasOf:target,sector:ballcourtSector,source:librerosStudy,
       note:'Corresponde a '+target+' en la maqueta. '+note});
   }
-  for(const [key,flanks,areaOf] of [
-    ['JP5','TU39 y TU40'],['JP6','TU34 y TU35'],
-    ['JP7','TU32 y TU33','Cancha interior oriente de la Gran Greca'],
-    ['JP10','TU4 y TU5'],['JP11','TU17 y TU45']
+  for(const [key,flanks,length,orientation,detail,areaOf] of [
+    ['JP5','TU39 y TU40','29 × 3.7 m','noroeste–sureste',
+      'El inventario sitúa el corredor entre los edificios 12 y 5. Esa relación hace del Juego 11–11 bis una correspondencia candidata.',
+      'Juego 11–11 bis'],
+    ['JP6','TU34 y TU35','25 × 3 m','suroeste–noreste',
+      'El inventario sitúa sus extremos junto a la Gran Xicalcoliuhqui y el Edificio 32. Falta identificar ese cabezal en una planta rotulada.'],
+    ['JP7','TU32 y TU33','27 × 2–3 m','noroeste–sureste',
+      'El inventario indica que el borde oriental del recinto cierra la cancha. La huella oriental de la maqueta es una correspondencia candidata.',
+      'Cancha interior oriente de la Gran Greca'],
+    ['JP10','TU4 y TU5','24 × 6.4 m','noreste–suroeste',
+      'TU6 cierra el extremo norte según el inventario. Falta identificar los tres elementos en una planta rotulada.'],
+    ['JP11','TU17 y TU45','35 × 6 m en la tabla 4','suroeste–noreste',
+      'TU18 figura como cabezal norte. La descripción da 67 × 5 m, por lo que también queda pendiente reconciliar las medidas.']
   ]){
     add(key+' · El Tajín',{kind:'closed',areaOf,sector:ballcourtSector,source:librerosStudy,
-      note:'Cancha documentada entre '+flanks+'. '+(areaOf?
-        'Se indica la cancha candidata en el recinto. Queda pendiente confirmar la equivalencia.':
-        'Falta una planta rotulada para identificar los dos flancos y ubicar el corredor.')});
+      note:'Cancha documentada entre '+flanks+', con eje '+orientation+' y medidas de unos '+length+'. '+detail});
+  }
+  for(const [key,areaOf,note] of [
+    ['TU39','Juego 11–11 bis','Flanco publicado de JP5. Falta resolver cuál de los dos basamentos candidatos corresponde a esta clave.'],
+    ['TU40','Juego 11–11 bis','Flanco publicado de JP5. Esta clave también figura en la Plaza Centro Oeste de la clasificación de Hernández Libreros.'],
+    ['TU43','Juego de Pelota 17–27','Cabezal sur de JP2 según Hernández Libreros. Su correspondencia con el Edificio 26 queda pendiente.']
+  ]){
+    add(key+' · El Tajín',{areaOf,sector:ballcourtSector,kind:'closed',source:librerosStudy,note});
   }
 
   const uvPlans='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf';
