@@ -1335,6 +1335,20 @@ function buildTerritoryInventory(){
     add(name,{sector:'Entorno de la Gran Greca y Plaza del Arroyo',source:grecaMonograph,
       note:'Trazo orientativo del espacio entre los basamentos del par publicado. La extensión de los cabezales y los límites del corredor siguen por verificar.'});
   }
+  for(const [west,east,key,description] of [
+    [13,14,'JP3','Cancha de unos 36 × 10 m según la tabla 4, con el Edificio 16 en el extremo sur.'],
+    [17,27,'JP2','Cancha de unos 67 × 6 m según la tabla 4, entre los basamentos paralelos al noreste del Grupo del Arroyo.']
+  ]){
+    const footprints=[west,east].map(number=>{
+      const building=sites.find(site=>site.name==='Edificio '+number);
+      return building.measured??points(building.shapes[0]);
+    });
+    const name='Juego de Pelota '+west+'–'+east;
+    coreShape(name,grecaPassage(...footprints),true);
+    add(name,{underlay:true,sector:'Entorno de la Plaza del Arroyo',source:librerosStudy,
+      note:'Clave '+key+' en Hernández Libreros. '+description+
+        ' La huella sigue el tramo común de los flancos de la maqueta; los extremos y las dimensiones completas quedan pendientes de cotejo.'});
+  }
 
   const uvPlans='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf';
   const serafinSource='https://www.revistas.inah.gob.mx/index.php/arqueologia/article/download/12538/13663#page=1';
