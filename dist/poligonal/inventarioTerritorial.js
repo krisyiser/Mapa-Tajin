@@ -237,8 +237,23 @@ function buildTerritoryInventory(){
     add(name,{sector:'Poniente de Tajín Chico',source:liraPlan,
       note:'Huella sin clave en el croquis de Lira López. Rótulo provisional; su relación con las viviendas excavadas y su función requieren comprobación.'});
   });
-  add('T-UH02',{kind:'house',center:territoryFromCore([308,351]),approx:true,sector:'Plaza del Edificio T',
-    note:'Marcador del sector residencial. La figura 56 documenta un basamento con tres habitaciones. Su correspondencia con una huella del plano general sigue pendiente.'});
+  const residenceTPlan='https://www.ebooks.esteticas.unam.mx/files/original/99a7c71f33e2fbd8a78198682d354fbb.pdf#page=96';
+  // Figure 56a has north up and a 93 px / 5 m scale on this rendering.
+  // Center the measured plan on the existing approximate residential point.
+  const fitResidenceT=([x,y])=>[308+(x-322)*5/93,351+(y-244)*5/93];
+  coreShape('T-UH02',[[182,147],[461,147],[461,340],[182,340]].map(fitResidenceT),true);
+  add('T-UH02',{kind:'house',underlay:true,sector:'Plaza del Edificio T',source:residenceTPlan,
+    note:'Planta del basamento de un cuerpo con tres habitaciones, trazada a escala de la figura 56a. Su posición junto a la plaza es orientativa y falta vincularla con el levantamiento general.'});
+  for(const [label,ring] of [
+    ['Cuarto poniente',[[218,182],[273,182],[273,308],[218,308]]],
+    ['Salón central',[[284,182],[362,182],[362,308],[284,308]]],
+    ['Cuarto oriente',[[373,182],[426,182],[426,308],[373,308]]]
+  ]){
+    const name='T-UH02 · '+label;
+    coreShape(name,ring.map(fitResidenceT),true);
+    add(name,{kind:'house',sector:'Plaza del Edificio T',source:residenceTPlan,
+      note:'Contorno simplificado del recinto en la planta de excavación. Ubicación absoluta aproximada; altura de los muros por verificar.'});
+  }
   add('UH01a',{kind:'house',areaOf:'Plaza del Edificio T',sector:'Poniente de Tajín Chico',source:tStudy,
     note:'Plataforma habitacional documentada en la figura 7.5 a partir del levantamiento de 2019. Falta verificar su correspondencia con un contorno del croquis.'});
 
