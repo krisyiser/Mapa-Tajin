@@ -389,6 +389,35 @@ function buildTerritoryInventory(){
     });
   }
 
+  // Identify the existing ground traces using the 30 and 31 labels and
+  // nearby walls in Lira López. 32 and 50 are provisional correspondences.
+  for(const [number,index,note] of [
+    [30,2,'Basamento occidental del par rotulado 30 y 31 al norte de la Gran Greca.'],
+    [31,3,'Basamento oriental del par rotulado 30 y 31 al norte de la Gran Greca.'],
+    [32,4,'Huella candidata del basamento que limita al norte la Plaza de la Barrera Arquitectónica.'],
+    [50,1,'Huella candidata del pequeño basamento aislado al suroeste del recinto de la Gran Greca.']
+  ]){
+    const name='Edificio '+number;
+    coreShape(name,grecaOuterRemains[index].poly,true);
+    add(name,{sector:'Entorno de la Gran Greca',source:number===32?librerosStudy:liraPlan,
+      note:note+' La correspondencia y el perímetro requieren comprobación; alzado pendiente.'});
+  }
+  const bisPolys=[grecaOuterRemains[5].poly,grecaOuterRemains[6].poly];
+  add('Edificios 30 bis y 31 bis',{center:territoryFromCore([664,125]),
+    polys:bisPolys.map(ring=>ring.map(territoryFromCore)),kind:'closed',approx:true,
+    sector:'Entorno de la Gran Greca',source:liraPlan,
+    note:'Par de huellas candidatas. El croquis rotula ambos basamentos juntos; la correspondencia individual de cada clave sigue por confirmar.'});
+  for(const [number,index] of [[37,1],[36,2],[38,3],[35,4],[34,5],[39,6]]){
+    const oldName='Loma al oriente de la Gran Greca · Huella '+index;
+    const name='Edificio '+number+' · Sector noreste';
+    add(name,{...records.get(oldName),source:liraPlan,
+      note:'Clave candidata por la posición relativa en la figura 1. Corresponde a la numeración de ese sector en el croquis de Lira López. El encaje y la equivalencia requieren confirmación.'});
+    add(oldName,{aliasOf:name,note:'Rótulo provisional anterior. Clave candidata en el croquis de Lira López: '+name+'.'});
+  }
+  coreShape('Edificio 40 · Sector noreste',[[747,252],[760,229],[780,242],[768,265]].map(fromKrotserFigure),true);
+  add('Edificio 40 · Sector noreste',{sector:'Entorno de la Gran Greca',source:liraPlan,
+    note:'Huella candidata al norte de la Gran Greca, junto al Edificio 39 de la numeración del croquis. Ubicación y perímetro aproximados.'});
+
   const uvPlans='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf';
   const serafinSource='https://www.revistas.inah.gob.mx/index.php/arqueologia/article/download/12538/13663#page=1';
   add('Serafín',{center:[673787.4,2255027.7],region:true,approx:true,kind:'closed',sector:'Serafín',
