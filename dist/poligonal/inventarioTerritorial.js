@@ -12,7 +12,7 @@ const territoryVisit=new Set([
 ]);
 
 function buildTerritoryInventory(){
-  const {catalog,historical,historicSectors,regionalSites,cerro}=entornoTerritorial;
+  const {catalog,historical,historicSectors,regionalSites}=entornoTerritorial;
   const records=new Map();
   function add(name,properties){records.set(name,{...records.get(name),...properties,name});}
   for(const entry of historical){
@@ -185,12 +185,45 @@ function buildTerritoryInventory(){
         (row?' Reconocimiento histórico: '+row.estructuras_mayores+' estructuras mayores.':'')});
   }
   const [e,n]=regionalSites['Cerro Grande'];
-  for(const [key,[x,y,w,h]] of Object.entries(cerro)){
-    const name='Cerro Grande '+key;
-    const convert=([u,v])=>[e+(u-482)*.268,n-(v-656)*.268];
-    add(name,{kind:'closed',center:convert([x,y]),polys:[rect(x,y,w/.268,h/.268).map(convert)],
-      region:true,approx:true,note:'Huella esquemática de la figura 8. Su ubicación absoluta y el alzado quedan por verificar.'});
+  const cerroPlan='https://biblat.unam.mx/hevila/EstudiosyfuentesdelarteenMexico/2004/no74/17.pdf#page=13';
+  // Figure 8. The grid gives 25 m for about 93 px. Absolute position is provisional.
+  const fromCerro=([x,y])=>[e+(x-482)*.268,n-(y-656)*.268];
+  const cerro=[
+    ['1',[[608,425],[669,401],[699,461],[633,486]]],
+    ['2',[[554,535],[620,512],[634,555],[571,578]]],
+    ['3',[[496,566],[542,546],[553,583],[510,605]]],
+    ['4',[[379,504],[461,469],[496,552],[413,585]]],
+    ['5',[[351,490],[378,490],[382,540],[348,540]]],
+    ['6',[[478,420],[549,388],[563,416],[487,447]]],
+    ['9',[[438,595],[485,577],[491,588],[445,607]]],
+    ['10',[[471,608],[484,601],[489,610],[475,615]]],
+    ['11',[[506,605],[520,599],[528,614],[514,622]]],
+    ['12',[[442,638],[494,638],[492,684],[442,683]]],
+    ['13',[[429,606],[449,602],[452,631],[432,634]]],
+    ['14',[[430,714],[482,707],[487,746],[431,750]]],
+    ['16',[[382,590],[395,583],[403,601],[390,608]]],
+    ['30',[[437,772],[490,770],[492,809],[440,810]]],
+    ['31',[[401,812],[430,809],[434,851],[406,854]]],
+    ['32',[[426,872],[429,864],[437,861],[445,865],[451,871],[450,879],[444,884],[434,882]]],
+    ['33',[[462,868],[497,872],[492,896],[458,892]]],
+    ['34',[[443,964],[549,975],[545,999],[439,987]]],
+    ['35',[[539,780],[571,778],[584,952],[552,958]]],
+    ['36',[[469,908],[493,911],[488,934],[465,931]]],
+    ['37',[[465,946],[489,949],[485,972],[460,968]]],
+    ['Basamento al noroeste',[[321,392],[378,394],[367,423],[322,424]]],
+    ['Basamento al norte del Edificio 1',[[589,384],[653,356],[673,387],[605,415]]],
+    ['Altar de la Plaza Central',[[537,489],[554,481],[565,504],[544,512]]],
+    ['Plaza Central',[[494,449],[607,421],[633,476],[612,512],[557,536],[492,550],[463,482]],true],
+    ['Plaza Poniente',[[423,600],[535,598],[506,688],[428,688]],true],
+    ['Plaza Sur',[[433,811],[538,804],[547,966],[427,955]],true]
+  ];
+  for(const [label,ring,underlay] of cerro){
+    const center=ring.reduce(([x,y],[u,v])=>[x+u/ring.length,y+v/ring.length],[0,0]);
+    add('Cerro Grande '+label,{kind:'closed',center:fromCerro(center),polys:[ring.map(fromCerro)],underlay,
+      region:true,approx:true,sector:'Cerro Grande',source:cerroPlan,
+      note:'Contorno aproximado de la figura 8. El encaje absoluto se apoya en el croquis regional; el alzado queda por verificar.'});
   }
+  add('Cerro Grande 32',{note:'Rasgo de planta redondeada en la figura 8. Posición absoluta y función por confirmar.'});
   const [me,mn]=regionalSites['Morgadal Grande'];
   const morgadalPlan='https://biblat.unam.mx/hevila/EstudiosyfuentesdelarteenMexico/2004/no74/17.pdf#page=7';
   const morgadalReport='https://www.ebooks.esteticas.unam.mx/files/original/fa4ef79da1eaa68e90fdcbdddefd7342.pdf';
