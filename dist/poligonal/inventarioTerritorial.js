@@ -648,13 +648,25 @@ function buildTerritoryInventory(){
     add('San Lorenzo · Edificio '+number,{rise:number===1?8:4,source:librerosStudy,
       note:detail+' Altura representada con un volumen esquemático. Huella de la figura 10 y encaje geográfico aproximados.'});
   }
+  // Published site reference, Hernández Libreros p. 229.
+  add('Tlahuanapa',{center:[671165.1,2259183.8],source:librerosStudy,
+    note:'También denominado Tlahuanapa B. El punto se basa en la referencia publicada; el encaje de la figura 11 es aproximado.'});
   traceUV('Tlahuanapa',31,[500,590],.33,[
     [1,[[396,503],[514,462],[543,511],[424,554]]],
     [2,[[382,770],[462,735],[497,774],[414,809]]],
     [3,[[420,672],[501,661],[514,722],[434,734]]],
     [4,[[572,663],[683,642],[712,727],[602,748]]],
-    ['Plaza',[[419,555],[540,515],[645,552],[676,643],[572,663],[512,679],[501,661],[429,670]],true]
+    [5,[[354,544],[404,546],[398,622],[348,620]]],
+    ['Plaza',[[404,547],[419,554],[540,515],[645,552],[676,643],[572,663],[512,679],[501,661],[429,670],[402,621]],true]
   ]);
+  add('Tlahuanapa · Edificio 5',{source:librerosStudy,
+    note:'Candidato al montículo 5 de la tabla 10. Se interpreta como el rectángulo discontinuo al norte de la plaza en la figura 11. Clave, perímetro y encaje geográfico aproximados.'});
+  add('Tlahuanapa · Plaza',{source:librerosStudy,
+    note:'Plaza Central según la tabla 10, delimitada por 1, 3, 4 y el candidato a Edificio 5. Trazo aproximado. El pozo de Pemex documentado dentro de la plaza es moderno.'});
+  for(const [number,rise] of [[1,4],[2,4],[3,6],[4,6]]){
+    add('Tlahuanapa · Edificio '+number,{rise,source:librerosStudy,
+      note:'Montículo con altura publicada de '+rise+' m. Volumen esquemático sobre una huella aproximada de la figura 11.'});
+  }
   // Central plate detail on p. 35, doubled from the crop beginning at (675,800).
   const serafinFeatures=[
     [1,[[319,868],[382,852],[396,903],[318,922]]],
