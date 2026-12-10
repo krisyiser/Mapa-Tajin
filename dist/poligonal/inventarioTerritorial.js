@@ -1502,10 +1502,19 @@ function buildTerritoryInventory(){
     [7,[[688,1252],[721,1248],[730,1332],[693,1338]]],
     [8,[[765,1246],[791,1243],[798,1331],[771,1334]]],
     ['Juego de Pelota 7–8',[[722,1253],[766,1248],[771,1331],[729,1334]],true],
-    ['Plaza Central',[[484,1300],[597,1281],[661,1280],[652,1328],[658,1414],[531,1463],[499,1455]],true]
+    ['Plaza Central',[[484,1300],[597,1281],[661,1280],[652,1328],[658,1414],[531,1463],[499,1455]],true],
+    ['Terraza habitacional norte · tramo superior',[[354,1115],[382,1132],[392,1177],[385,1227],[345,1244],[330,1208],[332,1161]],true],
+    ['Terraza habitacional norte · tramo intermedio',[[335,1296],[362,1311],[371,1361],[348,1405],[328,1380],[323,1344]],true],
+    ['Terraza habitacional norte · tramo inferior',[[351,1517],[380,1524],[406,1567],[395,1599],[373,1626],[345,1612],[334,1582],[340,1549]],true],
+    ['Terraza habitacional sur',[[872,1082],[896,1110],[895,1180],[907,1230],[914,1292],[899,1333],[871,1359],[859,1338],[864,1290],[853,1227],[845,1164],[851,1117]],true]
   ]);
   add('San Lorenzo · Juego de Pelota 7–8',{source:librerosStudy,
-    note:'Corredor entre los edificios 7 y 8. Hernández Libreros (tabla 7) publica aproximadamente 29 m de largo y 16–17 m de ancho. Huella interpretada sobre la figura 10; faltan controles geográficos de campo.'});
+    note:'Corredor entre los edificios 7 y 8. Hernández Libreros lo clasifica como cancha y publica unos 29 × 16–17 m. Jiménez Lara describió el corredor, pero cuestionó esa función. La identificación como cancha y su huella siguen siendo aproximadas.'});
+  for(const label of ['norte · tramo superior','norte · tramo intermedio','norte · tramo inferior','sur']){
+    add('San Lorenzo · Terraza habitacional '+label,{
+      note:'Jiménez Lara documenta sectores residenciales sobre terrazas parcialmente artificiales en ambos extremos del sitio. El trazo aproxima el borde dibujado junto a los montículos; falta comprobar el límite en campo.'
+    });
+  }
   add('San Lorenzo · Plaza Central',{source:librerosStudy,
     note:'Plaza definida por los edificios 1 a 6 según la tabla 7. Su perímetro en la maqueta sigue el espacio libre visible en la figura 10 y es aproximado.'});
   for(let number=1;number<=8;number++){
@@ -1665,7 +1674,8 @@ function buildTerritoryInventory(){
     ['San Lorenzo',29,[568,1360],25/66,[
       [352,1165,6,10],[369,1155,7,5],[369,1178,5,10],[353,1192,5,12],
       [337,1315,4,8],[340,1348,4,9],[340,1552,4,8],[356,1569,9,6],[377,1551,9,6],
-      [865,1123,4,8],[854,1142,4,9],[872,1144,4,7],[868,1165,4,8],[883,1200,4,9],[894,1254,4,9],[896,1278,5,9]]],
+      [865,1123,4,8],[854,1142,4,9],[872,1144,4,7],[868,1165,4,8],[883,1200,4,9],[894,1254,4,9],[896,1278,5,9],
+      [384,1580,10,5]]],
     ['Tlahuanapa',31,[500,590],.33,[
       [819,531,10,12],[805,574,8,10]]],
     ['Tajín Congregación',28,[837,1027],50/106,[
