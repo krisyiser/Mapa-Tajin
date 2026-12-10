@@ -187,6 +187,30 @@ function buildTerritoryInventory(){
     source:'https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=101',
     note:'Posición y huella aproximadas. La figura 28a sitúa dos tramos en L separados al oriente del Edificio 40; la figura 28b muestra el vestigio excavado. El dibujo se ajustó al flanco del 40. Alzado sin verificar.'});
 
+  const plan40='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=86';
+  const center40=columns[3].poly.reduce(([x,y],[u,v],_,ring)=>[x+u/ring.length,y+v/ring.length],[0,0]);
+  const flankLength=Math.hypot(dx,dy);
+  const fitPlan40=([east,north])=>[
+    center40[0]+(north*dx-east*dy)/flankLength,
+    center40[1]+(north*dy+east*dx)/flankLength
+  ];
+  for(const [label,east,segments] of [
+    ['Poniente',-4.1,[[-10.7,11.1]]],
+    ['Central',0,[[-10.7,-6.5],[-5.3,6.0],[7.0,11.1]]],
+    ['Oriente',3.5,[[-10.6,11.1]]]
+  ]){
+    const name='Edificio 40 · Muro '+label.toLowerCase()+' de la galería';
+    const rings=segments.map(([south,north])=>
+      [[east-.48,south],[east+.48,south],[east+.48,north],[east-.48,north]].map(fitPlan40));
+    coreShape(name,rings[0],true);
+    add(name,{polys:rings.map(ring=>ring.map(territoryFromCore)),surfaceRise:columns[3].rise,
+      sector:'Conjunto de las Columnas',source:plan40,
+      note:'Alineación de mampostería representada en la figura 21. El trazo sigue la orientación y la separación relativa de los muros excavados. Encaje y cota de representación aproximados; altura del muro sin verificar.'});
+  }
+  for(const name of ['T-K3','T-J1','T-J8','T-U6']){
+    add(name,{areaOf:'Edificio 40'});
+  }
+
   const liraPlan='https://www.mesoweb.com/Simposio/pdf/11/Lopez.1998.pdf#page=5';
   const columnsPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=67';
   const inahPainting='https://tajinedificioi.inah.gob.mx/index.php?a=edificio&c=publico&id=NA%3D%3D';
