@@ -217,7 +217,7 @@ dialog{max-height:85dvh}
   font-size:12px;font-weight:800;fill:#203c30;paint-order:stroke;stroke:#f1f3e9;stroke-width:3;stroke-linejoin:round
 }
 #decreeVertices text{text-anchor:middle;dominant-baseline:middle}
-.territory-notes{align-self:center;font-size:.83rem;line-height:1.45}
+.territory-notes{align-self:start;font-size:.83rem;line-height:1.45}
 .territory-key{display:grid;gap:10px;margin:0 0 12px;padding:0;list-style:none}
 .territory-key li{display:flex;align-items:baseline;gap:8px}
 .territory-key small{display:block;color:#485747;font-size:.78rem}
