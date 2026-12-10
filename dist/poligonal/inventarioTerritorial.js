@@ -651,6 +651,19 @@ function buildTerritoryInventory(){
   }
 
   const excavation41=page=>templePlan.replace('#page=190','#page='+page);
+  // Surface stair projections in figure 110, at the same scale and
+  // on the same axis as the summit platforms.
+  for(const [side,ring,note] of [
+    ['poniente',[[443,393],[666,393],[665,485],[443,485]],
+      'Escalinata central que mira hacia la plaza. El informe registra unos 20 m de ancho; J48 expuso una primera hilada de escalones al pie y encontró deteriorado el resto del tramo excavado.'],
+    ['oriente',[[443,74],[666,74],[666,260],[443,260]],
+      'La figura 110 reconstruye una escalinata en la fachada oriental sobre el desnivel. Su ancho, desarrollo y estado de conservación requieren comprobación independiente.']
+  ]){
+    const name='Edificio 41 · Escalinata '+side;
+    coreShape(name,ring.map(templeOnSummit),true);
+    add(name,{sector:'Conjunto de las Columnas',source:templePlan,
+      note:note+' Se muestra su proyección aproximada en planta; los peldaños y el alzado quedan pendientes.'});
+  }
   const taludV43='EP4C/V43 · Talud poniente del Edificio 41';
   coreShape(taludV43,[[670,454],[781,454],[781,467],[670,467]].map(templeOnSummit),true);
   add(taludV43,{sector:'Conjunto de las Columnas',source:excavation41(208),
