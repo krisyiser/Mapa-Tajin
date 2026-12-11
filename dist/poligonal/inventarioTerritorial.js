@@ -1922,6 +1922,31 @@ function buildTerritoryInventory(){
     add('Morgadal Comunidad · '+name,{note:'Posible uso habitacional según Jiménez Lara. Huella tomada de la figura 12. Escala y emplazamiento aproximados.'});
   }
 
+  // Inner lines in Fig. 12. Keep the uninterrupted segments of the
+  // published contours and use the same registration as their basements.
+  const morgadalCommunitySummits=[
+    [2,[[553,535],[655,561],[649,580],[546,552]]],
+    [3,[[543,198],[758,261],[752,278],[537,219]]],
+    [4,[[728,117],[752,128],[744,147],[719,137]]],
+    [5,[[639,99],[678,112],[664,143],[624,129]]],
+    [6,[[586,159],[648,181],[644,191],[581,170]]],
+    [7,[[537,73],[578,89],[570,107],[529,91]]],
+    [8,[[487,122],[501,129],[490,154],[477,148]]],
+    [9,[[439,499],[468,506],[463,530],[432,523]]],
+    [10,[[333,426],[373,450],[357,477],[318,455]]],
+    [12,[[289,221],[306,230],[279,274],[265,269]]],
+    [13,[[349,135],[371,145],[352,184],[330,174]]]
+  ];
+  traceUV('Morgadal Comunidad',33,[823,602],69.6/315,morgadalCommunitySummits.map(([number,ring])=>[
+    'Edificio '+number+' · Contorno interior',ring.map(([x,y])=>[329+x,279+y]),
+    false,records.get('Morgadal Comunidad · Edificio '+number).kind
+  ]));
+  for(const [number] of morgadalCommunitySummits){
+    const name='Morgadal Comunidad · Edificio '+number;
+    add(name+' · Contorno interior',{areaOf:name,
+      note:'Línea interior visible en la figura 12 de Jiménez Lara. Trazo y encaje aproximados. El desnivel respecto a la base y la continuidad de los tramos perdidos siguen pendientes.'});
+  }
+
   const minorVestiges=[
     ['San Lorenzo',29,[568,1360],25/66,[
       [352,1165,6,10],[369,1155,7,5],[369,1178,5,10],[353,1192,5,12],
