@@ -1477,6 +1477,34 @@ function buildTerritoryInventory(){
       add(name,{sector,source:krotserFigure,note:'Rasgo dibujado en la figura 3.4, con rótulo provisional. Su identidad, función y posición precisa siguen por comprobar.'});
     });
   }
+  // Inner contours read at 4× from fig. 3.4, crop origin (762, 230).
+  for(const [sector,features] of [
+    ['Loma al oriente de la Gran Greca',[
+      [1,[[305,72],[333,90],[305,131],[280,113]]],
+      [2,[[339,180],[352,190],[310,250],[295,241]]],
+      [3,[[230,162],[249,174],[226,203],[208,193]]],
+      [4,[[225,274],[248,286],[222,322],[205,309]]],
+      [5,[[176,358],[204,374],[177,414],[149,399]]],
+      [6,[[90,110],[128,134],[113,157],[77,135]]]
+    ]],
+    ['Oriente, más allá del arroyo',[
+      [2,[[537,362],[552,369],[545,398],[529,394]]],
+      [3,[[593,478],[607,485],[588,519],[577,513]]],
+      [4,[[460,543],[477,544],[472,574],[457,573]]],
+      [5,[[526,575],[546,582],[535,608],[519,601]]],
+      [7,[[487,688],[499,684],[513,712],[499,720]]],
+      [8,[[523,1017],[544,1026],[533,1045],[513,1036]]]
+    ]]
+  ]){
+    for(const [number,ring] of features){
+      const parent=sector+' · Huella '+number;
+      const name=parent+' · Contorno interior';
+      coreShape(name,ring.map(([x,y])=>fromKrotserFigure([762+x/4,230+y/4])),true);
+      add(name,{areaOf:parent,sector,source:krotserFigure,
+        note:'Línea interior visible en la figura 3.4. El trazo aproxima el encaje sobre la huella. La clave, la altura y la función del cuerpo interior siguen pendientes.'});
+    }
+  }
+
   const southeastOutskirts='Sureste, más allá del Arroyo';
   const southeastNeighbor=southeastOutskirts+' · Huella 13';
   coreShape(southeastNeighbor,[[709,710],[714,710],[714,714],[709,714]].map(fromKrotserFigure),true);
