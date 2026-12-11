@@ -600,6 +600,23 @@ function buildTerritoryInventory(){
       note:'Borde interpretado del escalonamiento dibujado en la p. 127. La planta indica su relación con los basamentos; contorno, emplazamiento y desnivel por comprobar.'});
   }
 
+  const westCourtyard='Cerro del Oeste · Recinto junto a la Gran Plataforma';
+  coreShape(westCourtyard,[[578,875],[637,875],[638,926],[579,926]].map(hillToCore),true);
+  add(westCourtyard,{underlay:true,sector:'Cerro del Oeste',source:westPlan,
+    note:'Recinto cuadrangular en la planta general, inmediatamente al sur del borde de la Gran Plataforma. El perímetro y la correspondencia con claves publicadas siguen por cotejar.'});
+  for(const [label,ring] of [
+    ['Franja norte',[[594,880],[622,880],[622,887],[594,887]]],
+    ['Franja poniente',[[586,890],[593,890],[593,917],[586,917]]],
+    ['Recinto central',[[596,890],[608,890],[608,917],[596,917]]],
+    ['Recinto sureste',[[609,906],[621,906],[621,918],[609,918]]],
+    ['Franja oriente',[[623,890],[630,890],[630,918],[623,918]]]
+  ]){
+    const name=westCourtyard+' · '+label;
+    coreShape(name,ring.map(hillToCore),true);
+    add(name,{areaOf:westCourtyard,sector:'Cerro del Oeste',source:westPlan,
+      note:'División interior visible en la planta general de la página 127. Su encaje es aproximado; la función y el alzado quedan por verificar.'});
+  }
+
   const wall=northTerraces.filter(part=>part.kind==='north-retaining');
   add('Muro de contención',{center:territoryFromCore([426,393]),approx:true,source:'https://lugares.inah.gob.mx/es/node/6134',
     polys:wall.map(part=>part.poly.map(territoryFromCore)),note:'Tramo representado entre los Nichos y el Juego de Pelota Norte. Continuidad y dimensiones aproximadas.'});
