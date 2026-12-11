@@ -1791,6 +1791,27 @@ function buildTerritoryInventory(){
     add(name+' · Contorno superior',{areaOf:name,
       note:'Contorno interior visible en la figura 13 de Jiménez Lara. Trazado y emplazamiento aproximados. La altura del cuerpo superior sigue por verificar.'});
   }
+  // Retain the interruption in Building 16 where the map shows the road.
+  const serafinAdditional=[
+    [5,'Contorno superior',[[169,438],[204,425],[211,443],[177,454]]],
+    [6,'Contorno superior',[[358,731],[374,730],[375,744],[359,745]]],
+    [9,'Contorno superior',[[478,715],[489,716],[486,742],[476,741]]],
+    [12,'Contorno superior',[[322,575],[348,573],[349,595],[322,596]]],
+    [13,'Contorno interior del tramo visible',[[346,495],[367,503],[363,514],[342,505]]],
+    [16,'Contorno superior · tramo noroeste',[[380,415],[433,434],[429,444],[376,426]]],
+    [16,'Contorno superior · tramo sureste',[[484,455],[584,488],[580,500],[480,467]]],
+    [17,'Contorno superior',[[352,369],[369,368],[370,382],[354,384]]],
+    [26,'Contorno superior',[[1287,83],[1298,81],[1305,123],[1294,126]]],
+    [29,'Contorno superior',[[1178,153],[1189,152],[1194,183],[1184,185]]]
+  ];
+  traceUV('Serafín',35,[900,1120],100/105,serafinAdditional.map(([number,label,ring])=>[
+    'Edificio '+number+' · '+label,ring.map(([x,y])=>[675+x/2,800+y/2])
+  ]));
+  for(const [number,label] of serafinAdditional){
+    const name='Serafín · Edificio '+number;
+    add(name+' · '+label,{areaOf:name,
+      note:'Tramo interior legible en la figura 13 de Jiménez Lara. El trazado y el emplazamiento son aproximados. La cota y la continuidad bajo los tramos interrumpidos siguen por verificar.'});
+  }
   traceUV('Serafín',35,[900,1120],100/105,[
     ['Área habitacional norte',[[524,1029],[574,1025],[623,1042],[612,1113],[637,1170],[673,1224],[635,1279],[603,1303],[571,1248],[541,1173],[525,1106]],true],
     ['Área habitacional principal',[[665,1016],[695,976],[742,961],[788,995],[805,1058],[786,1111],[803,1195],[815,1259],[780,1286],[733,1254],[674,1228],[628,1166],[610,1095],[621,1043]],true],
