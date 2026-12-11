@@ -516,6 +516,33 @@ function buildTerritoryInventory(){
     add(name,{sector:'Cerro del Oeste',source:westPlan,
       note:detail+' El trazo señala el recuadro de la lámina. Su encaje es aproximado.'});
   }
+  // Register the p. 145 metre grid provisionally onto the axis of
+  // Co23 and the locality of EP1B shown in the p. 127 inset.
+  const co23ExcavationSource=westPlan.replace('#page=127','#page=145');
+  const co23Anchor=records.get('Co23 · Sondeo EP1B').center;
+  const [co23North,co23South]=[[236,857],[206,981]].map(insetToHill).map(hillToCore).map(territoryFromCore);
+  const co23Direction=co23South.map((coordinate,i)=>coordinate-co23North[i]);
+  const co23AxisLength=Math.hypot(...co23Direction);
+  const co23ExcavationPoint=([x,y])=>{
+    const right=(x-448)/131,south=(y-433)/131;
+    const [east,north]=co23Direction;
+    return [co23Anchor[0]+(right*-north+south*east)/co23AxisLength,
+      co23Anchor[1]+(right*east+south*north)/co23AxisLength];
+  };
+  for(const [label,ring,note] of [
+    ['Alineación de piedra I–J',[[499,266],[533,270],[516,337],[521,371],[511,486],[482,493],[484,390],[491,333]],
+      'Alineación angosta de piedras que la planta registra entre las filas I y J.'],
+    ['Piedras del sector K–L',[[252,526],[306,516],[379,505],[389,550],[363,617],[375,658],[372,750],[259,752]],
+      'Agrupación de piedras en el costado occidental de la planta, alrededor de la columna 10.'],
+    ['Vestigios de estuco K–L',[[467,515],[543,499],[571,496],[551,539],[517,555],[505,604],[482,626],[453,622]],
+      'Sector que incluye las áreas rayadas que la leyenda identifica como estuco del estrato IIB.']
+  ]){
+    const polygon=ring.map(co23ExcavationPoint);
+    const center=polygon.reduce(([e,n],[x,y])=>[e+x/polygon.length,n+y/polygon.length],[0,0]);
+    add('Co23 · '+label,{center,polys:[polygon],areaOf:'Co23 · Sondeo EP1B',approx:true,kind:'closed',
+      sector:'Cerro del Oeste',source:co23ExcavationSource,
+      note:note+' Se representa la extensión parcial visible en la lámina. El giro y el desplazamiento respecto a EP1B son aproximados.'});
+  }
   add('Co14 · Plataforma anterior',{areaOf:'Co14',sector:'Cerro del Oeste',kind:'closed',
     source:westPlan.replace('#page=127','#page=126'),
     note:'Subestructura de talud vertical documentada bajo los pisos de Co14. Los cortes comprueban una etapa anterior; falta delimitar la planta completa.'});
