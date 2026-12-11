@@ -1796,6 +1796,24 @@ function buildTerritoryInventory(){
       note:note+' Referencia aproximada transferida de la cuadrícula histórica. Los límites del grupo y la ubicación de cada vivienda siguen pendientes.'});
   }
 
+  // Fig. 3, crop registered at grid lines E136400–137200 and N83400–84000.
+  const surfacePlan='https://periodicos.ufpe.br/revistas/clioarqueologica/article/download/246258/35418#page=15';
+  for(const [group,ring] of [
+    ['I',[[628,767],[649,750],[674,744],[691,768],[701,804],[687,826],[654,839],[627,835],[618,818]]],
+    ['II',[[104,403],[130,384],[174,384],[211,399],[213,422],[247,430],[278,461],[285,495],[314,522],[311,552],[260,553],[221,542],[172,547],[116,565],[97,550],[99,498]]],
+    ['III',[[230,165],[280,151],[314,165],[335,208],[365,230],[356,267],[334,292],[356,321],[309,338],[248,336],[231,312],[234,264],[220,224],[208,192]]],
+    ['IV',[[74,275],[92,263],[126,258],[156,264],[169,280],[180,322],[88,322],[74,304]]],
+    ['V',[[363,153],[389,130],[419,130],[442,147],[449,171],[482,169],[503,178],[498,201],[482,222],[405,224],[376,212],[365,185]]],
+    ['VI · Cerro Xculik',[[712,204],[756,193],[842,188],[859,198],[859,218],[825,225],[795,237],[778,273],[767,318],[787,364],[794,415],[784,451],[803,492],[798,523],[772,545],[733,548],[691,533],[680,504],[689,450],[696,392],[700,329],[730,277],[726,244]]]
+  ]){
+    const polygon=ring.map(([x,y])=>fromKrotserGrid([136400+(x-157)*800/561,84000-(y-454)*600/370]));
+    const center=polygon.reduce(([e,n],[x,y])=>[e+x/polygon.length,n+y/polygon.length],[0,0]);
+    const detail=group==='I'?' El sombreado queda al oeste de la coordenada de la tabla publicada; la diferencia sigue pendiente.':'';
+    add('Grupo de muestreo '+group,{center,polys:[polygon],underlay:true,approx:true,kind:'closed',
+      sector:'Reconocimiento de superficie de Jiménez Lara',source:surfacePlan,
+      note:'Área sombreada de muestreo en la figura 3, transferida de la cuadrícula histórica. El contorno es aproximado. La lámina no individualiza viviendas.'+detail});
+  }
+
   // Castillo Peña, fig. 1, crop from the 4× PDF rendering. Affine
   // registration against all seven vertices of the outer ring (RMS ~10 m).
   const estatePlan='https://todopatrimonio.com/pdf/MemoriaCongreso-Vol1.pdf#page=56';
