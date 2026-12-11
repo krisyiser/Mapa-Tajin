@@ -1477,6 +1477,24 @@ function buildTerritoryInventory(){
       add(name,{sector,source:krotserFigure,note:'Rasgo dibujado en la figura 3.4, con rótulo provisional. Su identidad, función y posición precisa siguen por comprobar.'});
     });
   }
+  const southeastOutskirts='Sureste, más allá del Arroyo';
+  const southeastNeighbor=southeastOutskirts+' · Huella 13';
+  coreShape(southeastNeighbor,[[709,710],[714,710],[714,714],[709,714]].map(fromKrotserFigure),true);
+  add(southeastNeighbor,{sector:southeastOutskirts,source:krotserFigure,
+    note:'Rasgo cuadrangular pequeño inmediatamente al noroeste de la Huella 2. El plano dibuja dos contornos contiguos; falta comprobar si pertenecían a un mismo edificio.'});
+  for(const [number,label,ring] of [
+    [4,'Contorno interior',[[769,699],[774,699],[774,713],[769,713]]],
+    [6,'Contorno interior',[[757,723],[760,723],[760,740],[757,740]]],
+    [7,'Contorno interior',[[741,743],[747,738],[749,741],[744,749]]],
+    [8,'Franja interior poniente',[[760,750],[763,750],[763,760],[760,760]]],
+    [8,'Franja interior oriente',[[766,750],[769,750],[768,760],[765,760]]]
+  ]){
+    const parent=southeastOutskirts+' · Huella '+number;
+    const name=parent+' · '+label;
+    coreShape(name,ring.map(fromKrotserFigure),true);
+    add(name,{areaOf:parent,sector:southeastOutskirts,source:krotserFigure,
+      note:'Línea interior legible en la figura 3.4. Su trazo y encaje son aproximados. Quedan pendientes la clave arqueológica, la función y el alzado.'});
+  }
   // Trace the open spaces independently of the unpublished concordance
   // between the plan symbols and the TU identifiers.
   for(const [label,ring,note] of [
