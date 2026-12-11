@@ -1787,14 +1787,19 @@ function buildTerritoryInventory(){
 
   // Castillo Peña, fig. 1, crop from the 4× PDF rendering. Affine
   // registration against all seven vertices of the outer ring (RMS ~10 m).
-  const estatePlan='https://dialnet.unirioja.es/descarga/libro/696505/1.pdf#page=56';
+  const estatePlan='https://todopatrimonio.com/pdf/MemoriaCongreso-Vol1.pdf#page=56';
   const fromEstatePlan=([x,y])=>[667438.804+3.010864*x+.0135*y,2263700.56-.000103*x-4.224918*y];
   for(const [label,point] of [
     ['Extremo noroccidental',[106,189]],
     ['Norte central',[543,120]],
     ['Noreste',[1051,235]],
+    ['Norponiente, predios del borde occidental',[259,238]],
+    ['Norponiente, junto al límite interior',[416,383]],
+    ['Poniente central',[279,488]],
     ['Oriente central',[973,489]],
+    ['Oriente, junto al límite interior',[776,570]],
     ['Sureste',[954,667]],
+    ['Sur central',[644,944]],
     ['Extremo sureste',[1081,1004]]
   ]){
     add('Plano de predios · '+label,{center:fromEstatePlan(point),kind:'closed',
