@@ -1423,6 +1423,23 @@ function buildTerritoryInventory(){
       sector:'Exploraciones de Krotser de 1969–1970',source:krotserExcavation,
       note:note+' Ubicación aproximada de la cala; extensión de los restos por comprobar.'});
   }
+  const krotserArticle='https://www.revistas.inah.gob.mx/index.php/anales/article/view/7416';
+  add('Montículo habitacional · EP18',{kind:'house',source:krotserArticle,
+    note:'El reconocimiento sitúa aquí una vivienda alargada del grupo de patio del Cerro del Oeste. La excavación documentó dos pisos de estuco. El marcador aproxima el centro del montículo; su perímetro sigue pendiente.'});
+  for(const [name,parent,width,length,note] of [
+    ['EP18 · Huella excavada','Montículo habitacional · EP18',1,1.5,
+      'Cala de 1 m este–oeste por 1.50 m norte–sur, abierta en el centro del montículo residencial.'],
+    ['EP21 · Pavimento de lajas','Montículo bajo · EP21',2,2,
+      'El informe documenta lajas a unos 60 cm bajo la superficie de un basamento alargado. La huella indica el área de la cala de 2 × 2 m.']
+  ]){
+    const {center}=records.get(parent);
+    add(name,{center,polys:[rect(...center,width,length)],areaOf:parent,
+      kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',source:krotserArticle,
+      note:note+' Emplazamiento aproximado de la cala. La extensión completa del vestigio sigue por comprobar.'});
+  }
+  add('Krotser · EP19',{source:krotserArticle,
+    note:'Excavación en un montículo de Tajín Congregación, después de las dos calas de prueba en el terreno llano. La cuadrícula histórica ubica el punto de forma aproximada. El perímetro del montículo y su correspondencia con una clave publicada quedan pendientes.'});
+
   const krotserFigure='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143';
   // Fit figure 3.4 to eight known footprints in the core. The simplified
   // historical drawing has local distortion and the fit extrapolates outside it.
