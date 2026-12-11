@@ -530,7 +530,7 @@ function buildTerritoryInventory(){
     co14GridOrigin[0]+(east*co14Axis[0]+south*co14Axis[1])/co14AxisLength,
     co14GridOrigin[1]+(east*co14Axis[1]-south*co14Axis[0])/co14AxisLength
   ];
-  const co14GridRows='JKLMNÑO PQRSTUVW'.replace(' ','');
+  const co14GridRows='JKLMNÑOPQRSTUVW';
   for(const [label,cells] of [
     ['Sondeo EP1',['W21']],
     ['Cala occidental',['J15','K15','L15','L16','L17','L18','L19']],
@@ -546,6 +546,25 @@ function buildTerritoryInventory(){
   }
   add('Co14 · Plataforma anterior',{areaOf:'Co14 · Cala del núcleo',
     note:'Subestructura de talud vertical registrada bajo los pisos de Co14. La retícula ubica el sector excavado; el perímetro de la plataforma anterior sigue por delimitar.'});
+  // Pg. 157, grid at 64 px/m, extrapolated from J to W21.
+  const paintedCo14Source=westPlan.replace('#page=127','#page=157');
+  for(const [label,ring,note] of [
+    ['Franja de mampostería en J–K',[[0,133],[104,149],[227,165],[287,180],[286,212],[204,193],[102,185],[0,168]],
+      'Franja de restos dibujados en azul en el sector superior occidental de la lámina.'],
+    ['Franja de mampostería en N–Ñ',[[292,339],[354,346],[423,366],[506,391],[507,428],[443,406],[360,387],[291,369]],
+      'Franja de restos dibujados en azul en las unidades de la excavación EE10.']
+  ]){
+    const polygon=ring.map(([x,y])=>co14GridPoint([(x-195)/64,(y-1010)/64]));
+    const center=polygon.reduce(([east,north],[x,y])=>[
+      east+x/polygon.length,north+y/polygon.length
+    ],[0,0]);
+    add('Co14 · '+label,{center,polys:[polygon],areaOf:'Co14',kind:'closed',approx:true,
+      sector:'Cerro del Oeste',source:paintedCo14Source,
+      note:note+' El plano atribuye el registro azul al contacto IIIB–IV del edificio pintado. Se muestra una envolvente aproximada de los restos; falta delimitar el aposento completo.'});
+  }
+  add('Co14 · EE10',{...records.get('Co14 · Cala del núcleo'),aliasOf:'Co14 · Cala del núcleo',
+    note:'Clave de la excavación citada en los perfiles de las páginas 137–142. La cala del núcleo muestra el sector de la retícula vinculado a esos perfiles.'});
+
   const westHillGroups=[
     ['Inmediaciones de la Gran Plataforma',[
       [[591,841],[599,845],[592,868],[584,865]],
