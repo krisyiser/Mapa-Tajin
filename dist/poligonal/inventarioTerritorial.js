@@ -1664,10 +1664,15 @@ function buildTerritoryInventory(){
   for(const [key,areaOf,note] of [
     ['TU39','Juego 11–11 bis','Flanco publicado de JP5. Falta resolver cuál de los dos basamentos candidatos corresponde a esta clave.'],
     ['TU40','Juego 11–11 bis','Flanco publicado de JP5. Esta clave también figura en la Plaza Centro Oeste de la clasificación de Hernández Libreros.'],
-    ['TU43','Juego de Pelota 17–27','Cabezal sur de JP2 según Hernández Libreros. Su correspondencia con el Edificio 26 queda pendiente.']
+    ['TU43','Edificio 26','Cabezal sur de JP2 según Hernández Libreros. El estudio cerámico registra el conjunto 17–27–26. La ficha permite enfocar el Edificio 26 como candidato a TU43; la equivalencia sigue por confirmar.']
   ]){
     add(key+' · El Tajín',{areaOf,sector:ballcourtSector,kind:'closed',source:librerosStudy,note});
   }
+
+  const ceramicCourtSource='https://es.scribd.com/document/491179046/Tipologia-ceramica-de-El-Tajin-pdf';
+  const arroyoCourt=records.get('Juego de Pelota 17–27');
+  add('Juego de Pelota 17–27–26',{...arroyoCourt,aliasOf:arroyoCourt.name,
+    source:ceramicCourtSource,note:'Nombre del conjunto intervenido en el estudio de tipología cerámica. La maqueta enfoca la cancha entre 17 y 27. El Edificio 26 figura en el conjunto; su equivalencia con TU43 se considera provisional.'});
 
   const uvPlans='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf';
   const serafinSource='https://www.revistas.inah.gob.mx/index.php/arqueologia/article/download/12538/13663#page=1';
