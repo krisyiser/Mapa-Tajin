@@ -830,6 +830,11 @@ function buildTerritoryInventory(){
     [148,479],[143,468]].map(columnsSurveyPoint),true);
   add(northForecourt,{underlay:true,sector:'Conjunto de las Columnas',source:palatialStudy,
     note:'El capítulo 7 documenta una pequeña plaza en el acceso norte y señala que el Edificio 43 estrechaba el paso. La envolvente aproxima el espacio abierto al noroeste del 42 en la topografía de 2019. Los bordes y el paso exacto requieren planta de excavación.'});
+  const eastPass='Pasillo histórico entre los edificios 40 y 42';
+  coreShape(eastPass,[[355,166],[361,167],[367,168.3],[371,169.5],
+    [370,174],[360,171.5],[355,172]],true);
+  add(eastPass,{underlay:true,sector:'Conjunto de las Columnas',source:palatialStudy,
+    note:'Paso estrecho documentado en el capítulo 7, entre el Edificio 40 y el 42. La franja se ajusta al espacio entre los dos basamentos trazados a partir del levantamiento de 2019. El ancho, el pavimento y los extremos del paso quedan por comprobar.'});
   add('Acceso sur histórico de las Columnas',{areaOf:'Plaza del Edificio T',catalogOnly:true,
     kind:'closed',sector:'Conjunto de las Columnas',source:palatialStudy,
     note:'El capítulo 7 describe un ascenso de casi 20 m desde la Plaza del Edificio T. Queda pendiente localizar el trazado y comprobar cómo se resolvía el desnivel.'});
