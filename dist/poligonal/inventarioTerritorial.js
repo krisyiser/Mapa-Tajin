@@ -823,6 +823,16 @@ function buildTerritoryInventory(){
       source:chicoPlazaStudy,note:'Clave citada en la tabla 4. Se indica la plaza relacionada mientras se comprueba qué huella corresponde a la clave.'});
   }
   const palatialStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
+  // Coordinates read from the 596 px wide reproduction of the Santiago plan.
+  const columnsSurveyPoint=([x,y])=>alignColumns([[116+(x-119)*2.604,56+(y-327)*2.604]])[0];
+  const northForecourt='Plazoleta del acceso norte de las Columnas';
+  coreShape(northForecourt,[[149,439],[165,437],[180,448],[180,466],[175,477],
+    [148,479],[143,468]].map(columnsSurveyPoint),true);
+  add(northForecourt,{underlay:true,sector:'Conjunto de las Columnas',source:palatialStudy,
+    note:'El capítulo 7 documenta una pequeña plaza en el acceso norte y señala que el Edificio 43 estrechaba el paso. La envolvente aproxima el espacio abierto al noroeste del 42 en la topografía de 2019. Los bordes y el paso exacto requieren planta de excavación.'});
+  add('Acceso sur histórico de las Columnas',{areaOf:'Plaza del Edificio T',catalogOnly:true,
+    kind:'closed',sector:'Conjunto de las Columnas',source:palatialStudy,
+    note:'El capítulo 7 describe un ascenso de casi 20 m desde la Plaza del Edificio T. Queda pendiente localizar el trazado y comprobar cómo se resolvía el desnivel.'});
   // Closed contour groups along the west edge of the Santiago 2019 survey.
   const westPlatforms=[
     ['Plataforma accesoria · extremo norte',[[431,151],[453,165],[438,203],[410,248],[385,255],[374,243],[395,190]]],
