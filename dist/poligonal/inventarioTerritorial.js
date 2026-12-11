@@ -1229,7 +1229,7 @@ function buildTerritoryInventory(){
     ['Morgadal Grande · Edificio 46 · Contorno superior',[[1045,865],[1092,876],[1089,890],[1042,880]]],
     ['Morgadal Grande · Edificio 47 · Contorno superior',[[1036,764],[1046,765],[1042,791],[1032,789]]],
     ['Morgadal Grande · Edificio 50 · Contorno superior',[[711,886],[746,888],[743,944],[707,944]]],
-    ['Morgadal Grande · UH04/1',[[194,1001],[216,1002],[218,1022],[194,1023]],false,76]
+    ['Morgadal Grande · UH04/1',[[194,1001],[216,1002],[218,1022],[194,1023]],false,71]
   ];
   for(const [name,ring,underlay,reportPage] of morgadal){
     const center=ring.reduce(([x,y],[u,v])=>[x+u/ring.length,y+v/ring.length],[0,0]);
@@ -1242,8 +1242,30 @@ function buildTerritoryInventory(){
     add(name+' · Contorno superior',{areaOf:name,
       note:'Contorno interior visible en la figura 4 de Pascual Soto. Su encaje sobre el basamento es aproximado y su altura queda por comprobar.'});
   }
-  add('Morgadal Grande · UH04/1',{kind:'house',
-    note:'Unidad habitacional vinculada al sondeo EP6B en la Plataforma C-Sur. Se indica el sector de excavación de forma aproximada; el perímetro de la vivienda requiere comprobarse.'});
+  const morgadalResidence='Morgadal Grande · UH04/1';
+  const residenceAnchor=records.get(morgadalResidence).center;
+  add(morgadalResidence,{kind:'house',polys:undefined,
+    note:'Unidad habitacional vinculada a EP6B en la Plataforma C-Sur Poniente. El punto sitúa el sector aproximado de la excavación. La planta publicada documenta las unidades excavadas y el perímetro de la vivienda sigue pendiente.'});
+  const ep6bUnits=[
+    ['C2',-2,1],['G2',2,1],['D3',-1,0],['E3',0,0],
+    ['F3',1,0],['E4',0,-1],['G4',2,-1],['D5',-1,-2]
+  ];
+  const ep6bPolys=ep6bUnits.map(([,east,north])=>rect(residenceAnchor[0]+east,residenceAnchor[1]+north,1,1));
+  const ep6b='Morgadal Grande · EP6B';
+  add(ep6b,{center:residenceAnchor,polys:ep6bPolys,underlay:true,kind:'closed',
+    areaOf:morgadalResidence,region:true,approx:true,sector:'Morgadal Grande',source:morgadalReport+'#page=71',
+    note:'Ocho unidades de un metro por lado en la planta de EP6B. Se situaron provisionalmente alrededor de la unidad E3. Su posición absoluta queda por cotejar.'});
+  for(const [label,note] of [
+    ['D5','Corte con seis estratos que documenta la secuencia de ocupación.'],
+    ['E4','Corte con estratos y niveles de piedra y estuco documentados bajo la superficie.']
+  ]){
+    const index=ep6bUnits.findIndex(([key])=>key===label);
+    const [,east,north]=ep6bUnits[index];
+    add(ep6b+' · '+label,{center:[residenceAnchor[0]+east,residenceAnchor[1]+north],
+      polys:[ep6bPolys[index]],areaOf:ep6b,kind:'closed',approx:true,region:true,
+      sector:'Morgadal Grande',source:morgadalReport+'#page=76',
+      note:note+' El trazo muestra la unidad donde se levantó el corte. Su encaje en la maqueta es aproximado.'});
+  }
   // Excavation diagrams at 1.3×. Align north arrows and measured
   // scales to their parent structures using provisional center anchors.
   for(const [label,parent,page,origin,scale,rings] of [
