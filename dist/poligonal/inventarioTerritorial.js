@@ -1223,6 +1223,10 @@ function buildTerritoryInventory(){
     ['Morgadal Grande · Edificio 1 · Contorno superior',[[395,532],[460,538],[455,575],[392,572]]],
     ['Morgadal Grande · Edificio 3 · Contorno superior',[[538,410],[578,411],[576,477],[536,474]]],
     ['Morgadal Grande · Edificio 5 · Contorno superior',[[359,647],[376,648],[371,716],[354,715]]],
+    ['Morgadal Grande · Edificio 16 · Contorno superior',[[284,173],[300,178],[264,290],[248,286]]],
+    ['Morgadal Grande · Edificio 18 · Contorno superior',[[331,196],[361,204],[323,313],[296,304]]],
+    ['Morgadal Grande · Edificio 20 · Contorno superior',[[108,165],[138,175],[119,216],[89,206]]],
+    ['Morgadal Grande · Edificio 24 · Contorno superior',[[36,266],[57,274],[45,293],[27,287]]],
     ['Morgadal Grande · Edificio 17 · Contorno superior',[[123,302],[208,332],[201,348],[117,318]]],
     ['Morgadal Grande · Edificio 19 · Contorno superior',[[204,139],[254,156],[249,170],[199,153]]],
     ['Morgadal Grande · Edificio 42 · Contorno superior',[[444,237],[525,307],[517,313],[437,246]]],
@@ -1237,7 +1241,7 @@ function buildTerritoryInventory(){
       region:true,approx:true,sector:'Morgadal Grande',source:reportPage?morgadalReport+'#page='+reportPage:morgadalPlan,
       note:'Contorno aproximado transferido de la figura 4. El plano conserva la distribución local; su encaje absoluto parte de la referencia geográfica publicada por Hernández Libreros y queda por confirmar.'});
   }
-  for(const number of [1,3,5,17,19,42,46,47,50]){
+  for(const number of [1,3,5,16,17,18,19,20,24,42,46,47,50]){
     const name='Morgadal Grande · Edificio '+number;
     add(name+' · Contorno superior',{areaOf:name,
       note:'Contorno interior visible en la figura 4 de Pascual Soto. Su encaje sobre el basamento es aproximado y su altura queda por comprobar.'});
