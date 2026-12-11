@@ -835,12 +835,13 @@ function buildTerritoryInventory(){
     coreShape(name,alignColumns(ring),true);
     add(name,{sector:'Conjunto de las Columnas',source:columnSurvey,note:'Contorno aproximado del relieve en el levantamiento de 2019. La curva de nivel orienta el trazo; faltan la planta de excavación para delimitar muros y el cuadro de claves de 2018 para asignar un identificador.'});
   }
-  add('E506',{areaOf:'Plataformas accesorias',catalogOnly:true,approx:true,kind:'closed',
+  const e506Sector=alignColumns([[325,475]])[0];
+  add('E506',{center:territoryFromCore(e506Sector),approx:true,kind:'closed',
     sector:'Conjunto de las Columnas',source:palatialStudy,
-    note:'El capítulo 7 sitúa el antiguo Edificio alfa (α) frente al Edificio 42. El levantamiento de 2019 carece de rótulos para las cinco plataformas del poniente. Se conserva la referencia al sector hasta confirmar qué huella corresponde a E506 en la planta de 2018.'});
+    note:'Antiguo Edificio alfa (α). El capítulo 7 lo ubica frente al Edificio 42. El punto orienta hacia el borde poniente de la plaza frente a ese edificio. La plataforma poniente central es una candidata por su posición en el levantamiento de 2019. Falta verificar la clave y el perímetro con una lámina rotulada de 2018.'});
   add('Edificio alfa (α)',{...records.get('E506'),aliasOf:'E506'});
   add('Plataformas accesorias',{center:territoryFromCore(alignColumns([[296,519]])[0]),
-    approx:true,source:palatialStudy,note:'Se documentan cinco basamentos en el borde poniente. Sus huellas se dedujeron del relieve; las cinco conservan rótulos provisionales hasta cotejar sus claves en el levantamiento de 2018.'});
+    approx:true,source:palatialStudy,note:'Cinco basamentos documentados en el borde poniente. Sus contornos son lecturas aproximadas del relieve de 2019. Se conserva el rótulo topográfico de cada huella mientras se comprueban las claves de 2018. E506 señala el sector frente al Edificio 42.'});
   add('Cuartos sepultados frente a las plataformas accesorias',{
     sector:'Conjunto de las Columnas',kind:'closed',source:palatialStudy,catalogOnly:true,areaOf:'Plataformas accesorias',
     note:'El capítulo 7 documenta cuartos frente a los basamentos del poniente, sepultados al elevarse la plaza. Falta un plano que permita situarlos y distinguirlos individualmente.'});
@@ -860,8 +861,10 @@ function buildTerritoryInventory(){
       'Basamento bajo el recinto sur, según la figura 110.',templePlan,true],
     ['Templo Norte del 41',[[426,272],[498,301],[481,344],[459,335],[455,345],[426,332],[432,322],[410,314]],
       'Contorno del recinto norte según el dibujo reconstructivo de la figura 110. Su planta oblicua se conserva en la maqueta; falta comprobar qué tramos de muro siguen en pie.',templePlan,false],
-    ['Templo Sur del 41',[[579,301],[637,301],[637,312],[584,312],[584,353],[701,353],[701,312],[647,312],[647,301],[705,301],[705,359],[579,359]],
+    ['Templo Sur del 41',[[578,300],[636,300],[636,312],[582,312],[582,353],[700,353],[700,312],[647,312],[647,300],[704,300],[704,357],[578,357]],
       'Trazo del recinto sur según la figura 110. La planta de excavación de la figura 125 distingue dos etapas y documenta el muro oriente y vestigios interiores en el área excavada.',southTempleExcavation,false],
+    ['Interior del Templo Sur del 41',[[582,312],[636,312],[636,300],[647,300],[647,312],[700,312],[700,353],[582,353]],
+      'Espacio interior con un vano hacia el pórtico de oriente, según el dibujo reconstructivo de la figura 110. La distribución de los restos excavados corresponde a la figura 125.',templePlan,true],
     ['Pórtico oriente del Templo Sur del 41',[[578,260],[705,260],[705,299],[578,299]],
       'El informe documenta un pórtico orientado al este, de unos 45 m², junto a un recinto de unos 12 × 4 m. La planta lo sitúa en la franja anterior del recinto; los bordes se estimaron ajustando esa superficie a la figura 110.',templePlan.replace('#page=190','#page=191'),true],
     ['Plataforma central del Edificio 41',[[516,289],[568,289],[557,301],[557,374],[528,374],[528,301]],
