@@ -1785,6 +1785,17 @@ function buildTerritoryInventory(){
   add('Juego de Pelota 17–27–26',{...arroyoCourt,aliasOf:arroyoCourt.name,
     source:ceramicCourtSource,note:'Nombre del conjunto intervenido en el estudio de tipología cerámica. La maqueta enfoca la cancha entre 17 y 27. El Edificio 26 figura en el conjunto; su equivalencia con TU43 se considera provisional.'});
 
+  const surfaceSurvey='https://doi.org/10.20891/clio.V34N2p57-76';
+  for(const [name,coordinates,note] of [
+    ['Grupo de muestreo I',[137400,83400],'Sector sureste del recorrido, según la tabla de localización.'],
+    ['Grupos de muestreo II–III',[136400,83900],'Referencia publicada en común para estos dos grupos del poniente.'],
+    ['Grupo de muestreo VI · Cerro Xculik',[137200,84000],'Sector oriental del muestreo en el área habitacional E del Cerro Xculik. El reconocimiento documentó terrazas y elevaciones asociadas a viviendas.']
+  ]){
+    add(name,{center:fromKrotserGrid(coordinates),kind:'closed',approx:true,
+      sector:'Reconocimiento de superficie de Jiménez Lara',source:surfaceSurvey,
+      note:note+' Referencia aproximada transferida de la cuadrícula histórica. Los límites del grupo y la ubicación de cada vivienda siguen pendientes.'});
+  }
+
   // Castillo Peña, fig. 1, crop from the 4× PDF rendering. Affine
   // registration against all seven vertices of the outer ring (RMS ~10 m).
   const estatePlan='https://todopatrimonio.com/pdf/MemoriaCongreso-Vol1.pdf#page=56';
