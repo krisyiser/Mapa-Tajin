@@ -1244,6 +1244,31 @@ function buildTerritoryInventory(){
   }
   add('Morgadal Grande · UH04/1',{kind:'house',
     note:'Unidad habitacional vinculada al sondeo EP6B en la Plataforma C-Sur. Se indica el sector de excavación de forma aproximada; el perímetro de la vivienda requiere comprobarse.'});
+  // Excavation diagrams at 1.3×. Align north arrows and measured
+  // scales to their parent structures using provisional center anchors.
+  for(const [label,parent,page,origin,scale,rings] of [
+    ['Edificio 20 · Retícula excavada','Edificio 20',48,[445,247],37,[
+      [[333,92],[407,92],[407,169],[445,169],[445,92],[520,92],[520,169],[556,169],[556,208],[520,208],[520,287],[556,287],[556,325],[482,325],[482,364],[407,364],[407,402],[333,402]],
+      [[258,92],[296,92],[296,131],[258,131]],[[146,169],[221,169],[221,209],[146,209]],
+      [[258,169],[296,169],[296,209],[258,209]],[[258,325],[296,325],[296,364],[258,364]],
+      [[556,247],[594,247],[594,364],[556,364]]
+    ]],
+    ['EP11 · Retícula del altar central','Altar de la Plaza Central',106,[521,273],89,[
+      [[476,94],[565,94],[565,273],[655,273],[655,451],[387,451],[387,183],[476,183]]
+    ]],
+    ['EP11B · Retícula del altar norte','Altar de la Plaza Norte',121,[400,376],94,[
+      [[119,182],[305,182],[305,136],[493,136],[493,276],[586,276],[586,369],[680,369],[680,650],[400,650],[400,556],[212,556],[212,463],[119,463]]
+    ]]
+  ]){
+    const areaOf='Morgadal Grande · '+parent;
+    const center=records.get(areaOf).center;
+    const polys=rings.map(ring=>ring.map(([x,y])=>[
+      center[0]+(x-origin[0])/scale,center[1]-(y-origin[1])/scale
+    ]));
+    add('Morgadal Grande · '+label,{center,polys,areaOf,underlay:true,region:true,approx:true,
+      kind:'closed',sector:'Morgadal Grande',source:morgadalReport+'#page='+page,
+      note:'Área excavada según la retícula métrica de la memoria. La posición respecto al basamento es aproximada y se ajustó al centro de la estructura.'});
+  }
   const morgadalNumberedPlan='https://tesiunamdocumentos.dgb.unam.mx/ptb2010/noviembre/0664544/0664544_A1.pdf#page=34';
   // Image 3 (1.4× rendering) and Figure 4 use different schematic outlines.
   // Tie each group to neighboring buildings common to both drawings.
