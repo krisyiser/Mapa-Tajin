@@ -998,6 +998,32 @@ function buildTerritoryInventory(){
       region:true,approx:true,sector:'Cerro Grande',source:cerroPlan,
       note:note+' Huella aproximada en planta según la figura 8. El alzado queda por verificar.'});
   }
+  // Full-page reading of fig. 8 at 110 dpi, registered by its grid to
+  // the 93 px / 25 m digitization above.
+  for(const [label,area,ring,underlay,note] of [
+    ['Borde occidental de la Plaza Central','Plaza Central',
+      [[298,412],[420,411],[429,418],[303,419],[300,459],[329,514],[323,522],[296,461]],true,
+      'Doble alineación que delimita el lado occidental de la Plaza Central. La lámina permite seguir su planta; falta confirmar su función constructiva.'],
+    ['Borde sur de la Plaza Poniente','Plaza Poniente',
+      [[378,561],[387,557],[399,639],[472,639],[488,575],[498,570],[480,649],[389,649]],true,
+      'Borde dibujado alrededor de la Plaza Poniente y del Edificio 12. El trazo une los segmentos visibles de la lámina.'],
+    ['14 · Contorno superior','14',[[407,670],[445,666],[448,680],[409,684]],false,
+      'Contorno superior del Edificio 14 en el eje hacia la Plaza Sur.'],
+    ['31 · Contorno superior','31',[[379,758],[394,756],[396,783],[380,786]],false,
+      'Contorno superior del basamento del costado occidental de la Plaza Sur.'],
+    ['35 · Contorno superior','35',[[506,728],[523,726],[535,877],[517,880]],false,
+      'Plataforma superior alargada que flanquea el lado oriental de la Plaza Sur.'],
+    ['34 · Contorno superior','34',[[416,898],[500,906],[498,918],[414,910]],false,
+      'Contorno superior del basamento al sur de la Plaza Sur.']
+  ]){
+    const points=ring.map(([x,y])=>fromCerro([x*1.08,y*1.08]));
+    const center=points.reduce(([easting,northing],[x,y])=>[
+      easting+x/points.length,northing+y/points.length
+    ],[0,0]);
+    add('Cerro Grande '+label,{kind:'closed',center,polys:[points],underlay,
+      areaOf:'Cerro Grande '+area,region:true,approx:true,sector:'Cerro Grande',source:cerroPlan,
+      note:note+' Planta aproximada; el alzado queda por verificar.'});
+  }
   // Fig. 8 places the two excavation symbols within Plaza Poniente.
   // EP3 is associated with Building 5 in the text, without a plotted cut.
   for(const [label,position,area,source,note] of [
