@@ -1392,6 +1392,26 @@ function buildTerritoryInventory(){
       sector:'Morgadal Grande',source:morgadalNumberedPlan,
       note:note+' El encaje es aproximado y el alzado sigue por verificar.'});
   }
+  // Register each stair to its own basement center. The two drawings
+  // depict the same buildings with slightly different outlines.
+  for(const [number,anchor,ring] of [
+    [1,[452,530],[[436,534],[470,538],[469,551],[435,547]]],
+    [3,[540,465],[[511,446],[524,446],[524,472],[511,472]]],
+    [9,[455,685],[[426,665],[486,663],[486,677],[426,679]]],
+    [18,[375,331],[[392,299],[405,304],[382,368],[370,362]]],
+    [19,[318,273],[[307,266],[337,277],[333,286],[303,275]]],
+    [20,[245,289],[[243,274],[260,279],[250,307],[233,302]]]
+  ]){
+    const parent='Morgadal Grande · Edificio '+number;
+    const [e,n]=records.get(parent).center;
+    const polygon=ring.map(([x,y])=>[e+(x-anchor[0])*.327,n-(y-anchor[1])*.327]);
+    const center=polygon.reduce(([east,north],[x,y])=>[
+      east+x/polygon.length,north+y/polygon.length
+    ],[0,0]);
+    add(parent+' · Escalinata',{center,polys:[polygon],areaOf:parent,approx:true,
+      region:true,kind:'closed',sector:'Morgadal Grande',source:morgadalNumberedPlan,
+      note:'Tramo con peldaños dibujado en la imagen 3. La proyección es aproximada y se ajustó a la huella del basamento. Altura, ancho real y número de peldaños por verificar.'});
+  }
   const eastPlatform=records.get('Plataforma Oriente');
   add('Morgadal Grande · Plataforma E Oriente',{...eastPlatform,aliasOf:'Plataforma Oriente',source:morgadalNumberedPlan,
     note:'Rótulo del nivel donde el plano sitúa los edificios 44 a 47. La huella general de Plataforma Oriente ya representaba este sector; el límite entre niveles sigue por confirmar.'});
