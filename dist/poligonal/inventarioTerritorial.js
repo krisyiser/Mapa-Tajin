@@ -1393,6 +1393,22 @@ function buildTerritoryInventory(){
     add(label,{center:fromKrotserGrid(coordinates),kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',
       source:krotserExcavation,note:note+' El marcador señala la excavación en la cuadrícula histórica. La extensión de los restos y su relación con las huellas vecinas quedan pendientes.'});
   }
+  // Remaining reference points from the 1969–1970 excavation table.
+  // Published north/east values are reordered for fromKrotserGrid.
+  for(const [code,east,north,areaOf] of [
+    ['E1',136392,83924],['EP1',136430,83904],
+    ['EP2',136535,83776,'Terraza habitacional · E2'],['EP3',136544,83789,'Terraza habitacional · E2'],
+    ['EP4',136535,83703],['EP6',136467,83667],['EP8',136664,83919],['EP9',136780,83922],
+    ['EP10',136697,83917],['EP11',136713,83906],['EP12',136728,83892],['EP13',136709,83859],
+    ['EP14',136590,82614],['EP14B',136600,82613],['EP15',136346,83639],
+    ['EP16',136757,81952,'Tajín Congregación'],['EP17',136763,81952,'Tajín Congregación'],
+    ['EP19',136727,81947,'Tajín Congregación']
+  ]){
+    add('Krotser · '+code,{center:fromKrotserGrid([east,north]),approx:true,kind:'closed',areaOf,
+      sector:'Exploraciones de Krotser de 1969–1970',source:krotserExcavation,
+      note:'Punto de excavación publicado en la tabla de la página 197. Ubicación aproximada al transferir la cuadrícula histórica. El perímetro y su relación con estructuras específicas siguen por comprobar.'});
+  }
+
   const building15Corner=fromKrotserGrid([136767,84003]);
   const [cornerE,cornerN]=building15Corner;
   add('Edificio 15 · Pavimento de lajas en E3',{center:building15Corner,
