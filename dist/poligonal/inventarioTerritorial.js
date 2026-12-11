@@ -2046,9 +2046,16 @@ function buildTerritoryInventory(){
     add('Corralillos · '+label,{areaOf,kind:'closed',sector:'Proyecto Arqueológico Coatzintla',source:corralillosStudy,
       note:note+' La ficha enfoca el sector de referencia hasta georreferenciar el plano.'});
   }
-  for(const name of ['El Naranjal','Edificio 4 de El Naranjal','Plataforma larga de El Naranjal']){
-    add(name,{areaOf:'Morgadal Grande',
-      note:records.get(name).note+'. La referencia regional enfoca Morgadal Grande. Falta un plano que ubique el asentamiento y sus edificios.'});
+  const naranjalStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
+  for(const [name,note] of [
+    ['El Naranjal','Pascual Soto sitúa el asentamiento arqueológico en la periferia inmediata de Morgadal Grande.'],
+    ['Plaza occidental de El Naranjal','La plaza mayor se abre al poniente. El Edificio 4 y la plataforma larga componen el lado sur.'],
+    ['Edificio 4 de El Naranjal','Basamento citado en el lado sur de la plaza occidental, junto a la plataforma larga.'],
+    ['Plataforma larga de El Naranjal','Basamento alargado con vestigios de varios cuartos. Pascual Soto interpreta que pudieron servir como almacenes.'],
+    ['Cuartos orientales de la plataforma larga de El Naranjal','Los dos primeros cuartos del extremo oriente conservaban evidencias de techumbres de madera con recubrimiento de barro.']
+  ]){
+    add(name,{areaOf:'Morgadal Grande',kind:'closed',sector:'El Naranjal',source:naranjalStudy,
+      note:note+' El mapa remite a Morgadal Grande como referencia regional. La planta y el emplazamiento de este elemento siguen por verificar.'});
   }
   return [...records.values()];
 }
