@@ -1448,7 +1448,8 @@ function buildTerritoryInventory(){
       [[517,650],[524,650],[524,656],[517,656]],
       [[512,660],[520,660],[520,666],[512,666]],
       [[486,665],[490,660],[496,664],[492,670]],
-      [[498,686],[506,686],[506,694],[498,694]]
+      [[498,686],[506,686],[506,694],[498,694]],
+      [[469,559],[480,559],[480,564],[469,564]]
     ]],
     ['Loma al oriente de la Gran Greca',[
       [[826,259],[837,240],[854,250],[841,272]],[[828,290],[843,268],[859,278],[844,301]],
@@ -1504,6 +1505,37 @@ function buildTerritoryInventory(){
         note:'Línea interior visible en la figura 3.4. El trazo aproxima el encaje sobre la huella. La clave, la altura y la función del cuerpo interior siguen pendientes.'});
     }
   }
+
+  // Western crop of fig. 3.4 at 4×, origin (440, 380).
+  for(const [sector,features] of [
+    ['Poniente, frente al núcleo central',[
+      [1,[[49,372],[99,379],[98,390],[49,383]]],
+      [2,[[33,427],[46,428],[43,457],[31,457]]],
+      [4,[[112,422],[124,422],[124,454],[113,454]]],
+      [5,[[152,488],[169,484],[177,540],[161,545]]],
+      [6,[[221,343],[232,345],[228,378],[217,378]]]
+    ]],
+    ['Suroeste del arroyo occidental',[
+      [3,[[180,710],[188,710],[188,736],[180,736]]],
+      [8,[[225,773],[235,774],[228,805],[219,805]]],
+      [10,[[268,838],[276,837],[276,865],[268,865]]],
+      [11,[[217,855],[228,854],[229,895],[217,895]]],
+      [12,[[220,939],[231,938],[234,974],[223,974]]],
+      [13,[[224,1024],[248,1024],[249,1033],[224,1033]]],
+      [20,[[123,721],[150,721],[150,729],[123,729]]]
+    ]]
+  ]){
+    for(const [number,ring] of features){
+      const parent=sector+' · Huella '+number;
+      const name=parent+' · Contorno interior';
+      coreShape(name,ring.map(([x,y])=>fromKrotserFigure([440+x/4,380+y/4])),true);
+      add(name,{areaOf:parent,sector,source:krotserFigure,
+        note:'Contorno interior interpretado a partir de la figura 3.4. La ubicación es aproximada; la altura y la función del rasgo siguen pendientes.'});
+    }
+  }
+  add('Suroeste del arroyo occidental · Huella 20',{
+    note:'Rasgo rectangular dibujado al poniente de la Huella 3 y al sur de las huellas 1 y 2. Rótulo y emplazamiento provisionales.'
+  });
 
   const southeastOutskirts='Sureste, más allá del Arroyo';
   const southeastNeighbor=southeastOutskirts+' · Huella 13';
