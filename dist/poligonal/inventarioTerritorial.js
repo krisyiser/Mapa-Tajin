@@ -519,6 +519,33 @@ function buildTerritoryInventory(){
   add('Co14 · Plataforma anterior',{areaOf:'Co14',sector:'Cerro del Oeste',kind:'closed',
     source:westPlan.replace('#page=127','#page=126'),
     note:'Subestructura de talud vertical documentada bajo los pisos de Co14. Los cortes comprueban una etapa anterior; falta delimitar la planta completa.'});
+  // The report ties EP1 to grid cell W21 (p. 128). Use the metre
+  // squares in the excavation sketch (p. 130) relative to that anchor.
+  const co14GridSource=westPlan.replace('#page=127','#page=130');
+  const co14GridOrigin=records.get('Co14 · Sondeo EP1').center;
+  const [co14West,co14East]=[[224,768],[396,805]].map(insetToHill).map(hillToCore).map(territoryFromCore);
+  const co14Axis=co14East.map((coordinate,i)=>coordinate-co14West[i]);
+  const co14AxisLength=Math.hypot(...co14Axis);
+  const co14GridPoint=([east,south])=>[
+    co14GridOrigin[0]+(east*co14Axis[0]+south*co14Axis[1])/co14AxisLength,
+    co14GridOrigin[1]+(east*co14Axis[1]-south*co14Axis[0])/co14AxisLength
+  ];
+  const co14GridRows='JKLMNÑO PQRSTUVW'.replace(' ','');
+  for(const [label,cells] of [
+    ['Sondeo EP1',['W21']],
+    ['Cala occidental',['J15','K15','L15','L16','L17','L18','L19']],
+    ['Cala del núcleo',['K21','L21','M21','N20','N21','N22','N23','N24','Ñ20','Ñ21','Ñ22','Ñ23','O20','O23','P21','P23','Q21','Q23','R21','R22','R23','R24']],
+    ['Cala nororiental',['J24','K24']]
+  ]){
+    const polygons=cells.map(cell=>rect(Number(cell.slice(1))-21,
+      co14GridRows.indexOf(cell[0])-co14GridRows.indexOf('W'),1,1).map(co14GridPoint));
+    const corners=polygons.flat();
+    const center=corners.reduce(([e,n],[x,y])=>[e+x/corners.length,n+y/corners.length],[0,0]);
+    add('Co14 · '+label,{center,polys:polygons,areaOf:'Co14',approx:true,kind:'closed',sector:'Cerro del Oeste',
+      source:co14GridSource,note:'Unidades de excavación de un metro por lado según la retícula publicada. La posición y orientación absolutas se aproximaron desde W21 (EP1) y el eje de Co14.'});
+  }
+  add('Co14 · Plataforma anterior',{areaOf:'Co14 · Cala del núcleo',
+    note:'Subestructura de talud vertical registrada bajo los pisos de Co14. La retícula ubica el sector excavado; el perímetro de la plataforma anterior sigue por delimitar.'});
   const westHillGroups=[
     ['Inmediaciones de la Gran Plataforma',[
       [[591,841],[599,845],[592,868],[584,865]],
