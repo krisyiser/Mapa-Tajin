@@ -1229,6 +1229,14 @@ function buildTerritoryInventory(){
     ['Morgadal Grande · Edificio 24 · Contorno superior',[[36,266],[57,274],[45,293],[27,287]]],
     ['Morgadal Grande · Edificio 17 · Contorno superior',[[123,302],[208,332],[201,348],[117,318]]],
     ['Morgadal Grande · Edificio 19 · Contorno superior',[[204,139],[254,156],[249,170],[199,153]]],
+    ['Morgadal Grande · Edificio 27 · Contorno superior',[[639,751],[650,755],[645,766],[634,762]]],
+    ['Morgadal Grande · Edificio 37 · Contorno superior',[[639,698],[645,698],[646,718],[640,717]]],
+    ['Morgadal Grande · Edificio 38 · Contorno superior',[[664,706],[678,706],[680,719],[665,720]]],
+    ['Morgadal Grande · Edificio 39 · Contorno superior',[[706,734],[717,725],[725,735],[713,745]]],
+    ['Morgadal Grande · Edificio 40 · Contorno superior',[[734,748],[741,746],[753,790],[746,793]]],
+    ['Morgadal Grande · Edificio 44 · Contorno superior',[[1003,716],[1111,734],[1108,744],[1000,728]]],
+    ['Morgadal Grande · Edificio 45 · Contorno superior',[[1104,764],[1114,768],[1101,841],[1091,839]]],
+    ['Morgadal Grande · Edificio 48 · Contorno superior',[[741,820],[751,820],[750,855],[738,855]]],
     ['Morgadal Grande · Edificio 42 · Contorno superior',[[444,237],[525,307],[517,313],[437,246]]],
     ['Morgadal Grande · Edificio 46 · Contorno superior',[[1045,865],[1092,876],[1089,890],[1042,880]]],
     ['Morgadal Grande · Edificio 47 · Contorno superior',[[1036,764],[1046,765],[1042,791],[1032,789]]],
@@ -1241,7 +1249,7 @@ function buildTerritoryInventory(){
       region:true,approx:true,sector:'Morgadal Grande',source:reportPage?morgadalReport+'#page='+reportPage:morgadalPlan,
       note:'Contorno aproximado transferido de la figura 4. El plano conserva la distribución local; su encaje absoluto parte de la referencia geográfica publicada por Hernández Libreros y queda por confirmar.'});
   }
-  for(const number of [1,3,5,16,17,18,19,20,24,42,46,47,50]){
+  for(const number of [1,3,5,16,17,18,19,20,24,27,37,38,39,40,42,44,45,46,47,48,50]){
     const name='Morgadal Grande · Edificio '+number;
     add(name+' · Contorno superior',{areaOf:name,
       note:'Contorno interior visible en la figura 4 de Pascual Soto. Su encaje sobre el basamento es aproximado y su altura queda por comprobar.'});
