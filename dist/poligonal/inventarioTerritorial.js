@@ -2046,6 +2046,31 @@ function buildTerritoryInventory(){
     add('Corralillos · '+label,{areaOf,kind:'closed',sector:'Proyecto Arqueológico Coatzintla',source:corralillosStudy,
       note:note+' La ficha enfoca el sector de referencia hasta georreferenciar el plano.'});
   }
+  // Table 2 and figs. 25–28 document the relative arrangement. Keep
+  // these entries searchable until the individual plans can be registered.
+  for(const [label,group,note] of [
+    ['Plaza A','B','La delimitan los edificios 11, 12, 18 y 19. El altar 21 está frente al 11.'],
+    ['Plaza B','B','Sobre la Plataforma 2, con los edificios 14–17 y 23–25. Contiene los altares 26 y 27.'],
+    ['Plaza C','B','Sobre la Plataforma 3, entre 25 y 30–33. El adoratorio 34 ocupa el espacio central.'],
+    ['Plaza D','B','Sobre la Plataforma 4, delimitada por los edificios 41–45.'],
+    ['Plaza E','C','Sobre la Plataforma 5, entre 52 y 54–57. Un muro de terraza la limita al oeste.'],
+    ['Plaza F','C','Sobre la Plataforma 5, entre 49, 50, 52, 57 y 58. La Plataforma 6 la limita al sur.'],
+    ['Plaza G','D','Plaza del sector habitacional, delimitada al sur por terrazas escalonadas.'],
+    ['Plaza H','E','Sobre la Plataforma 8, entre los edificios 79, 80 y 81.'],
+    ['Plaza I','E','Sobre la Plataforma 7, entre 75, 76 y 78. Contiene el adoratorio 77.'],
+    ['Plataforma 1','A','El Edificio 2 ocupa la parte central de la cima.'],
+    ['Plataforma 2','B','Sostiene la Plaza B.'],
+    ['Plataforma 3','B','Sostiene la Plaza C.'],
+    ['Plataforma 4','B','Sostiene la Plaza D.'],
+    ['Plataforma 5','C','Sostiene las plazas E y F.'],
+    ['Plataforma 6','C','Delimita al sur la Plaza F.'],
+    ['Plataforma 7','E','Sostiene la Plaza I y la cancha entre 76 y 78.'],
+    ['Plataforma 8','E','Sostiene la Plaza H.']
+  ]){
+    add('Corralillos · '+label,{areaOf:group==='E'?'Conjunto E':'Corralillos',
+      sector:'Corralillos · Conjunto '+group,kind:'closed',source:corralillosStudy,
+      note:note+' Distribución documentada en la tabla 2 y las figuras 25–28. Su huella individual queda por georreferenciar.'});
+  }
   const naranjalStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
   for(const [name,note] of [
     ['El Naranjal','Pascual Soto sitúa el asentamiento arqueológico en la periferia inmediata de Morgadal Grande.'],
