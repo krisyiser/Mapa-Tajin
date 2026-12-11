@@ -1422,9 +1422,6 @@ function buildTerritoryInventory(){
     const name='Morgadal Grande · '+label;
     add('Morgadal Grande · '+code,{...records.get(name),aliasOf:name});
   }
-  add('Templo Azul',{areaOf:'Plataforma C-Sur',kind:'closed',sector:'Morgadal Grande',
-    source:morgadalReport+'#page=66',
-    note:'Etapa de construcción asociada al estrato II en la excavación. La ficha remite a la Plataforma C-Sur mientras se verifica la extensión de esta fase.'});
   const morgadalCourts=[
     ['Juego de Pelota 1',[[350,493],[359,494],[351,566],[341,566]],'Corredor aproximado entre los edificios 1 y 2.'],
     ['Juego de Pelota 2',[[564,678],[585,682],[567,748],[552,743]],'Corredor aproximado entre los edificios 6 y 8, al sur del 7.'],
@@ -1436,9 +1433,18 @@ function buildTerritoryInventory(){
       kind:'closed',approx:true,sector:'Morgadal Grande',source:librerosStudy,
       note:note+' Ajuste a la figura 4 de Pascual Soto; sus límites completos requieren verificación.'});
   }
-  for(const [name,page] of [['Casa Roja',66],['Templo Negro',68],['Templo Rojo',67]]){
-    add(name,{...records.get('Plataforma C-Sur'),aliasOf:'Plataforma C-Sur',source:morgadalReport+'#page='+page,
-      note:'Etapa de la Plataforma C-Sur documentada en la excavación. El mapa enfoca la terraza aproximada que la contiene.'});
+  // EP6B records phases in section. Each entry links to the excavated
+  // area while the boundaries of the successive buildings remain open.
+  for(const [name,page,kind,note] of [
+    ['Templo Azul',66,'closed','Fase asociada al estrato II. La memoria relaciona la última reforma de UH04/1 con una ocupación doméstica posterior.'],
+    ['Templo Rojo',67,'closed','Fase asociada al estrato III. Se documentaron restos de un cuarto con muros de bajareque, enlucido rojo y un firme de piedra.'],
+    ['Templo Negro',68,'closed','Fase asociada al estrato V. Se reconoció por fragmentos de estuco negro y mortero de cal en el derrumbe.'],
+    ['Casa Roja',68,'house','Vivienda documentada por el derrumbe del estrato VI y la superficie de ocupación junto al estrato VII.'],
+    ['Morgadal Grande · Aposento temprano de EP6B',65,'house','Aposento excavado parcialmente a más de dos metros de profundidad, con acceso oriental, piso de tierra compactada y una hilada de arenisca. Su asignación a la fase Arroyo Grande es provisional.']
+  ]){
+    add(name,{areaOf:ep6b,kind,sector:'Morgadal Grande · Plataforma C-Sur Poniente',
+      source:morgadalReport+'#page='+page,
+      note:note+' La ficha enlaza al sector excavado. El emplazamiento individual y el perímetro de esta fase siguen pendientes.'});
   }
   const lidarStudy='https://www.academia.edu/7830900/Conferencia_Identificaci%C3%B3n_y_An%C3%A1lisis_de_las_Unidades_Habitacionales_de_%C3%89lite_de_El_Taj%C3%ADn_Ver_a_trav%C3%A9s_de_LiDAR_y_el_SIG';
   // Direction and distance in the 2014 summaries give references for
