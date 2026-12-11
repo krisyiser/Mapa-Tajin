@@ -998,6 +998,20 @@ function buildTerritoryInventory(){
       region:true,approx:true,sector:'Cerro Grande',source:cerroPlan,
       note:note+' Huella aproximada en planta según la figura 8. El alzado queda por verificar.'});
   }
+  // Fig. 8 places the two excavation symbols within Plaza Poniente.
+  // EP3 is associated with Building 5 in the text, without a plotted cut.
+  for(const [label,position,area,source,note] of [
+    ['EP1/EE2',[451.6,620.3],'Plaza Poniente',cerroPlan,
+      'Sector de excavación rotulado junto al Edificio 13. La figura 9 de Pascual Soto muestra la excavación y el texto registra superficies de ocupación de las fases Tecolutla y Cacahuatal.'],
+    ['EE1',[511.4,615.1],'Plaza Poniente',cerroPlan,
+      'Sector de excavación marcado junto al Edificio 11 en la figura 8.'],
+    ['EP3',[372,568],'5',librerosStudy,
+      'Excavación de prueba asociada al Edificio 5. El punto corresponde al centro del basamento como referencia del sector; la posición de la cala dentro del edificio sigue pendiente.']
+  ]){
+    add('Cerro Grande '+label,{center:fromCerro(position),kind:'closed',region:true,approx:true,
+      sector:'Cerro Grande',areaOf:'Cerro Grande '+area,source,
+      note:note+' Localización aproximada. El perímetro de la excavación queda por verificar.'});
+  }
   add('Cerro Grande 32',{note:'Rasgo de planta redondeada en la figura 8. Posición absoluta y función por confirmar.'});
   for(const [label,note] of [
     ['5','Edificio excavado mediante EP3. La huella sigue el basamento al sur del 15 que lleva la clave 5 en la figura 8.'],
