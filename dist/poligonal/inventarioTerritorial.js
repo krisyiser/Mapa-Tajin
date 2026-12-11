@@ -1785,6 +1785,23 @@ function buildTerritoryInventory(){
   add('Juego de Pelota 17–27–26',{...arroyoCourt,aliasOf:arroyoCourt.name,
     source:ceramicCourtSource,note:'Nombre del conjunto intervenido en el estudio de tipología cerámica. La maqueta enfoca la cancha entre 17 y 27. El Edificio 26 figura en el conjunto; su equivalencia con TU43 se considera provisional.'});
 
+  // Castillo Peña, fig. 1, crop from the 4× PDF rendering. Affine
+  // registration against all seven vertices of the outer ring (RMS ~10 m).
+  const estatePlan='https://dialnet.unirioja.es/descarga/libro/696505/1.pdf#page=56';
+  const fromEstatePlan=([x,y])=>[667438.804+3.010864*x+.0135*y,2263700.56-.000103*x-4.224918*y];
+  for(const [label,point] of [
+    ['Extremo noroccidental',[106,189]],
+    ['Norte central',[543,120]],
+    ['Noreste',[1051,235]],
+    ['Oriente central',[973,489]],
+    ['Sureste',[954,667]],
+    ['Extremo sureste',[1081,1004]]
+  ]){
+    add('Plano de predios · '+label,{center:fromEstatePlan(point),kind:'closed',
+      approx:true,region:true,sector:'Referencias del plano de predios',source:estatePlan,
+      note:'Sector señalado en rojo en la figura 1 de Castillo Peña. La ubicación es aproximada tras ajustar los siete vértices exteriores. La reproducción carece del detalle necesario para confirmar la identificación, extensión o número de estructuras.'});
+  }
+
   const uvPlans='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf';
   const serafinSource='https://www.revistas.inah.gob.mx/index.php/arqueologia/article/download/12538/13663#page=1';
   add('Serafín',{center:[673787.4,2255027.7],region:true,approx:true,kind:'closed',sector:'Serafín',
