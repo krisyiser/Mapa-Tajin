@@ -1376,6 +1376,22 @@ function buildTerritoryInventory(){
         note:'Terraza rotulada en la imagen 3. Extensión interpretada en planta y encaje aproximado tomando como referencia los edificios vecinos. Desnivel sin verificar.'});
     }
   }
+  // Additional traces from the 115 dpi reading of image 3, converted
+  // to the coordinates of the southern control used above.
+  for(const [label,ring,[sx,sy],[tx,ty],underlay,note] of [
+    ['Edificio 32 (candidato)',[[454,798],[466,793],[481,829],[469,836],[459,816]],
+      [380,641],[404,857],false,'Vestigio junto al rótulo 32 al poniente del Edificio 33. La clave es provisional porque el número aparece al margen del contorno.'],
+    ['Plataforma E-Sur · Borde visible',[[475,933],[487,935],[490,908],[506,898],[505,908],[497,915],[491,960],[480,957]],
+      [380,641],[404,857],true,'Segmento del escalón exterior de D-Sur que la lámina rotula E Sur. El borde se interrumpe hacia el sur.'],
+    ['Plataforma D Oriente · Borde inferior',[[683,922],[710,912],[726,901],[724,919],[687,936]],
+      [582,600],[722,911],true,'Segmento del escalón al sur de la Plataforma C Oriente, junto al rótulo D Oriente.']
+  ]){
+    const polygon=ring.map(([x,y])=>fromMorgadal([tx+(x*.875-sx)*1.73,ty+(y*.875-sy)*1.73]));
+    const center=polygon.reduce(([e,n],[x,y])=>[e+x/polygon.length,n+y/polygon.length],[0,0]);
+    add('Morgadal Grande · '+label,{center,polys:[polygon],underlay,region:true,kind:'closed',approx:true,
+      sector:'Morgadal Grande',source:morgadalNumberedPlan,
+      note:note+' El encaje es aproximado y el alzado sigue por verificar.'});
+  }
   const eastPlatform=records.get('Plataforma Oriente');
   add('Morgadal Grande · Plataforma E Oriente',{...eastPlatform,aliasOf:'Plataforma Oriente',source:morgadalNumberedPlan,
     note:'Rótulo del nivel donde el plano sitúa los edificios 44 a 47. La huella general de Plataforma Oriente ya representaba este sector; el límite entre niveles sigue por confirmar.'});
