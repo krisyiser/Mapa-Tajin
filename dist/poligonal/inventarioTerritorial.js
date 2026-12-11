@@ -1128,6 +1128,25 @@ function buildTerritoryInventory(){
       sector:'Cerro Grande',areaOf:'Cerro Grande '+area,source,
       note:note+' Localización aproximada. El perímetro de la excavación queda por verificar.'});
   }
+  const cerroAltar='Cerro Grande Altar de la Plaza Central';
+  const cerroAltarReport='https://www.ebooks.esteticas.unam.mx/files/original/fa4ef79da1eaa68e90fdcbdddefd7342.pdf#page=37';
+  const [altarEast,altarNorth]=records.get(cerroAltar).center;
+  // F7–F8 plant at 90 dpi: 250 px / m, north up.
+  for(const [label,ring,underlay,note] of [
+    ['EP4 · Unidades F7–F8',[[151,377],[651,377],[651,628],[151,628]],true,
+      'Dos unidades contiguas de un metro por lado dibujadas en la planta de la excavación EP4.'],
+    ['EP4 · Alineación parcial de piedra',[[314,445],[366,426],[405,421],[446,412],[516,407],[632,382],[635,415],[565,434],[509,447],[435,450],[358,462],[315,471]],false,
+      'Conjunto discontinuo de piedras dibujadas en la planta F7–F8. Se representa su extensión observada de forma esquemática.'],
+    ['EP4 · Tramo de estuco',[[507,410],[527,398],[561,393],[585,392],[569,404],[542,411],[520,418]],false,
+      'Uno de los fragmentos de estuco rayados y rotulados en el borde norte de F8.']
+  ]){
+    const polygon=ring.map(([x,y])=>[altarEast+(x-401)/250,altarNorth-(y-502)/250]);
+    const center=polygon.reduce(([e,n],[x,y])=>[e+x/polygon.length,n+y/polygon.length],[0,0]);
+    add('Cerro Grande '+label,{center,polys:[polygon],underlay,areaOf:cerroAltar,
+      region:true,approx:true,kind:'closed',sector:'Cerro Grande',source:cerroAltarReport,
+      note:note+' Encaje aproximado dentro del altar; falta un control común con la planta general.'});
+  }
+
   add('Cerro Grande 32',{note:'Rasgo de planta redondeada en la figura 8. Posición absoluta y función por confirmar.'});
   for(const [label,note] of [
     ['5','Edificio excavado mediante EP3. La huella sigue el basamento al sur del 15 que lleva la clave 5 en la figura 8.'],
