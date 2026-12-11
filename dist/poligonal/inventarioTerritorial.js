@@ -1673,6 +1673,26 @@ function buildTerritoryInventory(){
     add('San Lorenzo · Edificio '+number,{rise:number===1?8:4,source:librerosStudy,
       note:detail+' Altura representada con un volumen esquemático. Huella de la figura 10 y encaje geográfico aproximados.'});
   }
+  // Solid inner lines on the figure 10 crop; leave the dotted end of
+  // Building 3 outside the upper contour.
+  const sanLorenzoSummits=[
+    [1,[[240,98],[261,93],[269,133],[246,139]]],
+    [2,[[170,189],[230,176],[234,190],[174,203]]],
+    [3,[[137,225],[148,223],[161,282],[150,284]]],
+    [4,[[219,383],[322,361],[326,382],[223,404]]],
+    [5,[[345,161],[361,159],[371,304],[348,308],[341,253],[349,250]]],
+    [6,[[293,163],[329,161],[330,179],[294,181]]],
+    [7,[[374,174],[393,172],[398,225],[379,228]]],
+    [8,[[454,169],[463,168],[467,224],[458,226]]]
+  ];
+  traceUV('San Lorenzo',29,[568,1360],25/66,sanLorenzoSummits.map(([number,ring])=>[
+    'Edificio '+number+' · Contorno superior',ring.map(([x,y])=>[x+319,y+1090])
+  ]));
+  for(const [number] of sanLorenzoSummits){
+    const name='San Lorenzo · Edificio '+number;
+    add(name+' · Contorno superior',{areaOf:name,surfaceRise:records.get(name).rise,
+      note:'Contorno interior de línea continua en la figura 10. Encaje aproximado sobre el volumen del basamento. La cota propia de este contorno queda por comprobar.'});
+  }
   // Published site reference, Hernández Libreros p. 229.
   add('Tlahuanapa',{center:[671165.1,2259183.8],source:librerosStudy,
     note:'También denominado Tlahuanapa B. El punto se basa en la referencia publicada; el encaje de la figura 11 es aproximado.'});
