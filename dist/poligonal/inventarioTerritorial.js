@@ -1857,6 +1857,11 @@ function buildTerritoryInventory(){
   add('Tajín Congregación',{center:[669331,2259965.1],source:librerosStudy,
     note:'También citado como Tajín Comunidad. Se emplea la referencia publicada en la p. 137. La transferencia de la figura 9 queda pendiente de controles de campo.'});
   add('Tajín Comunidad',{...records.get('Tajín Congregación'),aliasOf:'Tajín Congregación'});
+  add('Vestigios históricos en el sector de Takilhsukut',{
+    center:[669688.4,2259961.4],region:true,approx:true,kind:'closed',areaOf:'Tajín Congregación',
+    sector:'Tajín Congregación',source:surfacePlan.replace('#page=15','#page=14'),
+    note:'Jiménez Lara describe 13 estructuras en el reconocimiento histórico y atribuye la pérdida de vestigios a la construcción del parque Takilhsukut. El punto corresponde al parque como referencia. La correspondencia con los edificios numerados en el plano de Tajín Congregación sigue pendiente de cotejar.'
+  });
   traceUV('Tajín Congregación',28,[837,1027],50/106,[
     [1,[[766,1095],[976,1093],[979,1136],[766,1138]]],
     [2,[[981,1047],[1017,1053],[1011,1088],[974,1083]]],
