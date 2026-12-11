@@ -1147,6 +1147,20 @@ function buildTerritoryInventory(){
       note:note+' Encaje aproximado dentro del altar; falta un control común con la planta general.'});
   }
 
+  const ep3Center=records.get('Cerro Grande EP3').center;
+  const ep3Cells=[[-1,-1],[0,0],[1,0],[-1,1],[0,1],[1,1]];
+  const ep3Report=cerroAltarReport.replace('#page=37','#page=30');
+  add('Cerro Grande EP3',{source:ep3Report,
+    polys:ep3Cells.map(([x,y])=>rect(ep3Center[0]+x,ep3Center[1]-y,1,1)),
+    note:'Excavación en el aposento superior del Edificio 5. La planta distingue seis unidades de un metro por lado, de A4 a C2. La retícula se ancló provisionalmente al centro del basamento; su giro y ubicación exacta siguen pendientes.'});
+  add('Cerro Grande 5 · Aposento superior',{center:ep3Center,kind:'closed',region:true,approx:true,
+    areaOf:'Cerro Grande EP3',sector:'Cerro Grande',source:cerroAltarReport.replace('#page=37','#page=27'),
+    note:'Aposento excavado del Edificio 5, con exterior pintado de rojo. Se registraron por lo menos tres fases de ocupación. El marcador indica el sector de EP3; el perímetro del aposento sigue pendiente.'});
+  add('Cerro Grande EP4 · Unidad G8',{center:[altarEast-.5,altarNorth-1],
+    polys:[rect(altarEast-.5,altarNorth-1,1,1)],underlay:true,areaOf:cerroAltar,
+    region:true,approx:true,kind:'closed',sector:'Cerro Grande',source:cerroAltarReport.replace('#page=37','#page=39'),
+    note:'Unidad de un metro por lado situada al sur de F7 en el esquema de EP4. Encaje aproximado dentro del altar.'});
+
   add('Cerro Grande 32',{note:'Rasgo de planta redondeada en la figura 8. Posición absoluta y función por confirmar.'});
   for(const [label,note] of [
     ['5','Edificio excavado mediante EP3. La huella sigue el basamento al sur del 15 que lleva la clave 5 en la figura 8.'],
