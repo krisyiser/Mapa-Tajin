@@ -1283,14 +1283,21 @@ function buildTerritoryInventory(){
     ]]
   ]){
     const areaOf='Morgadal Grande · '+parent;
-    const center=records.get(areaOf).center;
+    const center=page===48?fromMorgadal([150,207]):records.get(areaOf).center;
     const polys=rings.map(ring=>ring.map(([x,y])=>[
       center[0]+(x-origin[0])/scale,center[1]-(y-origin[1])/scale
     ]));
     add('Morgadal Grande · '+label,{center,polys,areaOf,underlay:true,region:true,approx:true,
       kind:'closed',sector:'Morgadal Grande',source:morgadalReport+'#page='+page,
-      note:'Área excavada según la retícula métrica de la memoria. La posición respecto al basamento es aproximada y se ajustó al centro de la estructura.'});
+      note:'Área excavada según la retícula métrica de la memoria. '+(page===48?
+        'La posición aproximada se ajustó al rótulo EP4 de la figura 4, frente al Edificio 20.':
+        'La posición respecto al basamento es aproximada y se ajustó al centro de la estructura.')});
   }
+  const morgadalEP4='Morgadal Grande · Edificio 20 · Retícula excavada';
+  add('Morgadal Grande · EP4',{...records.get(morgadalEP4),aliasOf:morgadalEP4});
+  add('Morgadal Grande · Subestructura 20',{areaOf:morgadalEP4,kind:'closed',
+    sector:'Morgadal Grande · Plataforma Norte',source:morgadalReport+'#page=49',
+    note:'Subestructura de arenisca registrada en el estrato VI de EP4, bajo los rellenos de nivelación. El dibujo documenta las secciones expuestas. La ficha centra la vista en la retícula aproximada donde se excavó; su perímetro sigue pendiente.'});
   const morgadalNumberedPlan='https://tesiunamdocumentos.dgb.unam.mx/ptb2010/noviembre/0664544/0664544_A1.pdf#page=34';
   // Image 3 (1.4× rendering) and Figure 4 use different schematic outlines.
   // Tie each group to neighboring buildings common to both drawings.
