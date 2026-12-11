@@ -1375,6 +1375,31 @@ function buildTerritoryInventory(){
       sector:'Morgadal Grande',source:morgadalReport+'#page=84',
       note:note+' Se representa el área dibujada, con encaje aproximado respecto al edificio y sin asignar alzado.'});
   }
+  // Trace discrete concentrations within the two locally registered
+  // excavation areas on the p. 84 plan.
+  for(const [label,parent,origin,target,ring] of [
+    ['EP9B · Alineación norte de mampostería','Pavimento excavado del Edificio 10',[385,277],[428,852],
+      [[372,106],[439,106],[441,141],[408,146],[405,255],[383,271],[343,259],[346,223],[370,181]]],
+    ['EP9B · Alineación central de mampostería','Pavimento excavado del Edificio 10',[385,277],[428,852],
+      [[371,292],[404,273],[441,269],[442,328],[425,358],[411,373],[406,417],[371,424]]],
+    ['EE10 · Alineación poniente de piedra','Sector excavado del Edificio 14',[544,546],[511,868],
+      [[414,439],[455,437],[478,471],[463,519],[449,566],[454,605],[429,627],[406,598],[408,518]]]
+  ]){
+    const parentName='Morgadal Grande · '+parent;
+    const polygon=ring.map(([x,y])=>fromMorgadal([
+      target[0]+(x-origin[0])/(37*.216),target[1]+(y-origin[1])/(37*.216)
+    ]));
+    const center=polygon.reduce(([e,n],[x,y])=>[e+x/polygon.length,n+y/polygon.length],[0,0]);
+    add('Morgadal Grande · '+label,{center,polys:[polygon],areaOf:parentName,approx:true,
+      region:true,kind:'closed',sector:'Morgadal Grande',source:morgadalReport+'#page=84',
+      note:'Agrupación de piedras delimitada de forma esquemática a partir de la planta de excavación. Su encaje es aproximado. La continuidad, la fase y la altura del vestigio siguen por verificar.'});
+  }
+  for(const [code,label] of [
+    ['EP9B','Pavimento excavado del Edificio 10'],['EE10','Sector excavado del Edificio 14']
+  ]){
+    const name='Morgadal Grande · '+label;
+    add('Morgadal Grande · '+code,{...records.get(name),aliasOf:name});
+  }
   add('Templo Azul',{areaOf:'Plataforma C-Sur',kind:'closed',sector:'Morgadal Grande',
     source:morgadalReport+'#page=66',
     note:'Etapa de construcción asociada al estrato II en la excavación. La ficha remite a la Plataforma C-Sur mientras se verifica la extensión de esta fase.'});
