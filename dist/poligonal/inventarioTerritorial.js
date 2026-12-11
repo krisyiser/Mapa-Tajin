@@ -1771,6 +1771,26 @@ function buildTerritoryInventory(){
   traceUV('Serafín',35,[900,1120],100/105,serafinFeatures.map(([label,ring,underlay])=>[
     label,ring.map(([x,y])=>[675+x/2,800+y/2]),underlay
   ]));
+  // Inner contours visible in the same crop used for the basements.
+  const serafinSummits=[
+    [2,[[231,664],[259,662],[265,732],[237,736]]],
+    [3,[[223,578],[251,575],[253,589],[225,591]]],
+    [10,[[435,574],[446,574],[441,652],[430,650]]],
+    [18,[[288,319],[334,349],[330,354],[284,324]]],
+    [19,[[506,771],[609,835],[603,848],[499,783]]],
+    [22,[[644,514],[727,544],[720,558],[637,528]]],
+    [24,[[1176,70],[1186,70],[1185,109],[1175,109]]],
+    [27,[[1294,182],[1330,182],[1330,193],[1294,193]]],
+    [28,[[1217,209],[1234,226],[1230,230],[1213,213]]]
+  ];
+  traceUV('Serafín',35,[900,1120],100/105,serafinSummits.map(([number,ring])=>[
+    'Edificio '+number+' · Contorno superior',ring.map(([x,y])=>[675+x/2,800+y/2])
+  ]));
+  for(const [number] of serafinSummits){
+    const name='Serafín · Edificio '+number;
+    add(name+' · Contorno superior',{areaOf:name,
+      note:'Contorno interior visible en la figura 13 de Jiménez Lara. Trazado y emplazamiento aproximados. La altura del cuerpo superior sigue por verificar.'});
+  }
   traceUV('Serafín',35,[900,1120],100/105,[
     ['Área habitacional norte',[[524,1029],[574,1025],[623,1042],[612,1113],[637,1170],[673,1224],[635,1279],[603,1303],[571,1248],[541,1173],[525,1106]],true],
     ['Área habitacional principal',[[665,1016],[695,976],[742,961],[788,995],[805,1058],[786,1111],[803,1195],[815,1259],[780,1286],[733,1254],[674,1228],[628,1166],[610,1095],[621,1043]],true],
