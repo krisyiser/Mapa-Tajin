@@ -145,6 +145,10 @@ function buildTerritoryInventory(){
   for(const [name,ring,note,areaOf] of [
     ['Edificio L · Contorno superior',[[417,865],[435,878],[426,889],[407,878]],
       'La planta distingue un contorno superior retraído respecto al perímetro exterior de L.','Edificio L'],
+    ['Edificio V · Contorno superior',[[211,824],[236,835],[232,845],[206,834]],
+      'Contorno de la superficie superior del Edificio V, retraído respecto a los bordes de la base.','Edificio V'],
+    ['Edificio R · Contorno superior',[[451,988],[466,998],[461,1005],[447,995]],
+      'Línea interior del basamento R, en el extremo de la plataforma común con M, N, O y P.','Edificio R'],
     ['Edificio H · Contorno superior',[[777,1257],[799,1272],[785,1296],[762,1282]],
       'Contorno cuadrangular interior del basamento H, con un retiro visible en las cuatro caras.','Edificio H'],
     ['Edificio F · Contorno superior',[[635,1052],[702,1096],[685,1126],[620,1083]],
