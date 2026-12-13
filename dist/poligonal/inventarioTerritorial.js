@@ -598,7 +598,8 @@ function buildTerritoryInventory(){
     ['Basamento 3 de la plataforma de la cresta norte',[[516,418],[530,418],[530,476],[516,476]]],
     ['Basamento 4 de la plataforma de la cresta norte',[[559,416],[570,412],[583,463],[570,467]]],
     ['Basamento 5 de la plataforma de la cresta norte',[[529,490],[585,485],[586,499],[530,503]]],
-    ['Basamento 6 de la plataforma de la cresta norte',[[616,512],[640,513],[640,528],[616,528]]]
+    ['Basamento 6 de la plataforma de la cresta norte',[[616,512],[640,513],[640,528],[616,528]]],
+    ['Franja escalonada al sur de la plataforma de la cresta norte',[[511,530],[537,526],[598,523],[602,541],[541,545],[507,553]]]
   ];
   for(const [label,ring,underlay] of northHillTraces){
     const name='Cerro del Oeste · '+label;
@@ -612,6 +613,7 @@ function buildTerritoryInventory(){
     [2,[[537,394],[555,400],[551,410],[534,405]]],
     [3,[[519,425],[525,425],[525,470],[519,470]]],
     [4,[[562,421],[567,419],[578,458],[573,460]]],
+    [5,[[533,494],[582,489],[582,495],[533,499]]],
     [6,[[620,516],[636,517],[636,524],[620,524]]]
   ]){
     const parent='Cerro del Oeste · Basamento '+number+' de la plataforma de la cresta norte';
