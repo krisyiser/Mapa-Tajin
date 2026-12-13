@@ -1104,12 +1104,15 @@ function buildTerritoryInventory(){
   for(const [label,parent,ring,south,note] of [
     ['1 · Escalinata',1,[[682,207],[723,188],[737,214],[696,235]],false,'Escalinata que comunica el acceso lateral con la cima del Edificio 1.'],
     ['2 · Contorno superior',2,[[577,416],[667,382],[679,415],[587,445]],false,'Contorno superior alargado del Edificio 2.'],
+    ['2 · Escalinata hacia la Plaza Central',2,[[603,379],[625,370],[637,397],[615,406]],false,'Tramo de peldaños dibujado entre el recinto superior y la Plaza Central.'],
+    ['3 · Escalinata hacia la Plaza Central',3,[[453,440],[486,428],[494,440],[461,452]],false,'Tramo exterior de peldaños que mira a la Plaza Central.'],
     ['5 · Escalinata',5,[[121,463],[162,445],[174,469],[133,489]],false,'Escalinata lateral dibujada en el Edificio 5, junto al extremo poniente de la plaza.'],
     ['6 · Plataforma occidental de la cima',6,[[408,151],[438,142],[451,166],[422,181]],false,'Vestigio superior en el extremo occidental del Edificio 6.'],
     ['6 · Plataforma oriental de la cima',6,[[504,112],[532,98],[545,123],[517,137]],false,'Vestigio superior en el extremo oriental del Edificio 6.'],
     ['30 · Recinto superior poniente',30,[[138,205],[156,204],[157,222],[138,223]],true,'Uno de los dos pequeños recintos que se dibujan sobre el Edificio 30.'],
     ['30 · Recinto superior oriente',30,[[167,203],[184,202],[185,221],[168,222]],true,'Segundo recinto en la cima del Edificio 30.'],
-    ['30 · Escalinata',30,[[153,229],[174,228],[178,253],[154,254]],true,'Escalinata en el costado que mira hacia la Plaza Sur.']
+    ['30 · Escalinata',30,[[153,229],[174,228],[178,253],[154,254]],true,'Escalinata en el costado que mira hacia la Plaza Sur.'],
+    ['31 · Escalinata lateral',31,[[32,285],[47,282],[51,322],[37,325]],true,'Tramo de peldaños dibujado en el costado exterior del Edificio 31.']
   ]){
     const points=ring.map(([x,y])=>fromCerro([
       (south?387:291)+x*.475,(south?690:350)+y*.475
