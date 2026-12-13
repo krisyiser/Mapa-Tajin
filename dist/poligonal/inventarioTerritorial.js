@@ -194,6 +194,10 @@ function buildTerritoryInventory(){
   // Adjacent components registered separately to the centers of B and C
   // to keep the surveyed features attached to their corresponding building.
   const chicoBCTraces=[
+    ['Edificio B · Recinto superior norte',[393,307],[487,247],[[307,98],[323,104],[340,127],[361,139],[379,133],[347,207],[278,170],[268,158]],
+      'Contorno interior parcial en la mitad norte de la cima. El levantamiento permite seguir varios bordes; queda por comprobar cómo cerraba el recinto y dónde estaba su acceso.'],
+    ['Edificio C · División interior de la cima',[356,430],[468,276],[[191,527],[205,526],[254,554],[244,565],[200,542],[133,632],[123,628]],
+      'Alineación en ángulo dentro del recinto superior, legible entre las curvas del levantamiento. Falta comprobar si corresponde a una división de mampostería o a un cambio de nivel.'],
     ['Edificio B · Acceso oriental',[393,307],[487,247],[[384,333],[430,259],[474,280],[429,360]],
       'Tramo escalonado dibujado en el borde oriental del edificio.'],
     ['Edificio B · Basamento al noreste',[393,307],[487,247],[[555,140],[585,77],[606,85],[572,154]],
