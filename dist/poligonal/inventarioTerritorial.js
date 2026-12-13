@@ -1732,6 +1732,8 @@ function buildTerritoryInventory(){
       [380,641],[404,857],false,'Vestigio junto al rótulo 32 al poniente del Edificio 33. La clave es provisional porque el número aparece al margen del contorno.'],
     ['Plataforma E-Sur · Borde visible',[[475,933],[487,935],[490,908],[506,898],[505,908],[497,915],[491,960],[480,957]],
       [380,641],[404,857],true,'Segmento del escalón exterior de D-Sur que la lámina rotula E Sur. El borde se interrumpe hacia el sur.'],
+    ['Plataforma C-Sur · Borde de contención',[[332,780],[338,780],[337,895],[468,905],[475,868],[481,869],[473,913],[331,901]],
+      [380,641],[404,857],true,'Borde en ángulo que la imagen 3 dibuja alrededor del nivel C-Sur, entre B-Sur y D-Sur. El límite en planta se distingue del perímetro general de la plataforma. Falta verificar si conserva un muro y medir su altura.'],
     ['Plataforma D Oriente · Borde inferior',[[683,922],[710,912],[726,901],[724,919],[687,936]],
       [582,600],[722,911],true,'Segmento del escalón al sur de la Plataforma C Oriente, junto al rótulo D Oriente.']
   ]){
