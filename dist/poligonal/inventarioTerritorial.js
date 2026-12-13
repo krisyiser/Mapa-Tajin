@@ -715,6 +715,34 @@ function buildTerritoryInventory(){
       note:'Detalle interior legible en el enlace entre terrazas de la planta de la p. 127. El encaje es aproximado. Queda por verificar la identidad y la altura del rasgo.'});
   }
 
+  // Enlarged detail of the southern spur, origin (605, 965) in the plate.
+  const spurPoint=([x,y])=>hillToCore([605+x/4,965+y/4]);
+  for(const [number,ring] of [
+    [1,[[187,56],[200,57],[199,149],[186,150]]],
+    [2,[[136,242],[148,242],[148,325],[136,326]]],
+    [3,[[230,242],[250,241],[251,322],[230,322]]],
+    [4,[[297,317],[311,317],[311,355],[298,355]]],
+    [8,[[298,432],[313,432],[313,500],[298,501]]],
+    [9,[[92,527],[129,526],[129,546],[92,546]]],
+    [10,[[152,582],[255,583],[253,600],[151,599]]],
+    [12,[[166,859],[219,859],[218,880],[166,880]]]
+  ]){
+    const parent='Cerro del Oeste · Espolón sur '+number;
+    const name=parent+' · Contorno interior';
+    coreShape(name,ring.map(spurPoint),true);
+    add(name,{areaOf:parent,sector:'Cerro del Oeste',source:westPlan,
+      note:'Trazo interior legible en el espolón sur de la planta de la p. 127. El encaje es aproximado. Su clave arqueológica y su altura quedan por confirmar.'});
+  }
+  for(const [label,ring] of [
+    ['norte',[[294,81],[324,81],[325,157],[293,158]]],
+    ['sur',[[290,176],[325,177],[323,270],[292,271]]]
+  ]){
+    const name='Cerro del Oeste · Rasgo discontinuo '+label+' del espolón sur';
+    coreShape(name,ring.map(spurPoint),true);
+    add(name,{sector:'Cerro del Oeste',source:westPlan,
+      note:'Contorno discontinuo dibujado al oriente de los basamentos de la plaza alta. El emplazamiento es aproximado y se desconoce si el trazo delimita restos constructivos.'});
+  }
+
   // Interior lines read in the intermediate hill crop from the same plan.
   for(const [number,ring] of [
     [1,[[544,711],[551,711],[548,725],[542,725]]],
