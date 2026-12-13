@@ -2235,12 +2235,25 @@ function buildTerritoryInventory(){
     ['Edificio 2 · Plataforma superior',[[407,774],[458,752],[474,767],[422,790]]],
     ['Edificio 3 · Núcleo superior',[[443,682],[486,675],[498,711],[451,720]]],
     ['Edificio 4 · Núcleo superior',[[596,673],[667,659],[690,718],[620,731]]],
+    ['Edificio 3 · Contorno de cima',[[457,688],[480,684],[486,703],[462,707]]],
+    ['Edificio 4 · Contorno de cima',[[614,688],[655,679],[664,699],[622,709]]],
+    ['Rasgo oriental norte',[[815,522],[823,521],[828,527],[826,538],[820,543],[813,535]]],
+    ['Rasgo oriental sur',[[801,566],[808,565],[811,572],[808,581],[802,583],[797,577]]],
     ['Plaza',[[404,547],[419,554],[540,515],[645,552],[676,643],[572,663],[512,679],[501,661],[429,670],[402,621]],true]
   ]);
   for(const [number,label,rise] of [[1,'Plataforma',4],[2,'Plataforma',4],[3,'Núcleo',6],[4,'Núcleo',6]]){
     add('Tlahuanapa · Edificio '+number+' · '+label+' superior',{
       surfaceRise:rise,note:'Contorno interior del basamento dibujado en la figura 11. Su posición relativa deriva del croquis; el perímetro y la cota sobre el basamento son aproximados.'
     });
+  }
+  for(const number of [3,4]){
+    const parent='Tlahuanapa · Edificio '+number;
+    add(parent+' · Contorno de cima',{areaOf:parent,surfaceRise:6,
+      note:'Línea más interior del basamento en la figura 11. El encaje sobre la cima es aproximado y queda por comprobar si el contorno delimita una construcción independiente.'});
+  }
+  for(const direction of ['norte','sur']){
+    add('Tlahuanapa · Rasgo oriental '+direction,{
+      note:'Rasgo sin clave dibujado entre la plaza y el camino oriental en la figura 11. El trazo y la ubicación son aproximados. Queda pendiente comprobar si es una construcción.'});
   }
   add('Tlahuanapa · Área habitacional al norte',{areaOf:'Tlahuanapa',kind:'closed',sector:'Tlahuanapa',
     source:uvPlans+'#page=30',note:'Área al norte de los edificios mayores según el reconocimiento. Jiménez Lara registra siete construcciones menores en el sitio. El croquis público sólo permite ubicar algunas de las huellas y aún falta delimitar el área habitacional.'});
