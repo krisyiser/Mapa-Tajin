@@ -1127,6 +1127,14 @@ function buildTerritoryInventory(){
       source:chicoPlazaStudy,note:'Clave citada en la tabla 4. Se indica la plaza relacionada mientras se comprueba qué huella corresponde a la clave.'});
   }
   const palatialStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
+  for(const [side,note] of [
+    ['hacia la plaza interior','Pascual Soto propone una escalinata hacia el interior del conjunto.'],
+    ['hacia la plazoleta norte','Pascual Soto propone un segundo acceso orientado hacia la plazoleta del norte.']
+  ]){
+    add('Edificio 43 · Posible escalinata '+side,{areaOf:'Edificio 43',catalogOnly:true,
+      kind:'closed',sector:'Conjunto de las Columnas',source:palatialStudy,
+      note:note+' La publicación presenta el acceso como hipótesis. Falta delimitar un tramo conservado.'});
+  }
   // Coordinates read from the 596 px wide reproduction of the Santiago plan.
   const columnsSurveyPoint=([x,y])=>alignColumns([[116+(x-119)*2.604,56+(y-327)*2.604]])[0];
   const northForecourt='Plazoleta del acceso norte de las Columnas';
@@ -1160,7 +1168,7 @@ function buildTerritoryInventory(){
     add(name,{sector:'Conjunto de las Columnas',source:columnSurvey,note:'Contorno aproximado del relieve en el levantamiento de 2019. La curva de nivel orienta el trazo; faltan la planta de excavación para delimitar muros y el cuadro de claves de 2018 para asignar un identificador.'});
   }
   const e506Sector=alignColumns([[325,475]])[0];
-  add('E506',{center:territoryFromCore(e506Sector),approx:true,kind:'closed',
+  add('E506',{center:territoryFromCore(e506Sector),areaOf:'Plataformas accesorias',approx:true,kind:'closed',
     sector:'Conjunto de las Columnas',source:palatialStudy,
     note:'Antiguo Edificio alfa (α). El capítulo 7 lo ubica frente al Edificio 42. El punto orienta hacia el borde poniente de la plaza frente a ese edificio. La plataforma poniente central es una candidata por su posición en el levantamiento de 2019. Falta verificar la clave y el perímetro con una lámina rotulada de 2018.'});
   add('Edificio alfa (α)',{...records.get('E506'),aliasOf:'E506'});
