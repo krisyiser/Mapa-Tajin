@@ -468,6 +468,13 @@ function buildTerritoryInventory(){
   const fitLira=([x,y])=>[1.0904*x+.0317*y-181.274,.0251*x+1.0271*y-378.602];
   coreShape('Edificio Y',[[494,737],[521,703],[535,712],[505,746]].map(fitLira),true);
   add('Edificio Y',{source:liraPlan,note:'Huella orientativa en el borde de la terraza, detrás de la plaza del Juego de Pelota Norte. Alzado pendiente.'});
+  const [yEast,yNorth]=records.get('Edificio Y').center;
+  const [yAnchorX,yAnchorY]=fitFig29([182,942]);
+  const ySummit=[[157,907],[212,965],[204,972],[149,914]].map(fitFig29)
+    .map(([x,y])=>[yEast+x-yAnchorX,yNorth-y+yAnchorY]);
+  add('Edificio Y · Contorno superior',{center:[yEast,yNorth],polys:[ySummit],
+    areaOf:'Edificio Y',approx:true,kind:'closed',sector:'Tajín Chico',source:chicoPlan,
+    note:'La figura 29 rotula Y en el cuerpo alargado del extremo de la terraza. El contorno superior se leyó de ese plano y se centró sobre la huella de Lira López. El encaje entre ambas plantas es aproximado y la altura queda por verificar.'});
 
   const court11Source='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143';
   // The two parallel banks in the historical plan align with the existing
