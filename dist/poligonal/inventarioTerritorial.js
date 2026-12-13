@@ -639,6 +639,8 @@ function buildTerritoryInventory(){
   // Northwestern spur detail enlarged three times from (112, 20).
   const northwestHillTraces=[
     ['Recinto del extremo noroccidental',[[281,38],[296,40],[352,91],[424,143],[398,236],[287,234],[301,163]],true],
+    ['Borde norte del recinto noroccidental',[[294,39],[319,61],[354,94],[392,121],[416,136],[414,143],[386,127],[350,101],[315,68],[290,46]]],
+    ['Borde sur del recinto noroccidental',[[289,226],[339,226],[389,227],[393,234],[336,237],[288,234]]],
     ['Basamento 1 del extremo noroccidental',[[283,34],[295,34],[296,46],[282,46]]],
     ['Basamento 2 del extremo noroccidental',[[340,154],[382,165],[371,209],[328,198]]],
     ['Basamento 3 del extremo noroccidental',[[391,159],[402,162],[398,175],[387,171]]],
@@ -659,6 +661,7 @@ function buildTerritoryInventory(){
     [2,[[349,166],[364,172],[361,191],[343,187]]],
     [4,[[447,164],[470,168],[468,176],[444,172]]],
     [5,[[410,187],[427,188],[427,200],[408,200]]],
+    [6,[[403,213],[416,220],[413,230],[398,224]]],
     [7,[[439,231],[464,239],[462,245],[436,238]]],
     [8,[[488,215],[503,205],[511,216],[498,228]]]
   ]){
