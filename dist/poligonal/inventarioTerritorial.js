@@ -2786,7 +2786,7 @@ function buildTerritoryInventory(){
   ]){
     for(let number=first;number<=last;number++){
       const name='Corralillos · Edificio '+number;
-      add(name,{areaOf:letter==='E'?'Conjunto E':'Corralillos',kind:'closed',sector:'Corralillos · Conjunto '+letter,
+      add(name,{areaOf:'Conjunto '+letter,kind:letter==='D'?'house':'closed',sector:'Corralillos · Conjunto '+letter,
         source:corralillosStudy,note:'Clave del Conjunto '+letter+' en Hernández Libreros (figura '+figure+'). '+
           (corralillosAltars.has(number)?'Identificado como altar en el estudio. ':'')+
           'Pendiente de transferir la huella individual a la maqueta.'});
@@ -2811,7 +2811,7 @@ function buildTerritoryInventory(){
     ['Plaza D','B','Sobre la Plataforma 4, delimitada por los edificios 41–45.'],
     ['Plaza E','C','Sobre la Plataforma 5, entre 52 y 54–57. Un muro de terraza la limita al oeste.'],
     ['Plaza F','C','Sobre la Plataforma 5, entre 49, 50, 52, 57 y 58. La Plataforma 6 la limita al sur.'],
-    ['Plaza G','D','Plaza del sector habitacional, delimitada al sur por terrazas escalonadas.'],
+    ['Plaza G','D','Plaza de unos 480 m². Los edificios 71 y 73 quedan al norte, el 70 al este, el 74 al oeste y el 67, 68 y 69 al sur. El 67 también participa en el borde poniente.'],
     ['Plaza H','E','Sobre la Plataforma 8, entre los edificios 79, 80 y 81.'],
     ['Plaza I','E','Sobre la Plataforma 7, entre 75, 76 y 78. Contiene el adoratorio 77.'],
     ['Plataforma 1','A','El Edificio 2 ocupa la parte central de la cima.'],
@@ -2823,10 +2823,14 @@ function buildTerritoryInventory(){
     ['Plataforma 7','E','Sostiene la Plaza I y la cancha entre 76 y 78.'],
     ['Plataforma 8','E','Sostiene la Plaza H.']
   ]){
-    add('Corralillos · '+label,{areaOf:group==='E'?'Conjunto E':'Corralillos',
+    add('Corralillos · '+label,{areaOf:'Conjunto '+group,
       sector:'Corralillos · Conjunto '+group,kind:'closed',source:corralillosStudy,
       note:note+' Distribución documentada en la tabla 2 y las figuras 25–28. Su huella individual queda por georreferenciar.'});
   }
+  add('Plaza del Conjunto D',{...records.get('Corralillos · Plaza G'),aliasOf:'Corralillos · Plaza G',
+    catalogOnly:true,note:'La plaza residencial descrita en el informe del INAH corresponde a la Plaza G del inventario de Hernández Libreros. El perímetro y las huellas de sus edificios siguen por georreferenciar.'});
+  add('Conjunto D',{
+    note:'El informe del INAH registra nueve edificios. Hernández Libreros distingue ocho en la figura 27, con claves 67 a 74. El conjunto aparece también en la lámina topográfica de la p. 14 del informe. Falta encajar ambas láminas y cotejar la estructura restante.'});
   const naranjalStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
   for(const [name,note] of [
     ['El Naranjal','Pascual Soto sitúa el asentamiento arqueológico en la periferia inmediata de Morgadal Grande.'],
