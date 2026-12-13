@@ -1876,8 +1876,15 @@ function buildTerritoryInventory(){
       kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',source:krotserArticle,
       note:note+' Emplazamiento aproximado de la cala. La extensión completa del vestigio sigue por comprobar.'});
   }
-  add('Krotser · EP19',{source:krotserArticle,
-    note:'Excavación en un montículo de Tajín Congregación, después de las dos calas de prueba en el terreno llano. La cuadrícula histórica ubica el punto de forma aproximada. El perímetro del montículo y su correspondencia con una clave publicada quedan pendientes.'});
+  const congregationReport=krotserExcavation.replace('#page=21','#page=15');
+  for(const code of ['EP16','EP17']){
+    add('Krotser · '+code,{sector:'Tajín Congregación',source:congregationReport,
+      note:'Una de las dos calas de prueba abiertas en terreno llano. Se recuperó poca cerámica en los primeros 50 cm y pronto se alcanzó la roca estéril. El punto señala la ubicación aproximada transferida de la cuadrícula histórica.'});
+  }
+  const ep19Mound='Tajín Congregación · Montículo excavado en EP19';
+  add(ep19Mound,{...records.get('Krotser · EP19'),sector:'Tajín Congregación',source:congregationReport,
+    note:'Montículo del grupo señalado por José García Payón. La excavación distinguió cinco capas y llegó a 3.20 m bajo el datum. El punto ubica aproximadamente la cala a partir de la cuadrícula histórica. El perímetro y la correspondencia con los edificios numerados en la figura 9 de Jiménez Lara quedan pendientes.'});
+  add('Krotser · EP19',{...records.get(ep19Mound),aliasOf:ep19Mound});
 
   const krotserFigure='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=143';
   // Fit figure 3.4 to eight known footprints in the core. The simplified
