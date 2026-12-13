@@ -2188,6 +2188,12 @@ function buildTerritoryInventory(){
     ['Terraza habitacional norte · tramo inferior',[[351,1517],[380,1524],[406,1567],[395,1599],[373,1626],[345,1612],[334,1582],[340,1549]],true],
     ['Terraza habitacional sur',[[872,1082],[896,1110],[895,1180],[907,1230],[914,1292],[899,1333],[871,1359],[859,1338],[864,1290],[853,1227],[845,1164],[851,1117]],true]
   ]);
+  const sanLorenzoWest6='Edificio 6 · Rasgo adosado al poniente';
+  traceUV('San Lorenzo',29,[568,1360],25/66,[
+    [sanLorenzoWest6,[[595,1250],[609,1249],[609,1271],[595,1272]]]
+  ]);
+  add('San Lorenzo · '+sanLorenzoWest6,{areaOf:'San Lorenzo · Edificio 6',
+    note:'El extremo poniente del Edificio 6 muestra una franja rayada en la figura 10. Su posición y perímetro son aproximados. Falta verificar si el grafismo representa una modificación constructiva o una intervención posterior.'});
   add('San Lorenzo · Juego de Pelota 7–8',{source:librerosStudy,
     note:'Corredor entre los edificios 7 y 8. Hernández Libreros lo clasifica como cancha y publica unos 29 × 16–17 m. Jiménez Lara describió el corredor, pero cuestionó esa función. La identificación como cancha y su huella siguen siendo aproximadas.'});
   for(const label of ['norte · tramo superior','norte · tramo intermedio','norte · tramo inferior','sur']){
@@ -2497,8 +2503,6 @@ function buildTerritoryInventory(){
       [337,1315,4,8],[340,1348,4,9],[340,1552,4,8],[356,1569,9,6],[377,1551,9,6],
       [865,1123,4,8],[854,1142,4,9],[872,1144,4,7],[868,1165,4,8],[883,1200,4,9],[894,1254,4,9],[896,1278,5,9],
       [384,1580,10,5]]],
-    ['Tlahuanapa',31,[500,590],.33,[
-      [819,531,10,12],[805,574,8,10]]],
     ['Tajín Congregación',28,[837,1027],50/106,[
       [772,701,8,3],[801,722,7,4],[585,877,12,8],[571,910,18,14],[544,954,6,11],[522,1162,31,24],[544,1210,26,22]]],
     ['Serafín',35,[900,1120],100/105,[
@@ -2524,6 +2528,11 @@ function buildTerritoryInventory(){
     for(let i=1;i<=vestiges.length;i++){
       add(site+' · Vestigio menor '+i,{note:'Rasgo menor dibujado en el plano histórico. Rótulo de inventario provisional; función habitacional y perímetro sin confirmar.'});
     }
+  }
+
+  for(const [number,direction] of [[1,'norte'],[2,'sur']]){
+    const target='Tlahuanapa · Rasgo oriental '+direction;
+    add('Tlahuanapa · Vestigio menor '+number,{...records.get(target),aliasOf:target});
   }
 
   const coatzintlaReport='https://proyectos2020.inah.gob.mx/Proyectos/data/avancesAdjuntos/23084_Realizado.pdf';
