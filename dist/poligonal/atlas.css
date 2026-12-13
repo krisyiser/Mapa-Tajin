@@ -265,7 +265,13 @@ dialog{max-height:85dvh}
 .minor-road{stroke:#f4e4c9;stroke-width:1.45;opacity:.84}
 .major-road{stroke:#feedb8;stroke-width:2.4}
 .major-road.road-edge{stroke:#72523d;stroke-width:4.5}
-.urban-shapes{fill:#8c776d;fill-opacity:.66}
+.urban-building{pointer-events:none;stroke:#605855;stroke-width:.55;stroke-linejoin:round}
+.urban-wall{fill:#746057}
+.urban-wall.light{fill:#ab9585}
+.urban-roof,.territory-key .urban-key i{fill:#d5b7a1;background:#d5b7a1}
+.territory-key .urban-key i{border:1px solid #746057;height:8px}
+.territory-attribution{margin:0 0 8px;font-size:.75rem}
+.territory-attribution a{color:inherit}
 .urban-label,.territory-structure text{
  font-size:13px;font-weight:730;fill:#24362c;stroke:#fffbea;stroke-width:3.4;paint-order:stroke;stroke-linejoin:round
 }

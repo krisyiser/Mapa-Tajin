@@ -175,30 +175,69 @@
     }
     const majorRoads=[],minorRoads=[],roadLabels=new Map();
     for(const [major,name,coords] of entornoTerritorial.roads){
-      if(!major && (regional&&zoom<2 || !regional&&zoom<1.9))continue;
+      if(!major&&viewScale<.27)continue;
       const path=linePath(coords);
       (major?majorRoads:minorRoads).push(path);
-      if(major&&name&&zoom>1.8&&!roadLabels.has(name)){
-        const point=coords.find(p=>inside(p)&&visible(project(p)));
-        if(point)roadLabels.set(name,point);
+      if(name&&viewScale>=(major?.22:.65)&&!roadLabels.has(name)){
+        // Put the label on the longest visible stretch of this way.
+        const span=coords.slice(1).reduce((best,point,i)=>{
+          const start=coords[i];
+          if(!inside(start)||!inside(point))return best;
+          const midpoint=[(start[0]+point[0])/2,(start[1]+point[1])/2];
+          const length=Math.hypot(point[0]-start[0],point[1]-start[1]);
+          return length>best.length&&visible(project(midpoint))?{midpoint,length}:best;
+        },{length:0});
+        if(span.midpoint)roadLabels.set(name,span.midpoint);
       }
     }
     svg('path',{d:minorRoads.join(''),class:'minor-road'},context);
     svg('path',{d:majorRoads.join(''),class:'major-road road-edge'},context);
     svg('path',{d:majorRoads.join(''),class:'major-road'},context);
-    if(zoom>4)svg('path',{d:entornoTerritorial.urban.filter(ring=>ring.every(inside)).map(ring=>linePath(ring)+' Z').join(''),class:'urban-shapes'},context);
+    const buildings=[];
+    if(viewScale>=.55){
+      for(const footprint of entornoTerritorial.urban){
+        if(!footprint.every(inside))continue;
+        const [firstE,firstN]=footprint[0];
+        const [lastE,lastN]=footprint.at(-1);
+        const ring=firstE===lastE&&firstN===lastN?footprint.slice(0,-1):footprint;
+        if(ring.length<3)continue;
+        const base=ring.map(point=>project(point));
+        if(!base.some(visible))continue;
+        const roof=ring.map(point=>project(point,3.1));
+        const depth=Math.max(...base.map(point=>point[1]));
+        buildings.push({base,roof,depth});
+      }
+    }
     const labelSpots=[];
-    for(const [name,point] of [...entornoTerritorial.places,...roadLabels,...(zoom>5?entornoTerritorial.urbanLabels:[])]){
+    const labels=svg('g',{},context);
+    for(const [name,point] of [...entornoTerritorial.places,...(viewScale>=.65?entornoTerritorial.urbanLabels:[]),...roadLabels]){
       if(!inside(point))continue;
       const p=project(point);
       if(!visible(p)||labelSpots.some(([x,y])=>Math.abs(x-p[0])<65&&Math.abs(y-p[1])<21))continue;
       labelSpots.push(p);
-      svg('text',{x:p[0],y:p[1],class:'urban-label'},context).textContent=name;
+      svg('text',{x:p[0],y:p[1],class:'urban-label'},labels).textContent=name;
     }
     const visibleStructures=inventory.filter(item=>!item.aliasOf&&!item.catalogOnly&&item.center&&inside(item.center)&&visible(project(item.center))&&
-      (zoom>=2.1 || item.region&&!item.polys)).sort((a,b)=>Number(Boolean(b.underlay))-Number(Boolean(a.underlay))||Number(Boolean(a.surfaceRise))-Number(Boolean(b.surfaceRise))||project(a.center)[1]-project(b.center)[1]);
+      (zoom>=2.1 || item.region&&!item.polys || !regional&&item.kind==='visit'));
+    const drawables=[
+      ...buildings,
+      ...visibleStructures.map(entry=>({entry,depth:entry.underlay?-Infinity:project(entry.center)[1]+(entry.surfaceRise??0)}))
+    ].sort((a,b)=>a.depth-b.depth);
     const pinSpots=[];
-    for(const entry of visibleStructures){
+    for(const {entry,base,roof} of drawables){
+      if(!entry){
+        const building=svg('g',{class:'urban-building','aria-hidden':'true'},structures);
+        const edges=base.map((point,i)=>{
+          const j=(i+1)%base.length;
+          return {i,j,depth:(point[1]+base[j][1])/2};
+        }).sort((a,b)=>a.depth-b.depth);
+        for(const {i,j} of edges){
+          svg('polygon',{points:[base[i],base[j],roof[j],roof[i]].join(' '),
+            class:base[j][0]>base[i][0]?'urban-wall light':'urban-wall'},building);
+        }
+        svg('polygon',{points:roof.join(' '),class:'urban-roof'},building);
+        continue;
+      }
       const layer=svg('g',{class:'territory-structure '+(entry.kind??'closed')+(entry.approx?' approximate':'')},structures);
       svg('title',{},layer).textContent=entry.name;
       const summit=(entry.surfaceRise??0)*.42;
