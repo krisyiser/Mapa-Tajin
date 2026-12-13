@@ -219,6 +219,7 @@ function buildTerritoryInventory(){
     return [(flankNorth[0]+flankSouth[0])/2+u*dx-v*dy,
       (flankNorth[1]+flankSouth[1])/2+u*dy+v*dx];
   };
+  const building40BPlan='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=101';
   const building40BWings=[
     [[289,282],[353,282],[353,300],[306,300],[306,328],[289,328]],
     [[366,282],[431,282],[431,328],[413,328],[413,300],[366,300]]
@@ -226,8 +227,14 @@ function buildTerritoryInventory(){
   coreShape('Edificio 40B',building40BWings[0],true);
   add('Edificio 40B',{center:territoryFromCore(fit40B([360,302])),
     polys:building40BWings.map(ring=>ring.map(territoryFromCore)),sector:'Conjunto de las Columnas',
-    source:'https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=101',
-    note:'Posición y huella aproximadas. La figura 28a sitúa dos tramos en L separados al oriente del Edificio 40; la figura 28b muestra el vestigio excavado. El dibujo se ajustó al flanco del 40. Alzado sin verificar.'});
+    source:building40BPlan,
+    note:'Posición y huella aproximadas. La figura 28a sitúa dos tramos en L al oriente del Edificio 40 y rotula sus pisos a +0.70 m respecto a la plaza. La figura 28b muestra el vestigio excavado. El dibujo se ajustó al flanco del 40. Alzado sin verificar.'});
+  for(const [side,x] of [['sur',322],['norte',385]]){
+    const name='Edificio 40B · Saliente '+side;
+    coreShape(name,rect(x+6,279.5,12,5).map(fit40B),true);
+    add(name,{areaOf:'Edificio 40B',sector:'Conjunto de las Columnas',source:building40BPlan,
+      note:'Saliente rectangular dibujado en la figura 28a entre el tramo en L y el Edificio 40. Su huella y encaje son aproximados. Queda por comprobar su función y si conserva peldaños.'});
+  }
 
   const plan40='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=86';
   const center40=columns[3].poly.reduce(([x,y],[u,v],_,ring)=>[x+u/ring.length,y+v/ring.length],[0,0]);
