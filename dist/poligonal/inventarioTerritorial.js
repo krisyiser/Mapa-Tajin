@@ -1761,9 +1761,12 @@ function buildTerritoryInventory(){
       [6,[[221,343],[232,345],[228,378],[217,378]]]
     ]],
     ['Suroeste del arroyo occidental',[
+      [1,[[128,677],[139,675],[142,693],[130,696]]],
+      [2,[[159,677],[182,675],[181,686],[159,687]]],
       [3,[[180,710],[188,710],[188,736],[180,736]]],
       [4,[[235,704],[244,706],[240,731],[231,730]]],
       [5,[[64,740],[92,753],[87,759],[61,746]]],
+      [6,[[23,767],[40,754],[47,762],[30,779]]],
       [7,[[55,799],[85,803],[84,809],[55,805]]],
       [8,[[225,773],[235,774],[228,805],[219,805]]],
       [9,[[153,807],[187,808],[187,817],[153,816]]],
@@ -1772,6 +1775,7 @@ function buildTerritoryInventory(){
       [12,[[220,939],[231,938],[234,974],[223,974]]],
       [13,[[224,1024],[248,1024],[249,1033],[224,1033]]],
       [14,[[224,1066],[236,1071],[239,1082],[224,1078]]],
+      [18,[[198,1129],[210,1136],[204,1146],[194,1139]]],
       [20,[[123,721],[150,721],[150,729],[123,729]]]
     ]]
   ]){
@@ -1783,6 +1787,17 @@ function buildTerritoryInventory(){
         note:'Contorno interior interpretado a partir de la figura 3.4. La ubicación es aproximada; la altura y la función del rasgo siguen pendientes.'});
     }
   }
+  const southwestPair='Suroeste del arroyo occidental · Huella 9';
+  const southwestPairPoint=([x,y])=>fromKrotserFigure([440+x/4,380+y/4]);
+  coreShape(southwestPair,[[145,803],[191,800],[197,820],[195,851],[148,854],[144,836]]
+    .map(southwestPairPoint),true);
+  add(southwestPair,{sector:'Suroeste del arroyo occidental',source:krotserFigure,
+    note:'El plano distingue dos contornos adyacentes dentro del rasgo provisional 9. Queda por verificar si corresponden a cuerpos del mismo basamento o a estructuras independientes.'});
+  const southwestLower='Suroeste del arroyo occidental · Huella 9 · Contorno interior sur';
+  coreShape(southwestLower,[[152,835],[188,832],[188,842],[152,845]].map(southwestPairPoint),true);
+  add(southwestLower,{areaOf:southwestPair,sector:'Suroeste del arroyo occidental',source:krotserFigure,
+    note:'Contorno meridional visible en la figura 3.4. Su emplazamiento es aproximado. La relación con el contorno norte y el alzado quedan por verificar.'});
+
   add('Suroeste del arroyo occidental · Huella 20',{
     note:'Rasgo rectangular dibujado al poniente de la Huella 3 y al sur de las huellas 1 y 2. Rótulo y emplazamiento provisionales.'
   });
