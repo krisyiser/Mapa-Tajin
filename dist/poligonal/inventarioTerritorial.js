@@ -1724,6 +1724,10 @@ function buildTerritoryInventory(){
   // Additional traces from the 115 dpi reading of image 3, converted
   // to the coordinates of the southern control used above.
   for(const [label,ring,[sx,sy],[tx,ty],underlay,note] of [
+    ['Plaza Sur · Tramo escalonado del poniente exterior',[[328,713],[352,711],[356,770],[329,772]],
+      [380,641],[404,857],false,'Franja de peldaños exterior dibujada entre la Plataforma A Poniente y la Plaza Sur. Falta comprobar su arranque y el número de peldaños.'],
+    ['Plaza Sur · Tramo escalonado del poniente interior',[[359,713],[379,712],[383,769],[360,771]],
+      [380,641],[404,857],false,'Segunda franja de peldaños, contigua a los edificios pequeños que delimitan el lado occidental de la Plaza Sur. Queda por verificar cómo se conectaba con el tramo exterior.'],
     ['Edificio 32 (candidato)',[[454,798],[466,793],[481,829],[469,836],[459,816]],
       [380,641],[404,857],false,'Vestigio junto al rótulo 32 al poniente del Edificio 33. La clave es provisional porque el número aparece al margen del contorno.'],
     ['Plataforma E-Sur · Borde visible',[[475,933],[487,935],[490,908],[506,898],[505,908],[497,915],[491,960],[480,957]],
