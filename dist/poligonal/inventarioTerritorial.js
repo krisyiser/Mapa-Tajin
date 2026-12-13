@@ -2149,6 +2149,11 @@ function buildTerritoryInventory(){
   // are read in the crop and translated to the full-page registration.
   const congregationSummits=[
     [1,[[303,457],[488,456],[488,476],[303,477]]],
+    [2,[[513,406],[533,410],[530,429],[509,426]]],
+    [3,[[566,383],[576,388],[567,402],[558,398]]],
+    [4,[[501,310],[526,312],[524,334],[500,332]]],
+    [5,[[418,306],[452,314],[449,327],[415,320]]],
+    [6,[[432,263],[473,274],[469,286],[429,275]]],
     [7,[[514,218],[530,222],[518,260],[503,256]]],
     [8,[[409,86],[520,108],[516,126],[406,105]]],
     [9,[[330,213],[345,216],[340,239],[326,237]]],
@@ -2164,7 +2169,7 @@ function buildTerritoryInventory(){
   for(const [number] of congregationSummits){
     const name='Tajín Congregación · Edificio '+number;
     add(name+' · Contorno superior',{areaOf:name,
-      note:'Contorno interior del basamento leído en la figura 9 de Jiménez Lara. Se conserva su proporción en planta. El encaje en campo y la altura siguen por verificar.'});
+      note:'Contorno interior del basamento leído en la figura 9 de Jiménez Lara. El trazo sigue los segmentos legibles. El encaje en campo y la altura siguen por verificar.'});
   }
   add('Tajín Congregación · Edificio 15',{
     sector:'Tajín Congregación',kind:'closed',source:librerosStudy,catalogOnly:true,
