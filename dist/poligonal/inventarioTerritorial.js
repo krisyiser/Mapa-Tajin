@@ -1810,6 +1810,20 @@ function buildTerritoryInventory(){
       note:note+' El emplazamiento individual sigue pendiente de cotejo con una planta rotulada.'});
   }
 
+  // Keep the survey identifiers searchable while the key to the traces in figure 80 is unresolved.
+  for(const [key,plaza,note] of [
+    ['TU6','Plaza Sur','Delimita la Plaza Sur por el sur según la descripción. También figura como cabezal norte de JP10.'],
+    ['TU8','Plaza Sur','Basamento lateral de la Plaza Sur. El texto lo sitúa al este y también describe abierto ese lado.'],
+    ['TU10','Plaza Sur','Delimita la Plaza Sur por el norte según la descripción.'],
+    ['TU15','Plaza Centro Este','Delimita por el sur la plaza situada al este de una pequeña corriente.'],
+    ['TU16','Plaza Centro Este','Montículo que delimita la plaza por el este, frente al borde de la corriente.'],
+    ['TU17','Plaza Centro Este','Delimita la plaza por el norte y figura como uno de los flancos de JP11.']
+  ]){
+    add(key+' · El Tajín',{catalogOnly:true,areaOf:plaza+' · El Tajín',kind:'closed',
+      sector:'Núcleo de El Tajín',source:librerosStudy,
+      note:note+' Falta cotejar la clave con un contorno rotulado de la figura 80.'});
+  }
+
   // Identify the existing ground traces using the 30 and 31 labels and
   // nearby walls in Lira López. 32 and 50 are provisional correspondences.
   for(const [number,index,note] of [
