@@ -2729,7 +2729,17 @@ function buildTerritoryInventory(){
     add('Conjunto '+letter,{center,region:true,approx:true,kind:'closed',source:coatzintlaReport+'#page='+page,
       note:(letter==='G'?'También denominado La Estrella. ':'')+'Referencia del sector a partir de las coordenadas históricas del informe. Datum original y huellas individuales por verificar.'});
   }
+  add('Conjunto D',{areaOf:'Corralillos',catalogOnly:true,kind:'house',
+    sector:'Proyecto Arqueológico Coatzintla',source:coatzintlaReport+'#page=20',
+    note:'Unidad habitacional documentada con nueve edificios alrededor de una plaza, sobre dos terrazas. La lámina topográfica de la p. 14 señala el conjunto. Su encaje geográfico y las huellas individuales quedan por cotejar.'});
+  for(const name of ['La Estrella','Zacate Colorado']){
+    add(name,{...records.get('Conjunto G'),aliasOf:'Conjunto G',
+      note:'Denominación documentada del sitio que el proyecto registra como Conjunto G. Marcador regional aproximado basado en las coordenadas históricas.'});
+  }
   for(const [name,areaOf,page,note] of [
+    ['Terrazas de los edificios del Conjunto D','Conjunto D',20,'Dos terrazas soportan los edificios que rodean la plaza. El informe registra refuerzos de piedra en partes del talud.'],
+    ['Terrazas meridionales del Conjunto D','Conjunto D',20,'Serie de terrazas escalonadas de tierra al sur del conjunto. Falta delimitar cada tramo.'],
+    ['Montículo perdido del Conjunto G','Plataforma del Conjunto G',23,'Segundo montículo descrito sobre la plataforma de La Estrella. El informe registra su pérdida y queda por ubicar su huella histórica.'],
     ['Plaza rectangular del Conjunto E','Conjunto E',21,'Plaza con eje este–oeste y dos montículos en su sector oriental.'],
     ['Posible plataforma de los montículos orientales del Conjunto E','Plaza rectangular del Conjunto E',21,'El informe propone que los dos montículos orientales comparten plataforma. Su existencia y sus límites requieren verificación.'],
     ['Terrazas meridionales del Conjunto E','Conjunto E',21,'Terrazas y montículos pequeños observados al sur de la plataforma principal. Falta una planta que individualice las huellas.'],
@@ -2749,7 +2759,7 @@ function buildTerritoryInventory(){
       ['Conjunto C','Conjunto menor con función habitacional propuesta.']]],
     ['Conjunto D',20,[
       ['Montículo 1 del Conjunto D','Base de unos 88 m² y altura conservada de unos 2 m según el reconocimiento.'],
-      ['Plaza del Conjunto D','Plaza rodeada por nueve edificios dispuestos sobre dos terrazas.']]],
+      ['Plaza del Conjunto D','Plaza de unos 480 m² rodeada por nueve edificios dispuestos sobre dos terrazas.']]],
     ['Conjunto E',21,[
       ['Juego de Pelota del Conjunto E','Cancha identificada en el reconocimiento.'],
       ['Plataforma principal del Conjunto E','Plataforma acondicionada que sostiene tres edificios.'],
