@@ -132,13 +132,16 @@ function buildTerritoryInventory(){
     ['Basamento entre V y U',[[274,832],[294,846],[285,858],[266,844]]],
     ['Basamento al noreste de F',[[729,1078],[776,1109],[767,1128],[717,1098]]],
     ['Basamento al extremo noreste de F',[[807,1088],[829,1101],[802,1150],[779,1136]]],
-    ['Basamento entre I y J',[[345,1160],[373,1182],[363,1197],[335,1175]]]
+    ['Basamento entre I y J',[[345,1160],[373,1182],[363,1197],[335,1175]]],
+    ['Saliente entre los edificios K y C',[[355,1067],[371,1080],[367,1087],[350,1075]]]
   ];
   for(const [name,ring] of chicoFootprints){
     coreShape(name,ring.map(fitFig29),true);
     add(name,{sector:'Tajín Chico',source:chicoPlan,
       note:'Contorno de la figura 29 con ajuste aproximado. La posición precisa, los límites conservados y el alzado siguen por comprobar.'});
   }
+  add('Saliente entre los edificios K y C',{areaOf:'Terraza de los edificios I y J',
+    note:'Rectángulo sin clave dibujado sobre el borde de la plaza entre K y C en la figura 29. El trazo y su encaje son aproximados. Falta comprobar si corresponde a un acceso, un adosamiento u otro remate de la terraza.'});
   for(const [name,ring,note] of [
     ['Plataforma de los edificios M, N, O, P y R',[[334,933],[386,883],[499,966],[501,976],[459,1029],[349,945]],
       'La figura 29 dibuja una plataforma común bajo los cinco recintos, con un borde escalonado hacia la plaza.'],
