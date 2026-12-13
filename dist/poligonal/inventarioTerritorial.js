@@ -2779,6 +2779,13 @@ function buildTerritoryInventory(){
     add('Tlahuanapa · Rasgo oriental '+direction,{
       note:'Rasgo sin clave dibujado entre la plaza y el camino oriental en la figura 11. El trazo y la ubicación son aproximados. Queda pendiente comprobar si es una construcción.'});
   }
+  const [tlahuanapaEast,tlahuanapaNorth]=records.get('Tlahuanapa').center;
+  for(const [letter,x,y] of [['A',939,635],['B',939,674]]){
+    add('Tlahuanapa · Trazo parcial al otro lado del camino '+letter,{
+      center:[tlahuanapaEast-(y-590)*.33,tlahuanapaNorth-(x-500)*.33],
+      areaOf:'Tlahuanapa',sector:'Tlahuanapa',region:true,kind:'closed',approx:true,source:uvPlans+'#page=31',
+      note:'Trazo abierto en el extremo de la figura 11, del lado del camino opuesto a la plaza. El punto marca aproximadamente el fragmento visible. Falta verificar si es un vestigio constructivo y delimitar su huella.'});
+  }
   add('Tlahuanapa · Área habitacional al norte',{areaOf:'Tlahuanapa',kind:'closed',sector:'Tlahuanapa',
     source:uvPlans+'#page=30',note:'Área al norte de los edificios mayores según el reconocimiento. Jiménez Lara registra siete construcciones menores en el sitio. El croquis público sólo permite ubicar algunas de las huellas y aún falta delimitar el área habitacional.'});
   add('Tlahuanapa · Edificio 5',{source:librerosStudy,
