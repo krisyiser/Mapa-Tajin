@@ -1811,6 +1811,7 @@ function buildTerritoryInventory(){
     note:'Basamento al este de los escalones de la Plataforma C Oriente. Clave de la imagen 3 y huella cotejada con la figura 4. Encaje aproximado.'});
   for(const [label,anchor,ring] of [
     ['Edificio 21',[740,896],[[737,890],[747,895],[743,902],[733,897]]],
+    ['Edificio 22',[306,724],[[305,714],[312,715],[309,733],[302,732]]],
     ['Edificio 25 (candidato oriente)',[732,911],[[731,907],[736,910],[733,914],[728,911]]],
     ['Edificio 11',[388,725],[[386,718],[391,718],[391,732],[387,733]]],
     ['Edificio 12',[393,756],[[389,747],[395,746],[397,765],[391,765]]],
@@ -1821,7 +1822,9 @@ function buildTerritoryInventory(){
     ['Edificio 33',[490,803],[[484,791],[490,789],[501,811],[495,814]]],
     ['Edificio 34',[432,861],[[419,857],[444,860],[442,865],[418,863]]],
     ['Edificio 35',[406,859],[[400,857],[413,857],[412,862],[399,862]]],
-    ['Edificio 36',[387,841],[[384,835],[392,837],[391,847],[382,845]]]
+    ['Edificio 36',[387,841],[[384,835],[392,837],[391,847],[382,845]]],
+    ['Edificio 41',[652,726],[[649,721],[657,722],[655,731],[647,730]]],
+    ['Edificio 49',[414,784],[[409,781],[421,781],[421,787],[409,787]]]
   ]){
     const parent='Morgadal Grande · '+label;
     const [east,north]=records.get(parent).center;
