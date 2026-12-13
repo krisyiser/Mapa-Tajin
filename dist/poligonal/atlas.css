@@ -1,6 +1,6 @@
 :root{font-family:system-ui,sans-serif;color:#283529;background:#e4e8d9;--ink:#283529;--green:#355541;--cream:#fffdf5;--line:#dfdfd1;--muted:#596458;--shadow:0 5px 24px #2b38231d}
 *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #aa6140;outline-offset:3px}[hidden]{display:none!important}
-.app{width:100%;height:100dvh;min-height:420px;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 50%,#eef1df,#d4ddcc)}
+.app{width:100%;height:100dvh;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 50%,#eef1df,#d4ddcc)}
 #scene,#labels{position:absolute;inset:0;width:100%;height:100%}#scene{touch-action:none;cursor:grab}#scene.dragging{cursor:grabbing}#labels{pointer-events:none}
 .pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;display:flex;align-items:center;gap:5px;background:#fffdf3f5;color:#243128;border-radius:20px;padding:4px 8px 4px 4px;white-space:nowrap;font-size:.76rem;font-weight:740;box-shadow:0 2px 5px #303a2640}.pin i{height:19px;width:19px;border-radius:50%;font-style:normal;font-size:.73rem;background:var(--point);color:white;display:grid;place-items:center}.pin.active{background:#314e3b;color:white;z-index:2}.pin:hover{box-shadow:0 0 0 2px #81543a;z-index:3}.pin.compact{padding:3px}.pin.compact span{display:none}
 .mapfoot{position:absolute;bottom:12px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:end;pointer-events:none;gap:10px;font-size:.75rem}.scale,.credit{background:#fffdf3e8;padding:5px 8px;border-radius:6px}.scale div{height:5px;border:solid #374733;border-width:0 1px 1px}.credit{display:flex;gap:8px;align-items:center}.credit button{pointer-events:auto;background:none;color:#37503e;text-decoration:underline;border:0;padding:2px;font-weight:700}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}dialog{width:min(540px,92vw);border:1px solid var(--line);border-radius:13px;padding:22px;background:var(--cream);color:var(--ink);line-height:1.5}dialog h2{font-family:Georgia,serif;margin:0}dialog::backdrop{background:#24372b9f}a{color:#335941}
@@ -197,27 +197,32 @@ dialog{max-height:85dvh}
 .monument-view{position:absolute;inset:0}
 .monument-view[inert]{visibility:hidden}
 .territory{
-  position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,270px);
-  grid-template-rows:auto minmax(0,1fr);gap:12px 22px;padding:0 24px 18px;
-  background:#f1f3e9;overflow:auto
+  position:absolute;inset:0;overflow:hidden;background:#dce2d1;
+  color:#243b31;
 }
 .territory-header{
-  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  min-height:58px;border-bottom:1px solid #ccd4c5
+  position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;
+  justify-content:space-between;gap:8px;min-height:50px;padding:7px 16px;
+  color:#fff9e9;background:#264539;box-shadow:0 2px 12px #233c3028
 }
-.territory-header h1{margin:0;font:700 clamp(1.2rem,3vw,1.85rem)/1.1 Georgia,serif}
+.territory-header h1{margin:0;font:700 clamp(1.06rem,2.3vw,1.45rem)/1.1 Georgia,serif}
 .territory-header button,#openTerritory{
   border:1px solid #335b49;border-radius:8px;background:#2b483b;color:#fff9e9;
   padding:8px 10px;font-size:.82rem;font-weight:700;white-space:nowrap
 }
 #openTerritory{border-color:#759382;padding:5px 8px}
-#territoryMap{width:100%;height:100%;min-height:0;display:block}
+#territoryMap{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
 #decreeVertices circle,#coreLocation circle{fill:#244e3f;stroke:#fffdf5;stroke-width:1.4}
 #decreeVertices text,#coreLocation text{
   font-size:12px;font-weight:800;fill:#203c30;paint-order:stroke;stroke:#f1f3e9;stroke-width:3;stroke-linejoin:round
 }
 #decreeVertices text{text-anchor:middle;dominant-baseline:middle}
-.territory-notes{align-self:start;font-size:.83rem;line-height:1.45}
+.territory-notes{
+  position:absolute;z-index:2;top:108px;left:16px;width:min(320px,calc(100% - 88px));
+  max-height:calc(100% - 137px);overflow:auto;overscroll-behavior:contain;
+  padding:14px;background:#fffdf3;border:1px solid #c6d1be;border-radius:13px;
+  box-shadow:0 7px 26px #263e302e;font-size:.83rem;line-height:1.45
+}
 .territory-key{display:grid;gap:10px;margin:0 0 12px;padding:0;list-style:none}
 .territory-key li{display:flex;align-items:baseline;gap:8px}
 .territory-key small{display:block;color:#485747;font-size:.78rem}
@@ -226,12 +231,6 @@ dialog{max-height:85dvh}
 .territory-details summary{width:fit-content;cursor:pointer;font-weight:650;color:#335941}
 .territory-details table{width:100%;text-align:right;font-variant-numeric:tabular-nums}
 .territory-details th,.territory-details td{padding:1px 3px}
-@media(max-width:680px){
-  .territory{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(215px,1fr) auto;gap:8px;padding:0 11px 10px}
-  .territory-header{min-height:50px}
-  .territory-key{gap:5px;margin-bottom:6px}
-  .territory-notes{align-self:end}
-}
 
 #territoryMap{cursor:grab;touch-action:none}
 #territoryMap:active{cursor:grabbing}
@@ -239,13 +238,21 @@ dialog{max-height:85dvh}
 #decreeVertices text,#coreLocation text{font-size:17px;stroke-width:4.5}
 .territory-hint{font-size:.76rem;color:#4f5e50;margin:0 0 12px}
 #territoryRelief{width:100%;height:100%;display:block;pointer-events:none}
-@media(max-width:680px){
-  .territory{align-content:start;grid-template-rows:auto minmax(215px,min(63dvh,470px)) auto}
-  .territory-notes{align-self:start}
-  .territory-header button{font-size:.72rem;padding-inline:7px}
+.territory-controls{
+  position:absolute;z-index:1;right:16px;top:62px;display:grid;
+  grid-template-columns:1fr;justify-items:end;gap:7px
 }
-
-.territory-controls{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 7px}
+#territoryExplore,.territory-controls button{
+  min-width:44px;min-height:44px;box-shadow:0 3px 10px #263e302a;font:inherit;font-weight:700
+}
+#territoryExplore{
+  position:absolute;z-index:3;top:62px;left:16px;padding:0 14px;color:#29483a;
+  border:1px solid #a4b19c;background:#fffdf5;border-radius:10px
+}
+#territoryCompass{padding:0}
+#territoryCompass svg{display:block;width:32px;margin:auto;fill:currentColor}
+#territoryCompass text{font-size:9px;text-anchor:middle}
+#territoryRegion{order:1}
 .territory-controls button,.territory-search input,#territoryResults button,#territorySelection button{
  border:1px solid #a4b19c;background:#fffdf5;border-radius:6px;padding:5px 8px;color:#263e31
 }
@@ -254,7 +261,13 @@ dialog{max-height:85dvh}
 .territory-search input{width:100%;min-width:0}
 #territoryResults{max-height:142px;overflow:auto;margin-bottom:8px;display:grid;gap:3px}
 #territoryResults button{text-align:left}
-#territorySelection{margin:0 0 9px;padding:6px 8px;background:#fffdf5;border-radius:6px}
+#territorySelection{
+ position:absolute;z-index:2;bottom:36px;left:16px;width:min(340px,calc(100% - 32px));
+ max-height:32%;overflow:auto;overscroll-behavior:contain;padding:13px 15px;background:#fffdf5;
+ border:1px solid #c6d1be;border-radius:13px;box-shadow:0 7px 24px #263e3033;font-size:.87rem;line-height:1.45
+}
+#territorySelection .territory-close{float:right;margin:0 0 4px 8px;font-size:1.1rem}
+.territory-credit{position:absolute;right:12px;bottom:9px;color:#2d4438;background:#fffdf1e8;padding:2px 6px;border-radius:4px;font-size:.68rem}
 .territory-key .public-key i{border:0;height:8px;background:#c67b4b}
 .territory-key .closed-key i{border:0;height:8px;background:#89928c}
 .territory-key .house-key i{border:0;height:8px;background:#e6c34c}
@@ -282,8 +295,9 @@ dialog{max-height:85dvh}
 .territory-structure .structure-wall{filter:brightness(.72)}
 .territory-structure.approximate polygon{stroke-dasharray:3 2}
 @media(max-width:680px){
- .territory{grid-template-rows:auto minmax(220px,min(60dvh,480px)) auto}
- .territory-key{grid-template-columns:1fr 1fr;gap:4px 10px}
- .territory-key li:nth-child(-n+2){grid-column:1/-1}
- .territory-hint{margin:0 0 6px}
+ .territory-header{padding-inline:10px}
+ .territory-header button{font-size:.74rem;padding-inline:8px}
+ .territory-controls{right:10px}
+ #territoryExplore,.territory-notes{left:10px}
+ .territory-search input{font-size:16px}
 }

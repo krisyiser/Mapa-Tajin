@@ -19,20 +19,76 @@
 
   let mesh=territoryTerrain,regional=false,zoom=1,focus=null;
   let west,north,step,heights,rows,cols,eastCenter,northCenter;
-  const width=660,height=600,tilt=.62,exaggeration=2.4,floor=52;
+  let width=660,height=600;
+  const tilt=.62,exaggeration=2.4,floor=52;
   const $=id=>document.getElementById(id);
-  const ctx=$('territoryRelief').getContext('2d');
+  const canvas=$('territoryRelief'),ctx=canvas.getContext('2d');
   const terrainMap=$('territoryMap');
   const inventory=buildTerritoryInventory();
+  const archaeologicalFootprints=inventory.filter(item=>item.core&&!item.aliasOf).flatMap(item=>item.polys??[]);
+  function containsPoint(ring,[x,y]){
+    let contained=false;
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const [a,b]=ring[i],[c,d]=ring[j];
+      if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)contained=!contained;
+    }
+    return contained;
+  }
+  // OSM also draws footprints for standing ruins. Use the archaeological
+  // model where the same footprint is already in the monumental inventory.
+  const modernFootprints=entornoTerritorial.urban.filter(ring=>{
+    const center=ring.reduce(([x,y],[a,b])=>[x+a/ring.length,y+b/ring.length],[0,0]);
+    return !archaeologicalFootprints.some(poly=>containsPoint(poly,center));
+  });
   const context=$('territoryContext'), structures=$('territoryStructures');
   let angle=-.2, pending=false, viewScale=1;
   const pointers=new Map();
+  let localSurface, tones;
+  const bounds=({west,north,step,heights})=>({
+    west,north,east:west+step*(heights[0].length-1),south:north-step*(heights.length-1)
+  });
+  const localExtent=bounds(territoryTerrain);
+
+  function sampleTerrain(mesh,e,n){
+    const {west,north,step,heights}=mesh;
+    const x=Math.max(0,Math.min(heights[0].length-1,(e-west)/step));
+    const y=Math.max(0,Math.min(heights.length-1,(north-n)/step));
+    const i=Math.min(Math.floor(x),heights[0].length-2),j=Math.min(Math.floor(y),heights.length-2);
+    const u=x-i,v=y-j;
+    return (1-v)*((1-u)*heights[j][i]+u*heights[j][i+1])+v*((1-u)*heights[j+1][i]+u*heights[j+1][i+1]);
+  }
+
+  function extendLocalTerrain(){
+    const margin=2200,{step}=territoryTerrain;
+    const {west,east,north,south}=localExtent;
+    const e0=west-margin,n0=north+margin;
+    const heights=Array.from({length:1+(north-south+2*margin)/step},(_,j)=>
+      Array.from({length:1+(east-west+2*margin)/step},(_,i)=>{
+        const e=e0+i*step,n=n0-j*step;
+        const distance=Math.min(e-west,east-e,north-n,n-south);
+        const broad=sampleTerrain(relieveRegional,e,n);
+        if(distance<=0)return broad;
+        const t=Math.min(1,distance/350);
+        return broad+(sampleTerrain(territoryTerrain,e,n)-broad)*t*t*(3-2*t);
+      }));
+    return {west:e0,north:n0,step,heights};
+  }
+  function terrainTones({heights,step}){
+    const rows=heights.length,cols=heights[0].length;
+    return heights.map((row,j)=>row.map((_,i)=>{
+      const dx=row[Math.min(i+1,cols-1)]-row[Math.max(i-1,0)];
+      const dy=heights[Math.min(j+1,rows-1)][i]-heights[Math.max(j-1,0)][i];
+      return Math.max(.70,Math.min(1.22,1+(dx+dy)*1.15/step));
+    }));
+  }
+  const regionalTones=terrainTones(relieveRegional);
 
   function useMesh(){
-    mesh=regional?relieveRegional:territoryTerrain;
+    mesh=regional?relieveRegional:(localSurface??=extendLocalTerrain());
     ({west,north,step,heights}=mesh);
     rows=heights.length;cols=heights[0].length;
     eastCenter=west+(cols-1)*step/2;northCenter=north-(rows-1)*step/2;
+    tones=regional?regionalTones:terrainTones(mesh);
     $('territoryRegion').setAttribute('aria-pressed',String(regional));
     $('territoryRegion').textContent=regional?'Ver poligonal':'Ver región';
   }
@@ -69,6 +125,16 @@
 
   function paint(){
     pending=false;
+    const w=terrainMap.clientWidth,h=terrainMap.clientHeight;
+    if(!w||!h)return;
+    const density=Math.min(2,window.devicePixelRatio||1);
+    if(w!==width||h!==height||canvas.width!==Math.round(w*density)||canvas.height!==Math.round(h*density)){
+      width=w;height=h;
+      terrainMap.setAttribute('viewBox','0 0 '+width+' '+height);
+      canvas.parentElement.setAttribute('width',width);
+      canvas.parentElement.setAttribute('height',height);
+      canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
+    }
     const c=Math.cos(angle),s=Math.sin(angle);
     const raw=(east,northing,z)=>{
       const x=east-eastCenter,y=northCenter-northing;
@@ -81,9 +147,9 @@
       left=Math.min(left,x);right=Math.max(right,x);
       top=Math.min(top,y);end=Math.max(end,y);
     };
-    terrain.forEach(row=>row.forEach(include));
-    [[0,0],[cols-1,0],[cols-1,rows-1],[0,rows-1]].forEach(([i,j])=>include(raw(west+i*step,north-j*step,floor)));
-    const baseScale=Math.min((width-54)/(right-left),(height-72)/(end-top));
+    if(regional)terrain.forEach(row=>row.forEach(include));
+    else vertices.forEach(point=>include(raw(...point,elevation(...point))));
+    const baseScale=Math.min(Math.max(1,width-54)/(right-left),Math.max(1,height-150)/(end-top));
     const scale=baseScale*zoom;
     viewScale=scale;
     const [anchorX,anchorY]=focus?raw(...focus,elevation(...focus)): [(left+right)/2,(top+end)/2];
@@ -102,42 +168,65 @@
         ctx.stroke();
       }
     }
-    ctx.setTransform(2,0,0,2,0,0);
+    ctx.setTransform(density,0,0,density,0,0);
     ctx.clearRect(0,0,width,height);
     const boundary=[];
     for(let i=0;i<cols;i++)boundary.push([i,0]);
     for(let j=1;j<rows;j++)boundary.push([cols-1,j]);
     for(let i=cols-2;i>=0;i--)boundary.push([i,rows-1]);
     for(let j=rows-2;j>0;j--)boundary.push([0,j]);
-    const base=boundary.map(([i,j])=>screen(raw(west+i*step,north-j*step,floor)));
-    ctx.save();
-    ctx.shadowColor='#243a2860';
-    ctx.shadowBlur=24;
-    ctx.shadowOffsetY=14;
-    polygon(base,'#5b6650');
-    ctx.restore();
-    boundary.forEach(([i,j],k)=>{
-      const next=(k+1)%boundary.length,[ii,jj]=boundary[next];
-      if(base[next][0]>=base[k][0])return;
-      polygon([base[k],base[next],screen(terrain[jj][ii]),screen(terrain[j][i])],i===ii?'#6e654b':'#877454',true);
-    });
-    const cells=[];
-    for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++)cells.push([i,j,s*i+c*j]);
-    cells.sort((a,b)=>a[2]-b[2]);
-    for(const [i,j] of cells){
-      const a=heights[j][i],b=heights[j][i+1],d=heights[j+1][i+1],e=heights[j+1][i];
-      const A=screen(terrain[j][i]),B=screen(terrain[j][i+1]),D=screen(terrain[j+1][i+1]),E=screen(terrain[j+1][i]);
-      if(Math.min(A[0],B[0],D[0],E[0])>width || Math.max(A[0],B[0],D[0],E[0])<0 ||
-         Math.min(A[1],B[1],D[1],E[1])>height || Math.max(A[1],B[1],D[1],E[1])<0)continue;
-      const shade=(dx,dy,z)=>{
-        const light=Math.max(-.46,Math.min(.42,(dx+dy)/61));
-        const green=Math.max(0,Math.min(1,(z-85)/220));
-        const tone=.94+light+(Math.sin(i*129.3+j*67.8)*.013);
-        return 'rgb('+[108+68*green,139+37*green,103+24*green].map(v=>Math.round(v*tone)).join(',')+')';
-      };
-      polygon([A,B,D],shade(b-a,d-b,(a+b+d)/3),true);
-      polygon([A,D,E],shade(d-e,e-a,(a+d+e)/3),true);
+    const localOutline=boundary.map(([i,j])=>screen(terrain[j][i]));
+    function terrainColor(tone,z){
+      const mix=Math.max(0,Math.min(1,(z-70)/260));
+      return 'rgb('+[105+66*mix,135+34*mix,103+18*mix].map(value=>Math.round(value*tone)).join(',')+')';
     }
+    function shadedTriangle(points,values,z){
+      const [a,b,c]=points,[ta,tb,tc]=values;
+      const ux=b[0]-a[0],uy=b[1]-a[1],vx=c[0]-a[0],vy=c[1]-a[1];
+      const det=ux*vy-uy*vx;
+      if(Math.abs(det)<18||Math.max(...values)-Math.min(...values)<.015){
+        polygon(points,terrainColor((ta+tb+tc)/3,z),true);
+        return;
+      }
+      const gx=((tb-ta)*vy-(tc-ta)*uy)/det,gy=(ux*(tc-ta)-vx*(tb-ta))/det;
+      const lowest=Math.min(...values),highest=Math.max(...values),norm=gx*gx+gy*gy;
+      const gradient=ctx.createLinearGradient(a[0]+gx*(lowest-ta)/norm,a[1]+gy*(lowest-ta)/norm,
+        a[0]+gx*(highest-ta)/norm,a[1]+gy*(highest-ta)/norm);
+      gradient.addColorStop(0,terrainColor(lowest,z));
+      gradient.addColorStop(1,terrainColor(highest,z));
+      polygon(points,gradient,true);
+    }
+    function drawTerrain(grid,terrain,tones){
+      const {heights}=grid,rows=heights.length,cols=heights[0].length;
+      const cells=[];
+      for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
+        const corners=[terrain[j][i],terrain[j][i+1],terrain[j+1][i+1],terrain[j+1][i]];
+        if(corners.every(p=>p[0]<0)||corners.every(p=>p[0]>width)||
+          corners.every(p=>p[1]<0)||corners.every(p=>p[1]>height))continue;
+        cells.push([i,j,s*i+c*j,corners]);
+      }
+      cells.sort((a,b)=>a[2]-b[2]);
+      for(const [i,j,,[A,B,D,E]] of cells){
+      const a=heights[j][i],b=heights[j][i+1],d=heights[j+1][i+1],e=heights[j+1][i];
+      const t=tones[j][i],u=tones[j][i+1],v=tones[j+1][i+1],w=tones[j+1][i];
+      const z=(a+b+d+e)/4;
+      shadedTriangle([A,B,D],[t,u,v],z);
+      shadedTriangle([A,D,E],[t,v,w],z);
+      }
+    }
+    if(!regional&&zoom<2.4){
+      const broad=relieveRegional;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0,0,width,height);
+      localOutline.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+      ctx.closePath();
+      ctx.clip('evenodd');
+      drawTerrain(broad,broad.heights.map((row,j)=>row.map((z,i)=>screen(raw(broad.west+i*broad.step,broad.north-j*broad.step,z)))),regionalTones);
+      ctx.restore();
+    }
+    polygon(localOutline,'#9eaf8b');
+    drawTerrain(mesh,terrain.map(row=>row.map(screen)),tones);
 
     function drape(points){
       const samples=points.flatMap(([x,y],i)=>{
@@ -195,7 +284,7 @@
     svg('path',{d:majorRoads.join(''),class:'major-road'},context);
     const buildings=[];
     if(viewScale>=.55){
-      for(const footprint of entornoTerritorial.urban){
+      for(const footprint of modernFootprints){
         if(!footprint.every(inside))continue;
         const [firstE,firstN]=footprint[0];
         const [lastE,lastN]=footprint.at(-1);
@@ -209,12 +298,18 @@
       }
     }
     const labelSpots=[];
+    function reserveLabel(name,[x,y]){
+      const right=x+name.length*6.8;
+      if(labelSpots.length>=Math.max(5,Math.floor(width/86))||x<12||right>width-12||y<110||y>height-18)return false;
+      if(labelSpots.some(([left,end,baseline])=>x<end+8&&right>left-8&&Math.abs(y-baseline)<18))return false;
+      labelSpots.push([x,right,y]);
+      return true;
+    }
     const labels=svg('g',{},context);
     for(const [name,point] of [...entornoTerritorial.places,...(viewScale>=.65?entornoTerritorial.urbanLabels:[]),...roadLabels]){
       if(!inside(point))continue;
       const p=project(point);
-      if(!visible(p)||labelSpots.some(([x,y])=>Math.abs(x-p[0])<65&&Math.abs(y-p[1])<21))continue;
-      labelSpots.push(p);
+      if(!reserveLabel(name,p))continue;
       svg('text',{x:p[0],y:p[1],class:'urban-label'},labels).textContent=name;
     }
     const visibleStructures=inventory.filter(item=>!item.aliasOf&&!item.catalogOnly&&item.center&&inside(item.center)&&visible(project(item.center))&&
@@ -223,7 +318,6 @@
       ...buildings,
       ...visibleStructures.map(entry=>({entry,depth:entry.underlay?-Infinity:project(entry.center)[1]+(entry.surfaceRise??0)}))
     ].sort((a,b)=>a.depth-b.depth);
-    const pinSpots=[];
     for(const {entry,base,roof} of drawables){
       if(!entry){
         const building=svg('g',{class:'urban-building','aria-hidden':'true'},structures);
@@ -253,15 +347,16 @@
         });
         svg('polygon',{points:top.join(' ')},layer);
       }
-      if(!entry.polys?.length || zoom>4 && !pinSpots.some(([a,b])=>Math.abs(a-x)<66&&Math.abs(b-y)<17) || focus===entry.center){
+      if(!entry.polys?.length || focus===entry.center){
         svg('circle',{cx:x,cy:y,r:entry.polys?.length?2.1:4},layer);
+      }
+      if(focus===entry.center || zoom>=4&&reserveLabel(entry.name,[x+6,y-5])){
         svg('text',{x:x+6,y:y-5},layer).textContent=entry.name;
-        pinSpots.push([x,y]);
       }
       layer.addEventListener('click',()=>selectEntry(entry,false));
     }
     core.style.display=zoom>=2.1?'none':'';
-    $('territoryNorth').setAttribute('transform','rotate('+(Math.atan2(s,c*tilt)*180/Math.PI)+')');
+    $('territoryNorth').setAttribute('transform','rotate('+(Math.atan2(s,c*tilt)*180/Math.PI)+' 16 19)');
   }
 
   function schedulePaint(){
@@ -287,6 +382,7 @@
   $('territoryPlus').onclick=()=>zoomBy(1.55);
   $('territoryMinus').onclick=()=>zoomBy(1/1.55);
   $('territoryHome').onclick=reset;
+  $('territoryCompass').onclick=()=>{angle=0;schedulePaint();};
   $('territoryRegion').onclick=()=>{
     regional=!regional;useMesh();reset();
   };
@@ -294,9 +390,15 @@
     const panel=$('territorySelection');
     panel.replaceChildren();
     panel.hidden=false;
+    const close=document.createElement('button');
+    close.type='button';
+    close.className='territory-close';
+    close.setAttribute('aria-label','Cerrar ficha');
+    close.textContent='×';
+    close.onclick=()=>{panel.hidden=true;};
     const title=document.createElement('strong');
     title.textContent=entry.name;
-    panel.append(title,document.createElement('br'));
+    panel.append(close,title,document.createElement('br'));
     if(entry.center){
       if(recenter){
         const [e,n]=entry.center;
@@ -335,7 +437,12 @@
       panel.append(document.createElement('br'),link);
     }
   }
-  const search=$('territoryQuery'),results=$('territoryResults');
+  const search=$('territoryQuery'),results=$('territoryResults'),notes=$('territoryNotes'),explore=$('territoryExplore');
+  function toggleInventory(open){
+    notes.hidden=!open;
+    explore.setAttribute('aria-expanded',String(open));
+  }
+  explore.onclick=()=>toggleInventory(notes.hidden);
   search.addEventListener('input',()=>{
     const term=normalize(search.value.trim());
     results.hidden=!term;
@@ -345,7 +452,7 @@
       const btn=document.createElement('button');
       btn.type='button';
       btn.textContent=entry.name+(entry.center?'':' · Por ubicar');
-      btn.onclick=()=>{results.hidden=true;selectEntry(entry);};
+      btn.onclick=()=>{results.hidden=true;toggleInventory(false);selectEntry(entry);};
       results.append(btn);
     }
     if(term&&!matches.length)results.textContent='Sin coincidencias.';
@@ -359,9 +466,10 @@
     return [c*x+s*y,s*x-c*y];
   }
   function shiftFocus(east,northing){
+    const limit=regional?bounds(mesh):localExtent;
     focus=[
-      Math.max(west,Math.min(west+(cols-1)*step,focus[0]+east)),
-      Math.max(north-(rows-1)*step,Math.min(north,focus[1]+northing))
+      Math.max(limit.west,Math.min(limit.east,focus[0]+east)),
+      Math.max(limit.south,Math.min(limit.north,focus[1]+northing))
     ];
   }
   terrainMap.addEventListener('wheel',event=>{
@@ -422,6 +530,7 @@
     else rotate(event.key==='ArrowLeft'?-.16:.16);
   });
   paint();
+  new ResizeObserver(schedulePaint).observe(terrainMap);
 
   const territory=$('territoryView'), monument=$('monumentView');
   $('openMaqueta').addEventListener('click',()=>{

@@ -49,22 +49,19 @@
     <g id="territoryStructures"></g>
     <g id="decreeVertices"></g>
     <g id="coreLocation" aria-hidden="true"></g>
-    <g transform="translate(35 44)" fill="#244e3f" aria-hidden="true">
-      <path id="territoryNorth" d="M0-10l-5 15 5-3 5 3z"/>
-      <text x="0" y="-17" text-anchor="middle" font-size="15" font-weight="700">N</text>
-    </g>
   </svg>
-  <div class="territory-notes">
-    <div class="territory-controls" aria-label="Controles de la maqueta">
+  <button id="territoryExplore" type="button" aria-controls="territoryNotes" aria-expanded="false"><span aria-hidden="true">⌕</span> Explorar</button>
+  <div class="territory-controls" role="group" aria-label="Controles de la maqueta">
+      <button id="territoryCompass" type="button" aria-label="Orientar al norte"><svg viewBox="0 0 32 32" aria-hidden="true"><text x="16" y="9">N</text><path id="territoryNorth" d="M16 11l-5 14 5-3 5 3z"/></svg></button>
       <button id="territoryRegion" type="button" aria-pressed="false">Ver región</button>
       <button id="territoryPlus" type="button" aria-label="Acercar">+</button>
       <button id="territoryMinus" type="button" aria-label="Alejar">−</button>
       <button id="territoryHome" type="button" aria-label="Reencuadrar">⌂</button>
-    </div>
+  </div>
+  <div id="territoryNotes" class="territory-notes" hidden>
     <p class="territory-hint">Pellizca para acercar y gira con dos dedos. En computadora, usa la rueda para acercar y Mayús + arrastrar para girar.</p>
     <label class="territory-search">Buscar en el inventario<input id="territoryQuery" type="search" placeholder="Edificio 40B, Cerro Grande…"></label>
     <div id="territoryResults" hidden></div>
-    <p id="territorySelection" role="status" hidden></p>
     <ul class="territory-key">
       <li><i aria-hidden="true"></i><span><strong>Límite federal</strong><small>Decreto del 30 de marzo de 2001 · 7 vértices</small></span></li>
       <li><i aria-hidden="true"></i><span><strong>Amortiguamiento aproximado</strong><small>Franja sombreada. El borde interior se estimó a partir del plano publicado.</small></span></li>
@@ -86,6 +83,8 @@
       <p><a href="https://sic.cultura.gob.mx/documentos/695.pdf#page=2" target="_blank" rel="noopener">Decreto federal</a> · <a href="https://dialnet.unirioja.es/descarga/libro/696505/1.pdf#page=56" target="_blank" rel="noopener">Plano de referencia</a></p>
     </details>
   </div>
+  <aside id="territorySelection" aria-live="polite" hidden></aside>
+  <a class="territory-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
 </section>
 <div id="monumentView" class="monument-view" inert>
 <canvas id="scene" tabindex="0" aria-describedby="mapKeys" aria-label="Mapa interactivo del núcleo monumental de El Tajín"></canvas>
