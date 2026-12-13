@@ -1875,9 +1875,10 @@ function buildTerritoryInventory(){
   add('TU37 · Adoratorio de la Plaza del Edificio 3',{areaOf:'Vestigio junto al Edificio 5',kind:'closed',
     sector:'Núcleo monumental',source:librerosStudy,
     note:'Adoratorio A1 en la figura 77, frente al Edificio 3. El vestigio junto al Edificio 5 queda dentro de la plaza y es una huella candidata. Su contorno visible es menor que los 15 × 11 m publicados y la equivalencia queda pendiente de verificar.'});
-  add('TU44 · Adoratorio de la Plaza Centro Oeste',{areaOf:'Plaza Centro Oeste de El Tajín',kind:'closed',
+  add('TU44 · Adoratorio de la Plaza Centro Oeste',{center:territoryFromCore([319,468]),
+    areaOf:'Plaza Centro Oeste de El Tajín',kind:'closed',approx:true,
     sector:'Poniente de la plaza de los Nichos',source:librerosStudy,
-    note:'Adoratorio central de 11 × 9 m citado en la tabla 4. Su ficha indica la plaza; falta comprobar cuál vestigio corresponde al adoratorio.'});
+    note:'Adoratorio central de 11 × 9 m citado en la tabla 4. El marcador indica el sector central de la plaza delimitada por Nichos, el Edificio 12, TU40 y el muro de contención. La huella, la orientación y la altura siguen pendientes de confirmar.'});
 
   const westArroyoBasement='Basamento aislado al poniente de la Plaza del Arroyo';
   coreShape(westArroyoBasement,[[409,1090],[424,1093],[418,1116],[405,1112]].map(fitLira),true);
