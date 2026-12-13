@@ -1811,7 +1811,7 @@ function buildTerritoryInventory(){
     ['EP2',136535,83776,'Terraza habitacional · E2'],['EP3',136544,83789,'Terraza habitacional · E2'],
     ['EP4',136535,83703],['EP6',136467,83667],['EP8',136664,83919],['EP9',136780,83922],
     ['EP10',136697,83917],['EP11',136713,83906],['EP12',136728,83892],['EP13',136709,83859],
-    ['EP14',136590,82614],['EP14B',136600,82613],['EP15',136346,83639],
+    ['EP14',136590,82614],['EP14B',136600,82613],
     ['EP16',136757,81952,'Tajín Congregación'],['EP17',136763,81952,'Tajín Congregación'],
     ['EP19',136727,81947,'Tajín Congregación']
   ]){
@@ -1819,6 +1819,14 @@ function buildTerritoryInventory(){
       sector:'Exploraciones de Krotser de 1969–1970',source:krotserExcavation,
       note:'Punto de excavación publicado en la tabla de la página 197. Ubicación aproximada al transferir la cuadrícula histórica. El perímetro y su relación con estructuras específicas siguen por comprobar.'});
   }
+
+  const ep15='EP15 · Fogón junto al arroyo';
+  const ep15Center=fromKrotserGrid([136346,83639]);
+  const ep15Report=krotserExcavation.replace('#page=21','#page=16');
+  add(ep15,{center:ep15Center,polys:[rect(...ep15Center,1,1.4)],kind:'closed',approx:true,
+    sector:'Cerro del Oeste',source:ep15Report,
+    note:'Cala de 1 × 1.40 m en la pared suroeste de un pozo moderno junto al arroyo. Al nivel del agua se registraron ceniza, carbón y cerámica quemada, interpretados como un fogón. El rectángulo representa el área excavada. Su posición y orientación son aproximadas y falta delimitar el fogón.'});
+  add('Krotser · EP15',{...records.get(ep15),aliasOf:ep15});
 
   const building15Corner=fromKrotserGrid([136767,84003]);
   const [cornerE,cornerN]=building15Corner;
