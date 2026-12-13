@@ -1163,7 +1163,14 @@ function buildTerritoryInventory(){
     note:'La documentación de 1935–1936 menciona montículos numerados y plataformas junto al acceso previsto al pozo. Queda pendiente cotejar el plano topográfico del expediente El Tajín, B/311.41, legajo 1, fojas 123–125, para distinguir las huellas.'});
   add('Balcones · Plataformas detectadas con LiDAR',{catalogOnly:true,kind:'closed',sector:'Partes altas de El Tajín',
     source:'https://patrimoniomundialmexico.inah.gob.mx/publico/lista_detalle.php?idLista=MTM%3D',
-    note:'El INAH documentó dos plataformas mediante LiDAR en 2013, con bases de unos 10 × 15 m y alturas de 10 a 12 m. Su correspondencia con los contornos de la maqueta requiere una planta con coordenadas.'});
+    note:'El INAH documentó dos plataformas mediante LiDAR en 2013, con bases de unos 10 × 15 m y alturas de 10 a 12 m. Guadalupe Zetina las sitúa en puntos altos del sector norte. Falta cotejar una planta con coordenadas para distinguir sus huellas.'});
+  const survey2013='https://expansion.mx/entretenimiento/2013/03/22/arqueologos-descubren-nuevos-vestigios-en-el-tajin-con-el-uso-de-sensores';
+  add('Tres canchas detectadas con sensores · 2013',{catalogOnly:true,kind:'closed',sector:'El Tajín',
+    source:survey2013,
+    note:'El anuncio del INAH registró tres posibles juegos de pelota en el levantamiento con sensores remotos. Falta cotejar sus identificadores y plantas con las canchas ya representadas para evitar duplicarlas.'});
+  add('Sector habitacional poniente detectado con sensores · 2013',{catalogOnly:true,kind:'house',
+    areaOf:'Cerro Habitacional 1',sector:'Poniente de El Tajín',source:survey2013,
+    note:'El anuncio sitúa en lomeríos al poniente del núcleo los vestigios interpretados como residenciales. El Cerro Habitacional 1 sirve como referencia del sector amplio. Falta comprobar si ambos registros se refieren al mismo conjunto y localizar las huellas individuales.'});
   const peripheralReconnaissance='Reconocimiento periférico de Brüggemann · temporada 1997';
   const reconnaissanceSource='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf#page=45';
   add(peripheralReconnaissance,{catalogOnly:true,kind:'closed',sector:'Periferia de El Tajín',
