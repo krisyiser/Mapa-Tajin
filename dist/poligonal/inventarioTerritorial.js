@@ -1823,6 +1823,20 @@ function buildTerritoryInventory(){
       note:note+' Ubicación aproximada de la cala; extensión de los restos por comprobar.'});
   }
   const krotserArticle='https://www.revistas.inah.gob.mx/index.php/anales/article/view/7416';
+  const terraceE2='Terraza habitacional · E2';
+  const [e2East,e2North]=records.get(terraceE2).center;
+  for(const [section,offset,note] of [
+    ['A',1.25,'Mitad oriental de la cala E2. Entre los hallazgos se registraron tres pisos de estuco superpuestos.'],
+    ['B',-1.25,'Mitad occidental de la cala E2. El perfil registra tres pisos y una alineación de piedras sobre el piso más reciente.']
+  ]){
+    const center=[e2East+offset,e2North];
+    add('E2 · Sección '+section,{center,polys:[rect(...center,2.5,2)],areaOf:terraceE2,
+      approx:true,kind:'closed',sector:'Cerro del Oeste',source:krotserExcavation.replace('#page=21','#page=8'),
+      note:note+' La cala completa mide 5 m de este a oeste por 2 m de ancho. El encaje sobre la retícula histórica es aproximado y queda por delimitar la extensión de los pisos.'});
+  }
+  for(const label of ['Piso de estuco · EP2B','Piso y fogón · EP3B']){
+    add(label,{areaOf:terraceE2,source:krotserExcavation.replace('#page=21','#page=7')});
+  }
   const ep18Patio='Patio del Cerro del Oeste · EP22';
   const ep18Group='Conjunto de patio de EP18 y EP22';
   add(ep18Group,{center:records.get(ep18Patio).center,approx:true,kind:'closed',
