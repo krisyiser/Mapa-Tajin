@@ -699,6 +699,22 @@ function buildTerritoryInventory(){
     });
   }
 
+  for(const [number,flank] of [[1,'poniente'],[2,'oriente']]){
+    add('Cerro del Oeste · Enlace de la loma intermedia '+number,{
+      note:'Franja rayada en el flanco '+flank+' de la terraza, visible en la planta de la p. 127. Es compatible con un acceso escalonado. La función, el número de peldaños y el alzado requieren comprobación.'});
+  }
+  for(const [number,ring] of [
+    [3,[[586,783],[590,782],[593,787],[590,791]]],
+    [4,[[616,796],[627,794],[629,798],[617,801]]],
+    [5,[[668,801],[670,800],[674,825],[671,826]]]
+  ]){
+    const parent='Cerro del Oeste · Enlace de la loma intermedia '+number;
+    const name=parent+' · Contorno interior';
+    coreShape(name,ring.map(hillToCore),true);
+    add(name,{areaOf:parent,sector:'Cerro del Oeste',source:westPlan,
+      note:'Detalle interior legible en el enlace entre terrazas de la planta de la p. 127. El encaje es aproximado. Queda por verificar la identidad y la altura del rasgo.'});
+  }
+
   // Interior lines read in the intermediate hill crop from the same plan.
   for(const [number,ring] of [
     [1,[[544,711],[551,711],[548,725],[542,725]]],
