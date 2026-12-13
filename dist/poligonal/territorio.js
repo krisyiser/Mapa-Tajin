@@ -25,7 +25,8 @@
   const terrainMap=$('territoryMap');
   const inventory=buildTerritoryInventory();
   const context=$('territoryContext'), structures=$('territoryStructures');
-  let angle=-.2, drag=null, pending=false, viewScale=1;
+  let angle=-.2, pending=false, viewScale=1;
+  const pointers=new Map();
 
   function useMesh(){
     mesh=regional?relieveRegional:territoryTerrain;
@@ -218,7 +219,7 @@
         svg('text',{x:x+6,y:y-5},layer).textContent=entry.name;
         pinSpots.push([x,y]);
       }
-      layer.addEventListener('click',()=>selectEntry(entry));
+      layer.addEventListener('click',()=>selectEntry(entry,false));
     }
     core.style.display=zoom>=2.1?'none':'';
     $('territoryNorth').setAttribute('transform','rotate('+(Math.atan2(s,c*tilt)*180/Math.PI)+')');
@@ -228,10 +229,17 @@
     if(!pending){pending=true;requestAnimationFrame(paint);}
   }
   function rotate(delta){angle+=delta;schedulePaint();}
-  function zoomBy(factor){
+  function zoomBy(factor,anchor,rotation=0){
+    const previousZoom=zoom;
+    const oldOffset=anchor&&worldOffset(anchor.x-width/2,anchor.y-height/2,angle,viewScale);
     zoom=Math.max(1,Math.min(regional?100:45,zoom*factor));
+    angle+=rotation;
     if(zoom===1)focus=null;
     else if(!focus)focus=regional?[669200,2261740]:[eastCenter,northCenter];
+    if(focus&&oldOffset){
+      const nextOffset=worldOffset(anchor.x-width/2,anchor.y-height/2,angle,viewScale*zoom/previousZoom);
+      shiftFocus(oldOffset[0]-nextOffset[0],oldOffset[1]-nextOffset[1]);
+    }
     schedulePaint();
   }
   function reset(){
@@ -243,7 +251,7 @@
   $('territoryRegion').onclick=()=>{
     regional=!regional;useMesh();reset();
   };
-  function selectEntry(entry){
+  function selectEntry(entry,recenter=true){
     const panel=$('territorySelection');
     panel.replaceChildren();
     panel.hidden=false;
@@ -251,14 +259,16 @@
     title.textContent=entry.name;
     panel.append(title,document.createElement('br'));
     if(entry.center){
-      const [e,n]=entry.center;
-      const local=territoryTerrain;
-      regional=!(e>=local.west&&e<=local.west+(local.heights[0].length-1)*local.step&&
-        n<=local.north&&n>=local.north-(local.heights.length-1)*local.step);
-      useMesh();
-      focus=entry.center;
-      zoom=entry.polys?.length?(regional?50:13):(regional?4:3);
-      schedulePaint();
+      if(recenter){
+        const [e,n]=entry.center;
+        const local=territoryTerrain;
+        regional=!(e>=local.west&&e<=local.west+(local.heights[0].length-1)*local.step&&
+          n<=local.north&&n>=local.north-(local.heights.length-1)*local.step);
+        useMesh();
+        focus=entry.center;
+        zoom=entry.polys?.length?(regional?50:13):(regional?4:3);
+        schedulePaint();
+      }
       panel.append(entry.approx?'Ubicación aproximada. ':'');
     }else panel.append('Sin emplazamiento individual verificable. ');
     panel.append(entry.note??'');
@@ -302,29 +312,69 @@
     if(term&&!matches.length)results.textContent='Sin coincidencias.';
   });
 
+  function localPoint(event){
+    return new DOMPoint(event.clientX,event.clientY).matrixTransform(terrainMap.getScreenCTM().inverse());
+  }
+  function worldOffset(dx,dy,bearing,scale){
+    const x=dx/scale,y=dy/(tilt*scale),c=Math.cos(bearing),s=Math.sin(bearing);
+    return [c*x+s*y,s*x-c*y];
+  }
+  function shiftFocus(east,northing){
+    focus=[
+      Math.max(west,Math.min(west+(cols-1)*step,focus[0]+east)),
+      Math.max(north-(rows-1)*step,Math.min(north,focus[1]+northing))
+    ];
+  }
+  terrainMap.addEventListener('wheel',event=>{
+    event.preventDefault();
+    zoomBy(event.deltaY<0?1.14:1/1.14,localPoint(event));
+  },{passive:false});
+  terrainMap.addEventListener('contextmenu',event=>event.preventDefault());
   terrainMap.addEventListener('pointerdown',event=>{
-    if(!event.isPrimary || event.button!==0 || event.target.closest('.territory-structure'))return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY,pan:zoom>1&&!event.shiftKey};
+    if((event.button!==0&&event.button!==2)||pointers.size>=2)return;
+    const point=localPoint(event);
+    const layer=event.target.closest('.territory-structure');
+    const rotateDrag=event.button===2||event.ctrlKey||event.shiftKey;
+    pointers.set(event.pointerId,{point,start:point,layer,rotateDrag,moved:false});
+    if(pointers.size===2)pointers.forEach(pointer=>{pointer.moved=true;});
     terrainMap.setPointerCapture(event.pointerId);
   });
   terrainMap.addEventListener('pointermove',event=>{
-    if(drag?.id!==event.pointerId)return;
-    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-    if(drag.pan&&focus){
-      const matrix=terrainMap.getScreenCTM();
-      const scale=viewScale*matrix.a;
-      const x=dx/scale,y=dy/(tilt*scale);
-      const c=Math.cos(angle),s=Math.sin(angle);
-      focus=[
-        Math.max(west,Math.min(west+(cols-1)*step,focus[0]-c*x-s*y)),
-        Math.max(north-(rows-1)*step,Math.min(north,focus[1]-s*x+c*y))
-      ];
+    const pointer=pointers.get(event.pointerId);
+    if(!pointer)return;
+    const after=localPoint(event);
+    const before=pointer.point;
+    if(!pointer.moved&&Math.hypot(after.x-pointer.start.x,after.y-pointer.start.y)<5)return;
+    pointer.moved=true;
+    pointer.point=after;
+    const dx=after.x-before.x,dy=after.y-before.y;
+    const other=[...pointers.values()].find(item=>item!==pointer)?.point;
+    if(other){
+      const oldDistance=Math.hypot(before.x-other.x,before.y-other.y);
+      const distance=Math.hypot(after.x-other.x,after.y-other.y);
+      if(oldDistance<7||distance<7)return;
+      const midpoint={x:(before.x+other.x)/2,y:(before.y+other.y)/2};
+      const delta=Math.atan2(after.y-other.y,after.x-other.x)-Math.atan2(before.y-other.y,before.x-other.x);
+      zoomBy(distance/oldDistance,midpoint,delta);
+      if(focus)shiftFocus(...worldOffset(-dx/2,-dy/2,angle,viewScale));
+    }else if(pointer.rotateDrag||zoom===1){
+      rotate(dx*.009);
+    }else if(focus){
+      shiftFocus(...worldOffset(-dx,-dy,angle,viewScale));
       schedulePaint();
-    }else rotate(dx*.009);
-    drag.x=event.clientX;
-    drag.y=event.clientY;
+    }
   });
-  terrainMap.addEventListener('lostpointercapture',()=>{drag=null;});
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+    terrainMap.addEventListener(type,event=>{
+      const pointer=pointers.get(event.pointerId);
+      if(!pointer)return;
+      pointers.delete(event.pointerId);
+      if(type==='pointerup'&&!pointer.moved&&!pointer.rotateDrag){
+        if(pointer.layer)pointer.layer.dispatchEvent(new MouseEvent('click'));
+        else $('territorySelection').hidden=true;
+      }
+    });
+  }
   terrainMap.addEventListener('keydown',event=>{
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(event.key))return;
     event.preventDefault();

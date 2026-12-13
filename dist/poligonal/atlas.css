@@ -233,7 +233,7 @@ dialog{max-height:85dvh}
   .territory-notes{align-self:end}
 }
 
-#territoryMap{cursor:grab;touch-action:pan-y}
+#territoryMap{cursor:grab;touch-action:none}
 #territoryMap:active{cursor:grabbing}
 #territoryMap:focus-visible{outline:2px solid #557451;outline-offset:-2px;border-radius:10px}
 #decreeVertices text,#coreLocation text{font-size:17px;stroke-width:4.5}
@@ -276,7 +276,7 @@ dialog{max-height:85dvh}
 .territory-structure .structure-wall{filter:brightness(.72)}
 .territory-structure.approximate polygon{stroke-dasharray:3 2}
 @media(max-width:680px){
- .territory{grid-template-rows:auto minmax(190px,min(48dvh,380px)) auto}
+ .territory{grid-template-rows:auto minmax(220px,min(60dvh,480px)) auto}
  .territory-key{grid-template-columns:1fr 1fr;gap:4px 10px}
  .territory-key li:nth-child(-n+2){grid-column:1/-1}
  .territory-hint{margin:0 0 6px}
