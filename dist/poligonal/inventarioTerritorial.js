@@ -235,6 +235,10 @@ function buildTerritoryInventory(){
     add(name,{areaOf:'Edificio 40B',sector:'Conjunto de las Columnas',source:building40BPlan,
       note:'Saliente rectangular dibujado en la figura 28a entre el tramo en L y el Edificio 40. Su huella y encaje son aproximados. Queda por comprobar su función y si conserva peldaños.'});
   }
+  const eastStair40='Edificio 40 · Escalinata oriente';
+  coreShape(eastStair40,[[353,266],[366,266],[366,282],[353,282]].map(fit40B),true);
+  add(eastStair40,{areaOf:'Edificio 40',sector:'Conjunto de las Columnas',source:building40BPlan,
+    note:'Sector candidato al pie de la fachada oriental, entre el Edificio 40 y los dos tramos del 40B. Pascual Soto documenta el acceso desde Tajín Chico. La franja marca el sector aproximado a partir de la figura 28a. El eje, el ancho, el recorrido cuesta abajo y los peldaños quedan por verificar.'});
 
   const plan40='https://www.ebooks.esteticas.unam.mx/files/original/dfbfa3e9c0eaf15266b97063a878bfca.pdf#page=86';
   const center40=columns[3].poly.reduce(([x,y],[u,v],_,ring)=>[x+u/ring.length,y+v/ring.length],[0,0]);
