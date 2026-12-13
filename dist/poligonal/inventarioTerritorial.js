@@ -1750,6 +1750,19 @@ function buildTerritoryInventory(){
       add(name+' · '+label,{areaOf:name,sector:name,source:lidarStudy,note});
     }
   }
+  for(const [hill,label,parent,note] of [
+    [1,'Patio hundido de la cota 171','Conjunto del patio hundido','Patio formado entre dos estructuras sobre un basamento común.'],
+    [1,'Estructura de la cota 170','Conjunto del patio hundido','Tercera estructura relacionada con el conjunto del patio hundido.'],
+    [2,'Cancha de las cotas 142 a 160','Conjunto de las cotas 142 a 160','Cancha registrada dentro del grupo que también contiene dos plazas ceremoniales.'],
+    [2,'Dos terrazas de las cotas 142 a 160','Conjunto de las cotas 142 a 160','Par de terrazas registrado junto al grupo de 45 estructuras.'],
+    [2,'Dos terrazas de las cotas 126 a 130','Terrazas y vestigios de las cotas 126 a 130','Par de terrazas en el nivel bajo, junto a estructuras menores aisladas.'],
+    [3,'Terrazas del noreste','Conjunto de las cotas 165,5 y 166','Área de terrazas al noreste de las cuatro estructuras de los dos niveles.'],
+    [4,'Cancha de la cota 152,5','Conjunto de la cota 152,5','Juego de pelota registrado dentro del grupo de 14 estructuras.']
+  ]){
+    const sector='Cerro Habitacional '+hill;
+    add(sector+' · '+label,{areaOf:sector+' · '+parent,catalogOnly:true,kind:'closed',
+      sector,source:lidarStudy,note:note+' La cota y la relación espacial proceden de la prospección remota de 2014. Falta cotejar su huella.'});
+  }
 
   const krotserExcavation='https://revistas.inah.gob.mx/index.php/anales/article/download/7416/8259#page=21';
   const nichesCenter=territoryFromCore(sites.find(site=>site.name==='Pirámide de los Nichos').center);
