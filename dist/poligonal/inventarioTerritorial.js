@@ -665,6 +665,23 @@ function buildTerritoryInventory(){
     });
   }
 
+  // Interior lines read in the intermediate hill crop from the same plan.
+  for(const [number,ring] of [
+    [1,[[544,711],[551,711],[548,725],[542,725]]],
+    [2,[[562,708],[588,713],[586,718],[562,714]]],
+    [3,[[585,731],[593,730],[597,756],[588,759]]],
+    [4,[[569,758],[580,756],[582,761],[570,765]]],
+    [5,[[612,740],[619,736],[631,750],[623,755]]],
+    [6,[[607,766],[625,758],[635,778],[615,786]]],
+    [7,[[654,787],[665,786],[666,791],[654,793]]]
+  ]){
+    const parent='Cerro del Oeste · Loma intermedia '+number;
+    const name=parent+' · Contorno interior';
+    coreShape(name,ring.map(hillToCore),true);
+    add(name,{areaOf:parent,sector:'Cerro del Oeste',source:westPlan,
+      note:'Línea interior visible en la planta de la loma intermedia. El encaje es aproximado. La clave del basamento y el desnivel de su cuerpo interior quedan por confirmar.'});
+  }
+
   for(const [label,ring,note] of [
     ['Plaza de la plataforma de la cresta norte',[[496,295],[509,293],[515,322],[521,327],[496,330]],
       'Espacio entre los basamentos de la plataforma situada al sur del recinto alargado de la cresta norte.'],
