@@ -2968,6 +2968,10 @@ function buildTerritoryInventory(){
     sector:'Proyecto Arqueológico Coatzintla',source:coatzintlaReport+'#page=20',
     note:'Unidad habitacional documentada con nueve edificios alrededor de una plaza, sobre dos terrazas. La lámina topográfica de la p. 14 señala el conjunto. Su encaje geográfico y las huellas individuales quedan por cotejar.'});
   for(const [name,areaOf,page,note] of [
+    ['Corralillos · Edificio cortado por la carretera','Conjunto A',15,
+      'Basamento del Conjunto A que el informe registra como mutilado por la carretera hacia Corralillo y La Palma. El cruce es una referencia histórica para el registro del plano. Falta identificar la clave del edificio y la huella conservada.'],
+    ['Corralillos · Plataforma del edificio mayor del Conjunto A','Edificio mayor del Conjunto A',16,
+      'Plataforma baja sobre la que se levanta el edificio dominante. El informe ubica las dos canchas propuestas al este del edificio. Falta delimitar la plataforma.'],
     ['Corralillos · Muro sur de la plaza entre A y B','Corralillos',17,
       'Muro estucado de piedra en talud, orientado de este a oeste, de unos 3 m de altura media. Marca el cambio de nivel hacia las plazas de acceso.'],
     ['Corralillos · Tres plazas de acceso al Conjunto B','Conjunto B',17,
@@ -3011,7 +3015,7 @@ function buildTerritoryInventory(){
   for(const [parent,page,children] of [
     ['Corralillos',24,[
       ['Conjunto A','Conjunto al noreste del sitio. Incluye el edificio mayor y una cancha.'],
-      ['Edificio mayor del Conjunto A','Edificio principal identificado en el plano general.'],
+      ['Edificio mayor del Conjunto A','Edificio principal identificado en el plano general. El reconocimiento registra unos 40 m de base y 9 m de altura. Se levanta sobre una plataforma baja, al oeste de las dos canchas descritas. Falta confirmar su clave y su huella.'],
       ['Juego de Pelota del Conjunto A','Cancha citada en el plano general del sitio.'],
       ['Conjunto B','Conjunto en una posición elevada sobre la explanada.'],
       ['Conjunto C','Conjunto menor con función habitacional propuesta.']]],
