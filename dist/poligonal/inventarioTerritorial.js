@@ -178,6 +178,10 @@ function buildTerritoryInventory(){
       'Vestigio occidental al pie de la fachada sur.'],
     ['Edificio A · Vestigio sur oriente',[[287,247],[299,253],[294,265],[282,260]],
       'Vestigio oriental al pie de la fachada sur.'],
+    ['Edificio A · Alineación en la ladera norponiente',[[207,147],[214,144],[216,151],[207,170],[196,188],[185,208],[178,205],[185,190],[197,172]],
+      'Franja estrecha que cruza la pendiente al norponiente del basamento. El levantamiento permite seguir su dirección; queda por comprobar si corresponde a una contención o a otro elemento constructivo.'],
+    ['Edificio A · Borde superior de la terraza norte',[[242,94],[248,95],[255,111],[263,132],[274,142],[293,149],[290,155],[271,151],[257,143],[249,121]],
+      'Quiebre lineal dibujado entre la ladera y la cabecera de la terraza. Falta verificar si se conserva mampostería a lo largo de este borde.'],
     ['Edificio A · Adosamiento oriental',[[373,231],[382,235],[372,258],[364,253]],
       'Saliente visible al este del basamento principal.']
   ]){
