@@ -155,6 +155,8 @@ function buildTerritoryInventory(){
       'Superficie superior alargada delimitada por la línea interior del basamento F.','Edificio F'],
     ['Edificio G · Contorno superior',[[735,1145],[747,1153],[731,1180],[745,1191],[722,1229],[708,1219],[693,1239],[682,1232],[694,1211],[680,1202],[705,1165],[718,1173]],
       'Borde superior de planta quebrada, con entrantes y salientes en ambos extremos. El dibujo conserva la forma relativa de esos quiebres.','Edificio G'],
+    ['Edificio C · Tramo escalonado hacia la plaza',[[427,1060],[448,1075],[441,1084],[421,1069]],
+      'Tramo corto con peldaños dibujado en el flanco de la plaza, en la cara opuesta al vestigio de acceso poniente. El número exacto de peldaños y su conservación quedan por verificar.','Edificio C'],
     ['Edificio P · Contorno superior',[[390,944],[405,955],[400,962],[385,951]],
       'Línea interior del basamento P, en la plataforma compartida con M, N, O y R.','Edificio P'],
     ['Edificio D · Contorno interior',[[484,1167],[505,1182],[500,1189],[476,1174]],
