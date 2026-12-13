@@ -2967,6 +2967,19 @@ function buildTerritoryInventory(){
   add('Conjunto D',{areaOf:'Corralillos',catalogOnly:true,kind:'house',
     sector:'Proyecto Arqueológico Coatzintla',source:coatzintlaReport+'#page=20',
     note:'Unidad habitacional documentada con nueve edificios alrededor de una plaza, sobre dos terrazas. La lámina topográfica de la p. 14 señala el conjunto. Su encaje geográfico y las huellas individuales quedan por cotejar.'});
+  for(const [name,areaOf,page,note] of [
+    ['Corralillos · Muro sur de la plaza entre A y B','Corralillos',17,
+      'Muro estucado de piedra en talud, orientado de este a oeste, de unos 3 m de altura media. Marca el cambio de nivel hacia las plazas de acceso.'],
+    ['Corralillos · Tres plazas de acceso al Conjunto B','Conjunto B',17,
+      'Tres plazas junto al muro en talud. El informe describe cinco edificios pequeños alrededor de cada plaza. Queda por cotejar si algún edificio delimita más de una plaza y cómo corresponden a las claves del inventario.'],
+    ['Corralillos · Edificio con nichos del Conjunto B','Conjunto B',26,
+      'Edificio que remata la sucesión de plazas en la pendiente del Conjunto B. Falta establecer su correspondencia con los edificios numerados.'],
+    ['Corralillos · Plaza de la cima del Conjunto C','Conjunto C',19,
+      'Plaza en la cima del cerro, delimitada por montículos pequeños. Falta cotejar su perímetro con las plazas numeradas del catálogo.']
+  ]){
+    add(name,{areaOf,catalogOnly:true,kind:'closed',sector:'Proyecto Arqueológico Coatzintla',
+      source:coatzintlaReport+'#page='+page,note});
+  }
   for(const [name,areaOf,note] of [
     ['Conjunto de La Laja','Corralillos','Conjunto menor aislado. El reconocimiento registró montículos pequeños hacia La Laja. Falta individualizar sus huellas.'],
     ['Conjunto de la comunidad Corralillo','Corralillos','Conjunto menor con una cancha documentada. El informe registra daños extensos por la expansión habitacional.'],
