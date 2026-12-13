@@ -868,6 +868,10 @@ function buildTerritoryInventory(){
       'Alineación de piedra dibujada al exterior del lado poniente del Patio Hundido, separada del pórtico. Su función y continuidad quedan por comprobar.'],
     ['Edificio 42 · Alineación en la esquina norponiente',[[183,270],[190,268],[191,284],[189,304],[185,320],[178,324],[176,320],[180,304],[182,286]],columnsPlan,
       'Tramo de mampostería que sobresale hacia el norte en el encuentro con el muro septentrional del patio. Queda por verificar a qué recinto pertenecía.'],
+    ['Edificio 42 · Prolongación al sureste del Patio Hundido',[[370,453],[386,456],[382,479],[372,506],[360,533],[343,523],[355,496],[362,478]],columnsPlan,
+      'Franja de mampostería que continúa hacia el sur desde la esquina oriental del patio según la planta de Lira López. Queda por comprobar su función y continuidad.'],
+    ['Edificio 42 · Alineación exterior al oriente',[[591,363],[600,363],[590,392],[578,420],[566,447],[557,476],[547,505],[534,533],[526,532],[537,503],[548,473],[557,445],[570,417],[583,387]],columnsPlan,
+      'Segmento del borde oriental dibujado junto al área de derrumbe. El trazo sigue la alineación visible en la planta; su relación con los recintos superiores queda pendiente.'],
     ['Edificio 42 · Pirámide adosada del Patio Hundido',[[363,418],[381,421],[374,446],[356,441]],columnsPlan.replace('#page=67','#page=83'),
       'Las fotografías y el capítulo III documentan una pirámide adosada de seis cuerpos, en el extremo oriente del patio. La huella indica su emplazamiento relativo junto al pórtico; los seis cuerpos se consignan en el catálogo.']
   ]){
