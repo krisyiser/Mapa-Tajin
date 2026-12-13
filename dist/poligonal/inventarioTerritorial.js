@@ -1171,6 +1171,13 @@ function buildTerritoryInventory(){
   add('Sector habitacional poniente detectado con sensores · 2013',{catalogOnly:true,kind:'house',
     areaOf:'Cerro Habitacional 1',sector:'Poniente de El Tajín',source:survey2013,
     note:'El anuncio sitúa en lomeríos al poniente del núcleo los vestigios interpretados como residenciales. El Cerro Habitacional 1 sirve como referencia del sector amplio. Falta comprobar si ambos registros se refieren al mismo conjunto y localizar las huellas individuales.'});
+  const mapping3DStudy='https://www.academia.edu/38066098/APLICACIONES_PR%C3%81CTICAS_DE_LOS_SISTEMAS_DE_INFORMACI%C3%93N_GEOGR%C3%81FICA_EN_LA_ARQUEOLOG%C3%8DA_MEXICANA_SEIS_ESTUDIOS_DE_CASO';
+  add('Mapeo Digital 3D El Tajín · Cinco conjuntos del sector norte',{catalogOnly:true,kind:'closed',
+    sector:'Norte de la poligonal de El Tajín',source:mapping3DStudy,
+    note:'El balance de Guadalupe Zetina registra 91 estructuras nuevas en cinco conjuntos. La figura 4-5 muestra el cotejo con Krotser. Las fichas vectoriales del proyecto permitirían ubicar las huellas y comprobar qué registros coinciden con los cerros habitacionales y otros grupos ya representados.'});
+  add('Mapeo Digital 3D El Tajín · Rasgos al norte de las Columnas',{catalogOnly:true,kind:'closed',
+    areaOf:'Conjunto de las Columnas',sector:'Norte del Conjunto de las Columnas',source:mapping3DStudy,
+    note:'El mismo balance registra 40 rasgos y estructuras en la porción norte del Complejo de las Columnas. La figura 4-7 ilustra el análisis de los cuadrantes septentrionales. Falta la capa georreferenciada para individualizar las huellas y cotejarlas con el catálogo.'});
   const peripheralReconnaissance='Reconocimiento periférico de Brüggemann · temporada 1997';
   const reconnaissanceSource='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf#page=45';
   add(peripheralReconnaissance,{catalogOnly:true,kind:'closed',sector:'Periferia de El Tajín',
