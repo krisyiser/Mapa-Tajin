@@ -1153,6 +1153,17 @@ function buildTerritoryInventory(){
     sector:'Reconocimientos de la periferia de El Tajín',
     source:'https://www.academia.edu/14266902/PROGRAMA_INTERINSTITUCIONALDE_DOCTORADO_EN_ARQUITECTURA_PIDA_UNIVERSIDAD_AUT%C3%93NOMA_DE_AGUASCALIENTES_UNIVERSIDAD_DE_COLIMA_UNIVERSIDAD_DE_GUANAJUATO_UNIVERSIDAD_MICHOACANA_DE_SAN_NICOL%C3%81S_DE_HIDALGO_La_incidencia_del_Estado_en_la_conservaci%C3%B3n_de_las_zonas_arqueol%C3%B3gicas_patrimonio_mundial_en_M%C3%A9xico',
     note:'Referencia de archivo al rescate arqueológico de 2004, registrado en el inventario de intervenciones del INAH. El informe de campo y las láminas quedan por cotejar para confirmar si contienen estructuras que se puedan ubicar.'});
+  const ojitalSource='https://ciesas.repositorioinstitucional.mx/jspui/bitstream/1015/1489/1/TE%20H.G.%202022%20Metztli%20Sarai%20Hernandez%20Garcia.pdf#page=165';
+  const [nichosE,nichosN]=records.get('Pirámide de los Nichos').center;
+  add('Pozo Ojital I · Referencia histórica',{center:[nichosE+410,nichosN-23],
+    approx:true,kind:'closed',sector:'Entorno oriental de El Tajín',source:ojitalSource,
+    note:'Referencia petrolera histórica. El punto se leyó en la figura 3.17 por su distancia y rumbo respecto a la Pirámide de los Nichos, usando la barra de 400 m. Su posición puede orientar el cotejo de los montículos citados en el expediente.'});
+  add('Montículos y plataformas del entorno de Ojital I',{areaOf:'Pozo Ojital I · Referencia histórica',
+    catalogOnly:true,kind:'closed',sector:'Entorno oriental de El Tajín',source:ojitalSource,
+    note:'La documentación de 1935–1936 menciona montículos numerados y plataformas junto al acceso previsto al pozo. Queda pendiente cotejar el plano topográfico del expediente El Tajín, B/311.41, legajo 1, fojas 123–125, para distinguir las huellas.'});
+  add('Balcones · Plataformas detectadas con LiDAR',{catalogOnly:true,kind:'closed',sector:'Partes altas de El Tajín',
+    source:'https://patrimoniomundialmexico.inah.gob.mx/publico/lista_detalle.php?idLista=MTM%3D',
+    note:'El INAH documentó dos plataformas mediante LiDAR en 2013, con bases de unos 10 × 15 m y alturas de 10 a 12 m. Su correspondencia con los contornos de la maqueta requiere una planta con coordenadas.'});
   const peripheralReconnaissance='Reconocimiento periférico de Brüggemann · temporada 1997';
   const reconnaissanceSource='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf#page=45';
   add(peripheralReconnaissance,{catalogOnly:true,kind:'closed',sector:'Periferia de El Tajín',
