@@ -232,6 +232,17 @@ function buildTerritoryInventory(){
   add(southBSupports,{polys:supportRings.map(ring=>ring.map(territoryFromCore)),
     areaOf:'Edificio B · Recinto superior sur',sector:'Tajín Chico',source:chicoTopographicPlan,
     note:'Cuatro huellas pequeñas dibujadas dentro del recinto sur en la figura 185. El trazado y el encaje son aproximados. Falta comprobar si funcionaban como apoyos u otros elementos constructivos.'});
+  const fitSouthChico=([x,y])=>[468+(x-356)*30/119,276+(y-430)*30/119];
+  for(const [name,ring,note] of [
+    ['Terraza al sureste del Edificio C',[[350,547],[372,511],[399,529],[447,564],[451,576],[413,623],[384,602],[351,580],[340,569]],
+      'Superficie casi plana delimitada al sureste del Edificio C en la figura 185. Su relación con las huellas rotuladas en la figura 29 sigue por comprobar.'],
+    ['Borde inferior de la terraza al sureste del Edificio C',[[336,564],[352,575],[380,595],[414,621],[408,629],[375,607],[346,587],[329,575]],
+      'Franja que limita la terraza hacia el punto donde se estrechan las curvas de nivel. Falta comprobar si conserva un muro y medir su alzado.']
+  ]){
+    coreShape(name,ring.map(fitSouthChico),true);
+    add(name,{underlay:true,areaOf:'Edificio C',sector:'Tajín Chico',source:chicoTopographicPlan,
+      note:note+' El encaje sobre la maqueta es aproximado.'});
+  }
   // Fig. 28a is drawn with north at right. Register the two traces to
   // the east flank of the 40, using that flank as the local scale.
   const [flankNorth,flankSouth]=alignColumns([[817,643],[786,772]]);
