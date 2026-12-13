@@ -2967,6 +2967,16 @@ function buildTerritoryInventory(){
   add('Conjunto D',{areaOf:'Corralillos',catalogOnly:true,kind:'house',
     sector:'Proyecto Arqueológico Coatzintla',source:coatzintlaReport+'#page=20',
     note:'Unidad habitacional documentada con nueve edificios alrededor de una plaza, sobre dos terrazas. La lámina topográfica de la p. 14 señala el conjunto. Su encaje geográfico y las huellas individuales quedan por cotejar.'});
+  for(const [name,areaOf,note] of [
+    ['Conjunto de La Laja','Corralillos','Conjunto menor aislado. El reconocimiento registró montículos pequeños hacia La Laja. Falta individualizar sus huellas.'],
+    ['Conjunto de la comunidad Corralillo','Corralillos','Conjunto menor con una cancha documentada. El informe registra daños extensos por la expansión habitacional.'],
+    ['Juego de pelota de la comunidad Corralillo','Conjunto de la comunidad Corralillo','Cancha del conjunto menor de la comunidad, citada en el reconocimiento. Falta comprobar su huella y qué partes se conservan.'],
+    ['Conjunto de La Limonera','Corralillos','Conjunto menor aislado con un juego de pelota documentado.'],
+    ['Juego de pelota de La Limonera','Conjunto de La Limonera','Cancha citada en el reconocimiento. Faltan la planta y los puntos de control para situarla.']
+  ]){
+    add(name,{areaOf,catalogOnly:true,kind:'closed',sector:'Proyecto Arqueológico Coatzintla',
+      source:coatzintlaReport+'#page=19',note});
+  }
   for(const name of ['La Estrella','Zacate Colorado']){
     add(name,{...records.get('Conjunto G'),aliasOf:'Conjunto G',
       note:'Denominación documentada del sitio que el proyecto registra como Conjunto G. Marcador regional aproximado basado en las coordenadas históricas.'});
