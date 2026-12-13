@@ -931,9 +931,12 @@ function buildTerritoryInventory(){
     add(name,{sector:'Conjunto de las Columnas',source:excavation42,
       note:note+' La huella aproxima el emplazamiento a partir del levantamiento general y del sector EP8. No se reconstruyen los peldaños.'});
   }
-  add('Edificio 42 · Escalinata del Pórtico Oriente',{areaOf:'Pórtico Oriente del 42',kind:'closed',
-    sector:'Conjunto de las Columnas',source:columnsPlan.replace('#page=67','#page=82'),
-    note:'Escalinata con alfardas en la fachada oriental del pórtico. La publicación señala discrepancias sobre su posición central o descentrada. Su perímetro queda pendiente.'});
+  const eastPorticoStair='Edificio 42 · Escalinata del Pórtico Oriente';
+  const eastPorticoStairTrace=[[503,396],[520,404],[512,419],[501,443],[488,437],[492,423]];
+  coreShape(eastPorticoStair,eastPorticoStairTrace.map(fitCourt),true,columns[2].rise);
+  add(eastPorticoStair,{areaOf:'Pórtico Oriente del 42',sector:'Conjunto de las Columnas',
+    source:columnsPlan.replace('#page=67','#page=82'),
+    note:'La huella candidata sigue el tramo con líneas transversales en el frente oriental de la figura 14. La publicación describe alfardas y recoge interpretaciones distintas sobre la posición de la escalinata. Quedan por comprobar la identificación de este tramo, sus límites y el número de peldaños.'});
   // Positions refer to the sectors described in the report, registered
   // against the west façade of the Santiago survey. They are not grid corners.
   for(const [code,position,note] of [
