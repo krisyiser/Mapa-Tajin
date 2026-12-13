@@ -1823,6 +1823,21 @@ function buildTerritoryInventory(){
       note:note+' Ubicación aproximada de la cala; extensión de los restos por comprobar.'});
   }
   const krotserArticle='https://www.revistas.inah.gob.mx/index.php/anales/article/view/7416';
+  const ep18Patio='Patio del Cerro del Oeste · EP22';
+  const ep18Group='Conjunto de patio de EP18 y EP22';
+  add(ep18Group,{center:records.get(ep18Patio).center,approx:true,kind:'closed',
+    sector:'Cerro del Oeste',source:krotserExcavation.replace('#page=21','#page=10'),
+    note:'Krotser describe un patio con montículos y terrazas sobre un espolón occidental. El punto corresponde a la cala EP22 como referencia del conjunto. Su perímetro queda por cotejar.'});
+  add(ep18Patio,{areaOf:ep18Group,source:krotserExcavation.replace('#page=21','#page=11'),
+    note:'Cala abierta en el patio, al pie del lado poniente del montículo alto y a unos 21 m de EP18. Registró el piso del patio a unos 80 cm de profundidad. Falta delimitar su extensión.'});
+  for(const [label,note] of [
+    ['Montículo alto al oriente','Montículo revestido con piedra en el lado oriental del patio.'],
+    ['Montículo alargado al norte','Montículo bajo y alargado que cierra el lado norte del patio.'],
+    ['Juego de pelota al oriente','Cancha citada entre las construcciones al este del montículo alto. Su correspondencia con las canchas dibujadas queda pendiente.']
+  ]){
+    add(ep18Group+' · '+label,{areaOf:ep18Group,catalogOnly:true,kind:'closed',sector:'Cerro del Oeste',
+      source:krotserExcavation.replace('#page=21','#page=10'),note:note+' Falta identificar su huella individual.'});
+  }
   add('Montículo habitacional · EP18',{kind:'house',source:krotserArticle,
     note:'El reconocimiento sitúa aquí una vivienda alargada del grupo de patio del Cerro del Oeste. La excavación documentó dos pisos de estuco. El marcador aproxima el centro del montículo; su perímetro sigue pendiente.'});
   for(const [name,parent,width,length,note] of [
