@@ -2757,6 +2757,8 @@ function buildTerritoryInventory(){
     [5,[[354,544],[404,546],[398,622],[348,620]]],
     ['Edificio 1 · Plataforma superior',[[414,510],[505,480],[524,504],[431,535]]],
     ['Edificio 2 · Plataforma superior',[[407,774],[458,752],[474,767],[422,790]]],
+    ['Edificio 3 · Contorno intermedio',[[433,676],[491,668],[505,717],[440,725]]],
+    ['Edificio 4 · Contorno intermedio',[[581,666],[678,649],[702,722],[607,741]]],
     ['Edificio 3 · Núcleo superior',[[443,682],[486,675],[498,711],[451,720]]],
     ['Edificio 4 · Núcleo superior',[[596,673],[667,659],[690,718],[620,731]]],
     ['Edificio 3 · Contorno de cima',[[457,688],[480,684],[486,703],[462,707]]],
@@ -2772,6 +2774,8 @@ function buildTerritoryInventory(){
   }
   for(const number of [3,4]){
     const parent='Tlahuanapa · Edificio '+number;
+    add(parent+' · Contorno intermedio',{areaOf:parent,
+      note:'Línea entre el perímetro basal y el núcleo superior en la figura 11. Se marca como aproximada. Falta un corte para comprobar a qué altura se encontraba.'});
     add(parent+' · Contorno de cima',{areaOf:parent,surfaceRise:6,
       note:'Línea más interior del basamento en la figura 11. El encaje sobre la cima es aproximado y queda por comprobar si el contorno delimita una construcción independiente.'});
   }
