@@ -743,6 +743,22 @@ function buildTerritoryInventory(){
       note:'Contorno discontinuo dibujado al oriente de los basamentos de la plaza alta. El emplazamiento es aproximado y se desconoce si el trazo delimita restos constructivos.'});
   }
 
+  for(const [label,ring,note] of [
+    ['Plataforma central del espolón sur',[[159,391],[228,391],[229,438],[159,438]],
+      'Rectángulo de línea continua dibujado entre los basamentos laterales del espolón, inmediatamente al sur de la franja escalonada.'],
+    ['Cuerpo inferior del espolón sur',[[151,478],[225,478],[234,494],[234,555],
+      [149,555],[148,541]],'Contorno inferior al sur del cuerpo central. Los quiebres siguen los bordes visibles en el croquis.'],
+    ['Espolón sur 11 · Contorno interior',[[245,690],[323,691],[322,702],[244,702]],
+      'Contorno interior del basamento alargado entre los dos cambios de pendiente del extremo sur.']
+  ]){
+    const name='Cerro del Oeste · '+label;
+    coreShape(name,ring.map(spurPoint),true);
+    add(name,{sector:'Cerro del Oeste',source:westPlan,
+      note:note+' Huella aproximada de la p. 127. Su función, clave y altura quedan por comprobar.'});
+  }
+  add('Cerro del Oeste · Espolón sur 6',{
+    note:'Franja con líneas transversales en el borde de la plataforma central. El dibujo es compatible con una escalinata. Su emplazamiento es aproximado y quedan por confirmar la función y los peldaños.'});
+
   // Interior lines read in the intermediate hill crop from the same plan.
   for(const [number,ring] of [
     [1,[[544,711],[551,711],[548,725],[542,725]]],
