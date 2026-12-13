@@ -2474,6 +2474,12 @@ function buildTerritoryInventory(){
 
   // Inner lines in Fig. 12. Keep the uninterrupted segments of the
   // published contours and use the same registration as their basements.
+  const morgadalAnnex='Rasgo adosado al Edificio 5';
+  traceUV('Morgadal Comunidad',33,[823,602],69.6/315,[
+    [morgadalAnnex,[[608,44],[647,58],[636,83],[598,68]].map(([x,y])=>[329+x,279+y])]
+  ]);
+  add('Morgadal Comunidad · '+morgadalAnnex,{areaOf:'Morgadal Comunidad · Edificio 5',
+    note:'Contorno cuadrangular sin clave que toca un extremo del Edificio 5 en la figura 12. Ubicación aproximada. Su función y su relación constructiva con el edificio quedan por comprobar.'});
   const morgadalCommunitySummits=[
     [2,[[553,535],[655,561],[649,580],[546,552]]],
     [3,[[543,198],[758,261],[752,278],[537,219]]],
@@ -2484,8 +2490,10 @@ function buildTerritoryInventory(){
     [8,[[487,122],[501,129],[490,154],[477,148]]],
     [9,[[439,499],[468,506],[463,530],[432,523]]],
     [10,[[333,426],[373,450],[357,477],[318,455]]],
+    [11,[[199,316],[246,340],[210,389],[167,367]]],
     [12,[[289,221],[306,230],[279,274],[265,269]]],
-    [13,[[349,135],[371,145],[352,184],[330,174]]]
+    [13,[[349,135],[371,145],[352,184],[330,174]]],
+    [15,[[389,38],[425,55],[411,81],[376,66]]]
   ];
   traceUV('Morgadal Comunidad',33,[823,602],69.6/315,morgadalCommunitySummits.map(([number,ring])=>[
     'Edificio '+number+' · Contorno interior',ring.map(([x,y])=>[329+x,279+y]),
