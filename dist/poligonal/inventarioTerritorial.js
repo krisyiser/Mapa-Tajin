@@ -2729,6 +2729,17 @@ function buildTerritoryInventory(){
     add('Conjunto '+letter,{center,region:true,approx:true,kind:'closed',source:coatzintlaReport+'#page='+page,
       note:(letter==='G'?'También denominado La Estrella. ':'')+'Referencia del sector a partir de las coordenadas históricas del informe. Datum original y huellas individuales por verificar.'});
   }
+  for(const [name,areaOf,page,note] of [
+    ['Plaza rectangular del Conjunto E','Conjunto E',21,'Plaza con eje este–oeste y dos montículos en su sector oriental.'],
+    ['Posible plataforma de los montículos orientales del Conjunto E','Plaza rectangular del Conjunto E',21,'El informe propone que los dos montículos orientales comparten plataforma. Su existencia y sus límites requieren verificación.'],
+    ['Terrazas meridionales del Conjunto E','Conjunto E',21,'Terrazas y montículos pequeños observados al sur de la plataforma principal. Falta una planta que individualice las huellas.'],
+    ['Edificios occidentales del Conjunto E','Conjunto E',22,'Edificios reconocidos al oeste del conjunto. El informe indica que el croquis de ese sector quedó incompleto.'],
+    ['Terrazas enlajadas del Conjunto F','Conjunto F',22,'Terrazas alargadas de este a oeste, con alineamientos de lajas y sectores de origen natural.'],
+    ['Corredor enlajado del Conjunto F','Conjunto F',22,'Corredor junto al montículo. El informe lo describe primero al noroeste y luego al noreste. Su lado exacto queda pendiente.']
+  ]){
+    add(name,{areaOf,catalogOnly:true,kind:'closed',sector:'Proyecto Arqueológico Coatzintla',
+      source:coatzintlaReport+'#page='+page,note});
+  }
   for(const [parent,page,children] of [
     ['Corralillos',24,[
       ['Conjunto A','Conjunto al noreste del sitio. Incluye el edificio mayor y una cancha.'],
