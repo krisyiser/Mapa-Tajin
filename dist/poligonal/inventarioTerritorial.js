@@ -1145,6 +1145,14 @@ function buildTerritoryInventory(){
       note:'Ubicación general orientativa del sitio en el plano regional.'+
         (row?' Reconocimiento histórico: '+row.estructuras_mayores+' estructuras mayores.':'')});
   }
+  add('Parcela 126 · Yacimientos arqueológicos',{catalogOnly:true,kind:'closed',
+    areaOf:'Tajín Congregación',sector:'Entorno de El Tajín',
+    source:'https://www.revistas.inah.gob.mx/index.php/narrativasantropologicas/article/download/16939/18110/35957#page=15',
+    note:'El estudio de ordenamiento del INAH registra yacimientos en la Parcela 126 y cita dos dictámenes. Su plano síntesis muestra áreas de restricción arqueológica. Las huellas y la función de estructuras individuales requieren el informe de salvamento y sus planos.'});
+  add('Salvamento Agua Fría–Tajín · Amatitlán 3D',{catalogOnly:true,kind:'closed',
+    sector:'Reconocimientos de la periferia de El Tajín',
+    source:'https://www.academia.edu/14266902/PROGRAMA_INTERINSTITUCIONALDE_DOCTORADO_EN_ARQUITECTURA_PIDA_UNIVERSIDAD_AUT%C3%93NOMA_DE_AGUASCALIENTES_UNIVERSIDAD_DE_COLIMA_UNIVERSIDAD_DE_GUANAJUATO_UNIVERSIDAD_MICHOACANA_DE_SAN_NICOL%C3%81S_DE_HIDALGO_La_incidencia_del_Estado_en_la_conservaci%C3%B3n_de_las_zonas_arqueol%C3%B3gicas_patrimonio_mundial_en_M%C3%A9xico',
+    note:'Referencia de archivo al rescate arqueológico de 2004, registrado en el inventario de intervenciones del INAH. El informe de campo y las láminas quedan por cotejar para confirmar si contienen estructuras que se puedan ubicar.'});
   const peripheralReconnaissance='Reconocimiento periférico de Brüggemann · temporada 1997';
   const reconnaissanceSource='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf#page=45';
   add(peripheralReconnaissance,{catalogOnly:true,kind:'closed',sector:'Periferia de El Tajín',
