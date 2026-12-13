@@ -1775,11 +1775,17 @@ function buildTerritoryInventory(){
   add(southeastNeighbor,{sector:southeastOutskirts,source:krotserFigure,
     note:'Rasgo cuadrangular pequeño inmediatamente al noroeste de la Huella 2. El plano dibuja dos contornos contiguos; falta comprobar si pertenecían a un mismo edificio.'});
   for(const [number,label,ring] of [
+    [1,'Contorno interior',[[711,701],[714,701],[714,706],[712,707]]],
     [4,'Contorno interior',[[769,699],[774,699],[774,713],[769,713]]],
+    [5,'Contorno interior',[[767,724],[773,724],[773,726],[767,727]]],
     [6,'Contorno interior',[[757,723],[760,723],[760,740],[757,740]]],
     [7,'Contorno interior',[[741,743],[747,738],[749,741],[744,749]]],
     [8,'Franja interior poniente',[[760,750],[763,750],[763,760],[760,760]]],
-    [8,'Franja interior oriente',[[766,750],[769,750],[768,760],[765,760]]]
+    [8,'Franja interior oriente',[[766,750],[769,750],[768,760],[765,760]]],
+    [9,'Contorno interior',[[767,769],[774,769],[773,773],[767,773]]],
+    [10,'Contorno interior',[[788,769],[793,774],[791,777],[786,772]]],
+    [11,'Contorno interior',[[758,780],[761,781],[760,785],[757,785]]],
+    [12,'Contorno interior',[[790,781],[793,782],[792,787],[789,786]]]
   ]){
     const parent=southeastOutskirts+' · Huella '+number;
     const name=parent+' · '+label;
