@@ -196,6 +196,8 @@ function buildTerritoryInventory(){
   const chicoBCTraces=[
     ['Edificio B · Recinto superior norte',[393,307],[487,247],[[307,98],[323,104],[340,127],[361,139],[379,133],[347,207],[278,170],[268,158]],
       'Contorno interior parcial en la mitad norte de la cima. El levantamiento permite seguir varios bordes; queda por comprobar cómo cerraba el recinto y dónde estaba su acceso.'],
+    ['Edificio B · Recinto superior sur',[393,307],[487,247],[[263,218],[337,262],[344,281],[320,317],[294,319],[268,332],[238,312],[209,307],[196,282],[212,253],[238,246]],
+      'Superficie delimitada por trazos parciales en la mitad sur de la cima, junto al acceso oriental. La planta dibuja varios elementos pequeños dentro del recinto. Falta verificar sus muros y accesos.'],
     ['Edificio C · División interior de la cima',[356,430],[468,276],[[191,527],[205,526],[254,554],[244,565],[200,542],[133,632],[123,628]],
       'Alineación en ángulo dentro del recinto superior, legible entre las curvas del levantamiento. Falta comprobar si corresponde a una división de mampostería o a un cambio de nivel.'],
     ['Edificio B · Acceso oriental',[393,307],[487,247],[[384,333],[430,259],[474,280],[429,360]],
@@ -213,11 +215,23 @@ function buildTerritoryInventory(){
     ['Edificio C · Vestigio adosado al oriente',[356,430],[468,276],[[393,590],[430,605],[390,664],[366,653]],
       'Traza irregular adosada al borde oriental. Su función queda por verificar.']
   ];
-  for(const [name,[sx,sy],[tx,ty],ring,note] of chicoBCTraces){
-    coreShape(name,ring.map(([x,y])=>[tx+(285+x/3-sx)*30/119,ty+(227+y/3-sy)*30/119]),true);
+  const fitChicoBC=([sx,sy],[tx,ty])=>([x,y])=>[tx+(285+x/3-sx)*30/119,ty+(227+y/3-sy)*30/119];
+  for(const [name,sourceAnchor,mapAnchor,ring,note] of chicoBCTraces){
+    coreShape(name,ring.map(fitChicoBC(sourceAnchor,mapAnchor)),true);
     add(name,{sector:'Tajín Chico',source:chicoTopographicPlan,
       note:note+' Huella leída en la figura 185 y ajustada al edificio correspondiente. Encaje aproximado y altura por confirmar.'});
   }
+  const southBSupports='Edificio B · Vestigios dentro del recinto sur';
+  const supportRings=[
+    [[257,271],[262,267],[279,276],[275,283]],
+    [[306,265],[311,263],[325,270],[321,278]],
+    [[244,290],[249,287],[264,296],[260,303]],
+    [[295,291],[300,288],[310,293],[307,302]]
+  ].map(ring=>ring.map(fitChicoBC([393,307],[487,247])));
+  coreShape(southBSupports,supportRings[0],true);
+  add(southBSupports,{polys:supportRings.map(ring=>ring.map(territoryFromCore)),
+    areaOf:'Edificio B · Recinto superior sur',sector:'Tajín Chico',source:chicoTopographicPlan,
+    note:'Cuatro huellas pequeñas dibujadas dentro del recinto sur en la figura 185. El trazado y el encaje son aproximados. Falta comprobar si funcionaban como apoyos u otros elementos constructivos.'});
   // Fig. 28a is drawn with north at right. Register the two traces to
   // the east flank of the 40, using that flank as the local scale.
   const [flankNorth,flankSouth]=alignColumns([[817,643],[786,772]]);
