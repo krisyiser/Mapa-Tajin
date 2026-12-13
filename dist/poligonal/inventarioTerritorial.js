@@ -1814,14 +1814,13 @@ function buildTerritoryInventory(){
     polys:[[[0,0],[7,0],[7,1],[-1,1],[-1,-5],[0,-5]].map(([x,y])=>[cornerE+x,cornerN+y])],
     kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',source:krotserExcavation,
     note:'Tramo pavimentado hallado en la zanja en L de la esquina noroeste del Edificio 15. El contorno representa la extensión aproximada excavada. Queda por comprobar la continuidad del pavimento.'});
-  for(const [name,coords,note] of [
-    ['Montículo bajo · EP21',[136810,83702],'Cala en un montículo al este del antiguo camino a los Nichos. El informe describe un pavimento de lajas bajo la superficie.'],
-    ['Vestigio de nicho · E4',[136918,84271],'Punto candidato de la cala descrita detrás del muro en greca, donde se registró un nicho con cornisa. La correspondencia de la clave E4 se deduce de la cuadrícula del informe.']
-  ]){
-    add(name,{center:fromKrotserGrid(coords),kind:'closed',approx:true,
-      sector:'Exploraciones de Krotser de 1969–1970',source:krotserExcavation,
-      note:note+' Ubicación aproximada de la cala; extensión de los restos por comprobar.'});
-  }
+  add('Montículo bajo · EP21',{center:fromKrotserGrid([136810,83702]),kind:'closed',approx:true,
+    sector:'Exploraciones de Krotser de 1969–1970',source:krotserExcavation,
+    note:'Cala en un montículo al este del antiguo camino a los Nichos. El informe describe un pavimento de lajas bajo la superficie. Ubicación aproximada de la cala. Falta delimitar el montículo.'});
+  const e4Center=fromKrotserGrid([136918,84271]);
+  add('Vestigio de nicho · E4',{center:e4Center,polys:[rect(...e4Center,2,1.8)],kind:'closed',approx:true,
+    sector:'Cuadrángulo de los Nichos',source:krotserExcavation.replace('#page=21','#page=19'),
+    note:'Detrás del muro en greca, cerca de la esquina sureste de un montículo, se documentó un nicho con cornisa. Los excavadores fotografiaron el vestigio y rellenaron la cala. El rectángulo muestra los 2 × 1.80 m de la excavación. Su posición, orientación y atribución a E4 son aproximadas. Falta delimitar el montículo.'});
   const krotserArticle='https://www.revistas.inah.gob.mx/index.php/anales/article/view/7416';
   const terraceE2='Terraza habitacional · E2';
   const [e2East,e2North]=records.get(terraceE2).center;
