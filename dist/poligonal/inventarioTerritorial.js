@@ -715,6 +715,24 @@ function buildTerritoryInventory(){
       note:'Detalle interior legible en el enlace entre terrazas de la planta de la p. 127. El encaje es aproximado. Queda por verificar la identidad y la altura del rasgo.'});
   }
 
+  for(const [number,ring] of [
+    [2,[[617,837],[629,838],[629,842],[617,841]]],
+    [3,[[632,849],[636,850],[634,854],[631,853]]],
+    [4,[[665,839],[669,841],[659,860],[656,858]]],
+    [6,[[649,891],[652,891],[652,919],[649,919]]],
+    [7,[[648,929],[652,929],[651,958],[647,958]]],
+    [8,[[613,948],[629,948],[629,952],[613,952]]],
+    [9,[[615,959],[639,959],[638,963],[615,963]]],
+    [14,[[524,927],[530,933],[525,938],[520,932]]],
+    [15,[[511,941],[515,945],[504,956],[501,953]]]
+  ]){
+    const parent='Cerro del Oeste · Inmediaciones de la Gran Plataforma '+number;
+    const name=parent+' · Contorno interior';
+    coreShape(name,ring.map(hillToCore),true);
+    add(name,{areaOf:parent,sector:'Cerro del Oeste',source:westPlan,
+      note:'Línea interior legible en la planta general junto a la Gran Plataforma. Huella aproximada. Su correspondencia con las claves Co y su altura quedan por verificar.'});
+  }
+
   // Enlarged detail of the southern spur, origin (605, 965) in the plate.
   const spurPoint=([x,y])=>hillToCore([605+x/4,965+y/4]);
   for(const [number,ring] of [
