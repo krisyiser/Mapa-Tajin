@@ -1606,6 +1606,12 @@ function buildTerritoryInventory(){
       approx:true,sector:'Morgadal Grande',source:morgadalPlan,
       note:note+' El punto sigue el símbolo de la figura 4 en la misma escala que los basamentos. Falta verificar el perímetro excavado.'});
   }
+  add('Morgadal Grande · EP10',{areaOf:'Plaza Sur',catalogOnly:true,kind:'closed',
+    sector:'Morgadal Grande',source:morgadalReport+'#page=163',
+    note:'Sondeo de la cuarta etapa en la Plaza Sur, registrado por separado de EP9B y de la excavación extensiva EE10. La memoria permite vincularlo con la plaza. Falta identificar el punto y su perímetro.'});
+  add('Morgadal Grande · EP8',{catalogOnly:true,kind:'closed',sector:'Morgadal Grande',
+    source:'https://www.iifilologicas.unam.mx/estmesoam/uploads/Vol%C3%BAmenes/Volumen%208/sitton-rituales-sistemas-enterramiento.pdf#page=13',
+    note:'Sondeo incluido en el inventario de muestras analizadas. Falta asociar la clave con un punto legible de la planta.'});
   for(const number of [1,3,5,16,17,18,19,20,24,27,37,38,39,40,42,44,45,46,47,48,50]){
     const name='Morgadal Grande · Edificio '+number;
     add(name+' · Contorno superior',{areaOf:name,
