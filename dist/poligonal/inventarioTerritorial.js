@@ -2171,9 +2171,15 @@ function buildTerritoryInventory(){
     add(name+' · Contorno superior',{areaOf:name,
       note:'Contorno interior del basamento leído en la figura 9 de Jiménez Lara. El trazo sigue los segmentos legibles. El encaje en campo y la altura siguen por verificar.'});
   }
+  const congregationCentral='Tajín Congregación · Plaza Central';
   add('Tajín Congregación · Edificio 15',{
-    sector:'Tajín Congregación',kind:'closed',source:librerosStudy,catalogOnly:true,
-    note:'Adoratorio citado en el interior de la Plaza Central. Falta identificar su huella en la figura 9 para situarlo con precisión.'});
+    center:records.get(congregationCentral).center,areaOf:congregationCentral,
+    sector:'Tajín Congregación',kind:'closed',source:librerosStudy,approx:true,
+    note:'Hernández Libreros (p. 161) identifica un adoratorio de planta cuadrada en la parte central de la plaza. El punto señala ese sector de forma orientativa. Quedan pendientes la huella y la posición precisa.'});
+  for(const [key,court] of [['JP1','5–6'],['JP2','11–12']]){
+    const target='Tajín Congregación · Juego de Pelota '+court;
+    add('Tajín Congregación · '+key,{...records.get(target),aliasOf:target});
+  }
   // Published reference (Hernández Libreros, p. 197), converted to UTM 14N.
   add('San Lorenzo',{center:[670699.4,2259363.6],source:librerosStudy,
     note:'Referencia de Hernández Libreros, p. 197, en las inmediaciones del rancho Tlahuanapa. El ajuste de la figura 10 a ese punto es aproximado.'});
