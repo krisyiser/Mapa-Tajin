@@ -1811,8 +1811,10 @@ function buildTerritoryInventory(){
     note:'Basamento al este de los escalones de la Plataforma C Oriente. Clave de la imagen 3 y huella cotejada con la figura 4. Encaje aproximado.'});
   for(const [label,anchor,ring] of [
     ['Edificio 2',[391,516],[[390,502],[396,503],[393,529],[387,528]]],
+    ['Edificio 4',[527,552],[[524,523],[531,523],[529,582],[521,582]]],
     ['Edificio 6',[525,634],[[522,622],[530,623],[527,644],[519,643]]],
     ['Edificio 7',[555,596],[[549,591],[559,592],[558,600],[548,599]]],
+    ['Edificio 8',[567,652],[[569,622],[576,623],[569,678],[562,680]]],
     ['Edificio 21',[740,896],[[737,890],[747,895],[743,902],[733,897]]],
     ['Edificio 22',[306,724],[[305,714],[312,715],[309,733],[302,732]]],
     ['Edificio 25 (candidato oriente)',[732,911],[[731,907],[736,910],[733,914],[728,911]]],
