@@ -607,6 +607,17 @@ function buildTerritoryInventory(){
     add(name,{underlay,sector:'Cerro del Oeste',source:westPlan,
       note:'Trazo de la planta general de la página 127. Rótulo provisional; clave, contorno y encaje geográfico aproximados.'});
   }
+  for(const [number,ring] of [
+    [1,[[351,128],[364,117],[369,122],[356,134]]],
+    [3,[[387,189],[421,166],[425,174],[393,197]]],
+    [4,[[456,260],[462,254],[478,268],[473,273]]]
+  ]){
+    const parent='Cerro del Oeste · Basamento '+number+' de la cresta norte';
+    const name=parent+' · Contorno interior';
+    coreShape(name,ring.map(([x,y])=>hillToCore([230+x/2,85+y/2])),true);
+    add(name,{areaOf:parent,sector:'Cerro del Oeste',source:westPlan,
+      note:'Línea interior de un basamento del recinto alargado de la cresta norte. El encaje es aproximado. Falta comprobar su altura y su clave arqueológica.'});
+  }
 
   for(const [number,ring] of [
     [1,[[526,374],[554,368],[556,376],[528,383]]],
