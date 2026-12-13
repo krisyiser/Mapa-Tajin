@@ -187,6 +187,8 @@ function buildTerritoryInventory(){
       'Franja continua dibujada entre el Edificio L y el basamento F, junto al Edificio Q. Su identificación como muro y su altura quedan por comprobar.'],
     ['Terraza de los edificios I y J',[[226,973],[330,1070],[288,1134],[404,1240],[471,1170],[479,1180],[405,1254],[277,1135],[314,1081],[210,991]],
       'Tramo del borde de la terraza que gira alrededor de los edificios I y J y pasa junto al Edificio K. La figura muestra el borde y su talud en planta.'],
+    ['Tramo de terraza al pie del Edificio Y',[[198,1006],[204,987],[217,980],[210,995]],
+      'Tramo corto dibujado donde la plataforma de Y se encuentra con el borde de la plaza, en dirección al Edificio K. Se trazó con el mismo ajuste de la figura 29 que la terraza de los edificios I y J.','Terraza de los edificios I y J'],
     ['Borde de terraza desde los edificios D y E',[[520,1205],[640,1261],[742,1314],[819,1357],[806,1366],[746,1340],[643,1294],[638,1287],[517,1224]],
       'Franja del borde de la terraza desde el entorno de D y E. El extremo sigue hasta donde termina el dibujo publicado; su continuidad queda por comprobar.']
   ]){
