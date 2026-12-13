@@ -143,6 +143,12 @@ function buildTerritoryInventory(){
   add('Saliente entre los edificios K y C',{areaOf:'Terraza de los edificios I y J',
     note:'Rectángulo sin clave dibujado sobre el borde de la plaza entre K y C en la figura 29. El trazo y su encaje son aproximados. Falta comprobar si corresponde a un acceso, un adosamiento u otro remate de la terraza.'});
   for(const [name,ring,note,areaOf] of [
+    ['Edificio L · Contorno superior',[[417,865],[435,878],[426,889],[407,878]],
+      'La planta distingue un contorno superior retraído respecto al perímetro exterior de L.','Edificio L'],
+    ['Edificio H · Contorno superior',[[777,1257],[799,1272],[785,1296],[762,1282]],
+      'Contorno cuadrangular interior del basamento H, con un retiro visible en las cuatro caras.','Edificio H'],
+    ['Edificio F · Contorno superior',[[635,1052],[702,1096],[685,1126],[620,1083]],
+      'Superficie superior alargada delimitada por la línea interior del basamento F.','Edificio F'],
     ['Edificio S · Cuerpo interior',[[285,914],[300,926],[269,971],[254,959]],
       'Contorno elevado dibujado dentro del perímetro del Edificio S, con espacio libre entre ambos bordes.','Edificio S'],
     ['Edificio U · Cuerpo interior',[[315,842],[349,868],[338,880],[307,855]],
