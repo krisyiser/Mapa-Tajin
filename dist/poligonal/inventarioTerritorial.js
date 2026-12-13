@@ -1803,6 +1803,18 @@ function buildTerritoryInventory(){
   add('Morgadal Grande · Edificio 21',{center:fromMorgadal([847,1217]),polys:[building21.map(fromMorgadal)],
     region:true,kind:'closed',approx:true,sector:'Morgadal Grande',source:morgadalNumberedPlan,
     note:'Basamento al este de los escalones de la Plataforma C Oriente. Clave de la imagen 3 y huella cotejada con la figura 4. Encaje aproximado.'});
+  for(const [label,anchor,ring] of [
+    ['Edificio 21',[740,896],[[737,890],[747,895],[743,902],[733,897]]],
+    ['Edificio 25 (candidato oriente)',[732,911],[[731,907],[736,910],[733,914],[728,911]]]
+  ]){
+    const parent='Morgadal Grande · '+label;
+    const [east,north]=records.get(parent).center;
+    const [sx,sy]=anchor;
+    const poly=ring.map(([x,y])=>[east+(x-sx)*.327,north-(y-sy)*.327]);
+    add(parent+' · Contorno superior',{center:[east,north],polys:[poly],areaOf:parent,
+      region:true,kind:'closed',approx:true,sector:'Morgadal Grande',source:morgadalNumberedPlan,
+      note:'Línea interior leída en la imagen 3 y centrada sobre el basamento correspondiente. El encaje y la altura quedan por verificar. La clave 25 aparece en dos lugares de la lámina.'});
+  }
   // The excavation grid on p. 84 is at roughly 37 px/m. Register the
   // drawn areas locally to 10 and 14, whose outlines come from other plates.
   for(const [name,[sx,sy],target,ring,note] of [
