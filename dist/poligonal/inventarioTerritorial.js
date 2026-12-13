@@ -1167,6 +1167,18 @@ function buildTerritoryInventory(){
     coreShape(name,alignColumns(ring),true);
     add(name,{sector:'Conjunto de las Columnas',source:columnSurvey,note:'Contorno aproximado del relieve en el levantamiento de 2019. La curva de nivel orienta el trazo; faltan la planta de excavación para delimitar muros y el cuadro de claves de 2018 para asignar un identificador.'});
   }
+  // In the full-page survey image, the 669060 E / 2262300 N tick
+  // intersection is (202, 1043); 20 m span about 61 pixels.
+  for(const [side,ring] of [
+    ['poniente central',[[307,1242],[314,1243],[314,1255],[304,1280],[296,1288],[291,1286],[295,1275],[300,1257]]],
+    ['poniente sur',[[277,1321],[284,1317],[285,1326],[277,1346],[266,1362],[260,1366],[258,1363],[266,1345]]]
+  ]){
+    const parent='Plataforma accesoria · '+side;
+    const name=parent+' · Contorno alto';
+    coreShape(name,alignColumns(ring.map(([x,y])=>[116+(x-202)*2,56+(y-1043)*2])),true);
+    add(name,{areaOf:parent,sector:'Conjunto de las Columnas',source:columnSurvey,
+      note:'Curva interior del relieve delimitada en el levantamiento de 2019. El trazo aproxima la parte alta de la plataforma. Falta verificar qué perímetro corresponde a mampostería y asignar la clave de excavación.'});
+  }
   const e506Sector=alignColumns([[325,475]])[0];
   add('E506',{center:territoryFromCore(e506Sector),areaOf:'Plataformas accesorias',approx:true,kind:'closed',
     sector:'Conjunto de las Columnas',source:palatialStudy,
