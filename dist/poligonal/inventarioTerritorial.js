@@ -2480,6 +2480,24 @@ function buildTerritoryInventory(){
   ]);
   add('Morgadal Comunidad · '+morgadalAnnex,{areaOf:'Morgadal Comunidad · Edificio 5',
     note:'Contorno cuadrangular sin clave que toca un extremo del Edificio 5 en la figura 12. Ubicación aproximada. Su función y su relación constructiva con el edificio quedan por comprobar.'});
+  const [morgadalCommunityE,morgadalCommunityN]=records.get('Morgadal Comunidad').center;
+  // Solid squares have no legend. Map their centres without using their
+  // drawn size as archaeological dimensions.
+  for(const [label,[x,y],parent] of [
+    ['Plaza Central',[374,325],'Plaza Central'],
+    ['junto al extremo del Edificio 3',[849,320],'Edificio 3'],
+    ['entre los edificios 1 y 3',[864,365],'Plaza Central'],
+    ['al costado del Edificio 1',[734,467],'Edificio 1'],
+    ['al pie del Edificio 1',[768,553],'Edificio 1'],
+    ['junto al Edificio 9',[440,577],'Edificio 9']
+  ]){
+    const scale=69.6/315;
+    add('Morgadal Comunidad · Símbolo sin clave '+label,{
+      center:[morgadalCommunityE-(279+y-602)*scale,morgadalCommunityN-(329+x-823)*scale],
+      areaOf:'Morgadal Comunidad · '+parent,approx:true,kind:'closed',sector:'Morgadal Comunidad',
+      source:uvPlans+'#page=33',
+      note:'Cuadro sólido sin leyenda en la figura 12. El punto sitúa aproximadamente el símbolo en el plano. Su identificación como vestigio arqueológico y sus dimensiones quedan pendientes.'});
+  }
   const morgadalCommunitySummits=[
     [2,[[553,535],[655,561],[649,580],[546,552]]],
     [3,[[543,198],[758,261],[752,278],[537,219]]],
