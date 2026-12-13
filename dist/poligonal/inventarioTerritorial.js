@@ -427,6 +427,15 @@ function buildTerritoryInventory(){
     add(name,{kind:'house',sector:'Plaza del Edificio T',source:residenceTPlan,
       note:'Contorno simplificado del recinto en la planta de excavación. Ubicación absoluta aproximada; altura de los muros por verificar.'});
   }
+  for(const [face,ring] of [
+    ['poniente',[[184,182],[202,177],[205,222],[201,268],[194,281],[181,270],[179,225]]],
+    ['sur',[[241,326],[276,321],[295,325],[316,334],[317,353],[303,359],[266,357],[241,345]]]
+  ]){
+    const name='T-UH02 · Mampostería del frente '+face;
+    coreShape(name,ring.map(fitResidenceT),true);
+    add(name,{kind:'house',sector:'Plaza del Edificio T',source:residenceTPlan,
+      note:'Tramo de mampostería visible en la planta de excavación de la figura 56a. El contorno simplifica el dibujo de las piedras. Su posición absoluta sigue siendo aproximada y queda por comprobar su altura.'});
+  }
   add('UH01a',{kind:'house',areaOf:'Plaza del Edificio T',sector:'Poniente de Tajín Chico',source:tStudy,
     note:'Plataforma habitacional documentada en la figura 7.5 a partir del levantamiento de 2019. Falta verificar su correspondencia con un contorno del croquis.'});
 
