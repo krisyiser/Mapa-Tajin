@@ -2831,8 +2831,8 @@ function buildTerritoryInventory(){
     catalogOnly:true,note:'La plaza residencial descrita en el informe del INAH corresponde a la Plaza G del inventario de Hernández Libreros. El perímetro y las huellas de sus edificios siguen por georreferenciar.'});
   add('Conjunto D',{
     note:'El informe del INAH registra nueve edificios. Hernández Libreros distingue ocho en la figura 27, con claves 67 a 74. El conjunto aparece también en la lámina topográfica de la p. 14 del informe. Falta encajar ambas láminas y cotejar la estructura restante.'});
-  add('Santa Luisa',{catalogOnly:true,kind:'closed',sector:'Cuenca del río Tecolutla',source:librerosStudy,
-    note:'Sitio en la planicie aluvial de Gutiérrez Zamora. La referencia publicada es 97° 04′ 45″ O, 20° 28′ 16″ N, al oriente de la cobertura actual del relieve regional. La figura 127 reproduce el plano de Wilkerson.'});
+  add('Santa Luisa',{center:[700353.2,2264790.7],region:true,approx:true,kind:'closed',sector:'Cuenca del río Tecolutla',source:librerosStudy,
+    note:'Sitio en la planicie aluvial de Gutiérrez Zamora. La referencia publicada es 97° 04′ 45″ O, 20° 28′ 16″ N, representada con un marcador regional aproximado. La figura 127 reproduce el plano de Wilkerson; falta georreferenciar sus huellas individuales.'});
   const santaLuisaPlazas=[
     ['A','ABCDEF'],['B','ABCHG'],['C','HINGU'],['D','LNMK'],['E','RQP']
   ];
