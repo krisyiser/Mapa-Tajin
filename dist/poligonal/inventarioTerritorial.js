@@ -142,7 +142,11 @@ function buildTerritoryInventory(){
   }
   add('Saliente entre los edificios K y C',{areaOf:'Terraza de los edificios I y J',
     note:'Rectángulo sin clave dibujado sobre el borde de la plaza entre K y C en la figura 29. El trazo y su encaje son aproximados. Falta comprobar si corresponde a un acceso, un adosamiento u otro remate de la terraza.'});
-  for(const [name,ring,note] of [
+  for(const [name,ring,note,areaOf] of [
+    ['Edificio S · Cuerpo interior',[[285,914],[300,926],[269,971],[254,959]],
+      'Contorno elevado dibujado dentro del perímetro del Edificio S, con espacio libre entre ambos bordes.','Edificio S'],
+    ['Edificio U · Cuerpo interior',[[315,842],[349,868],[338,880],[307,855]],
+      'Cuerpo menor legible dentro del basamento U. La planta permite distinguir su orientación respecto al perímetro exterior.','Edificio U'],
     ['Plataforma de los edificios M, N, O, P y R',[[334,933],[386,883],[499,966],[501,976],[459,1029],[349,945]],
       'La figura 29 dibuja una plataforma común bajo los cinco recintos, con un borde escalonado hacia la plaza.'],
     ['Terraza de los edificios I y J',[[226,973],[330,1070],[288,1134],[404,1240],[471,1170],[479,1180],[405,1254],[277,1135],[314,1081],[210,991]],
@@ -151,7 +155,7 @@ function buildTerritoryInventory(){
       'Franja del borde de la terraza desde el entorno de D y E. El extremo sigue hasta donde termina el dibujo publicado; su continuidad queda por comprobar.']
   ]){
     coreShape(name,ring.map(fitFig29),true);
-    add(name,{underlay:true,sector:'Tajín Chico',source:chicoPlan,
+    add(name,{underlay:!areaOf,areaOf,sector:'Tajín Chico',source:chicoPlan,
       note:note+' El perímetro y su encaje en la maqueta son aproximados. La altura y el estado de conservación requieren cotejo de campo.'});
   }
   const chicoTerraceProjection='Saliente de la terraza junto al Edificio D';
