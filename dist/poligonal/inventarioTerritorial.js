@@ -1777,9 +1777,17 @@ function buildTerritoryInventory(){
   // The transformed E3 lies close to the published target at the corner of 15.
   const fromKrotserGrid=([east,north])=>[nichesCenter[0]+east-136665.02,nichesCenter[1]+north-84037.07];
   const aljibeCenter=fromKrotserGrid([136456,83701]);
-  add('Aljibe del Cerro del Oeste · EP20',{center:aljibeCenter,
+  const aljibe='Aljibe del Cerro del Oeste · EP20';
+  const aljibeReport=krotserExcavation.replace('#page=21','#page=15');
+  add(aljibe,{center:aljibeCenter,
     polys:[rect(...aljibeCenter,8,10)],kind:'closed',approx:true,sector:'Cerro del Oeste',source:krotserExcavation,
     note:'Depósito excavado por medio de la cala EP20. El informe describe una depresión de unos 10 m de norte a sur por 8 m de este a oeste. Se representa su extensión aproximada alrededor del centro de la cala.'});
+  add('EP20 · Fondo de estuco del aljibe',{center:aljibeCenter,polys:[rect(...aljibeCenter,1,1.5)],
+    areaOf:aljibe,kind:'closed',approx:true,sector:'Cerro del Oeste',source:aljibeReport,
+    note:'Cala de 1 × 1.50 m abierta en el centro del aljibe. A 2.08 m de profundidad se registró el fondo de estuco y mezcla. El rectángulo muestra el área excavada. La orientación de la cala y su encaje sobre la cuadrícula histórica son aproximados.'});
+  add('Vestigios de viviendas alrededor del aljibe',{areaOf:aljibe,catalogOnly:true,
+    kind:'house',sector:'Cerro del Oeste',source:aljibeReport,
+    note:'El informe registra restos de construcciones de piedra labrada y bloques de estuco alrededor de la depresión. Falta determinar cuántas viviendas había y delimitar cada huella.'});
   for(const [label,coordinates,note] of [
     ['Terraza habitacional · EP5',[136898,83400],'Terraza con vestigios domésticos al sureste de la entrada histórica.'],
     ['Terraza habitacional · EP7',[136460,83675],'Terraza alta en la ladera oriental del Cerro del Oeste.'],
@@ -1792,8 +1800,12 @@ function buildTerritoryInventory(){
     add(label,{center:fromKrotserGrid(coordinates),kind:'closed',approx:true,sector:'Exploraciones de Krotser de 1969–1970',
       source:krotserExcavation,note:note+' El marcador señala la excavación en la cuadrícula histórica. La extensión de los restos y su relación con las huellas vecinas quedan pendientes.'});
   }
-  // Remaining reference points from the 1969–1970 excavation table.
-  // Published north/east values are reordered for fromKrotserGrid.
+  const ep7Terrace='Terraza habitacional · EP7';
+  add('EP7 · Piso de piedra',{center:records.get(ep7Terrace).center,areaOf:ep7Terrace,
+    kind:'closed',approx:true,sector:'Cerro del Oeste',source:krotserExcavation.replace('#page=21','#page=12'),
+    note:'La excavación de Berta I. Aguayo registró un piso de piedra a 65 cm bajo el datum, sobre una capa estéril. El punto indica la posición aproximada de la cala. Falta delimitar el piso.'});
+
+  // Remaining excavation references from the 1969–1970 table, east/north.
   for(const [code,east,north,areaOf] of [
     ['E1',136392,83924],['EP1',136430,83904],
     ['EP2',136535,83776,'Terraza habitacional · E2'],['EP3',136544,83789,'Terraza habitacional · E2'],
