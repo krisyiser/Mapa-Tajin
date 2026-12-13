@@ -1735,7 +1735,9 @@ function buildTerritoryInventory(){
     ['Plataforma C-Sur · Borde de contención',[[332,780],[338,780],[337,895],[468,905],[475,868],[481,869],[473,913],[331,901]],
       [380,641],[404,857],true,'Borde en ángulo que la imagen 3 dibuja alrededor del nivel C-Sur, entre B-Sur y D-Sur. El límite en planta se distingue del perímetro general de la plataforma. Falta verificar si conserva un muro y medir su altura.'],
     ['Plataforma D Oriente · Borde inferior',[[683,922],[710,912],[726,901],[724,919],[687,936]],
-      [582,600],[722,911],true,'Segmento del escalón al sur de la Plataforma C Oriente, junto al rótulo D Oriente.']
+      [582,600],[722,911],true,'Segmento del escalón al sur de la Plataforma C Oriente, junto al rótulo D Oriente.'],
+    ['Plataforma E Oriente · Borde poniente',[[739,630],[806,639],[816,643],[797,737],[790,748],[786,742],[793,730],[807,650],[738,639]],
+      [769,660],[1066,877],true,'Borde en ángulo que separa el sector del Edificio 47 del nivel rotulado D Oriente en la imagen 3. Falta comprobar la continuidad del borde y si conserva mampostería.']
   ]){
     const polygon=ring.map(([x,y])=>fromMorgadal([tx+(x*.875-sx)*1.73,ty+(y*.875-sy)*1.73]));
     const center=polygon.reduce(([e,n],[x,y])=>[e+x/polygon.length,n+y/polygon.length],[0,0]);
