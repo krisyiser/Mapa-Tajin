@@ -243,6 +243,12 @@ function buildTerritoryInventory(){
     center40[0]+(north*dx-east*dy)/flankLength,
     center40[1]+(north*dy+east*dx)/flankLength
   ];
+  for(const [side,west,east] of [['poniente',-3.62,-.48],['oriente',.48,3.02]]){
+    const name='Edificio 40 · Galería '+side;
+    coreShape(name,[[west,-10.6],[east,-10.6],[east,11.1],[west,11.1]].map(fitPlan40),true,columns[3].rise);
+    add(name,{areaOf:'Edificio 40',underlay:true,sector:'Conjunto de las Columnas',source:plan40,
+      note:'Espacio entre las alineaciones de mampostería de la figura 21. Las caras internas de los muros orientan el ancho. El trazo y el cierre de los extremos son aproximados; la división en aposentos queda por comprobar.'});
+  }
   for(const [label,east,segments] of [
     ['Poniente',-4.1,[[-10.7,11.1]]],
     ['Central',0,[[-10.7,-6.5],[-5.3,6.0],[7.0,11.1]]],
