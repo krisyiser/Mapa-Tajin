@@ -498,6 +498,20 @@ function buildTerritoryInventory(){
       note:'Trazo de la planta general de la página 127. Rótulo provisional; clave, contorno y encaje geográfico aproximados.'});
   }
 
+  for(const [number,ring] of [
+    [1,[[526,374],[554,368],[556,376],[528,383]]],
+    [2,[[537,394],[555,400],[551,410],[534,405]]],
+    [3,[[519,425],[525,425],[525,470],[519,470]]],
+    [4,[[562,421],[567,419],[578,458],[573,460]]],
+    [6,[[620,516],[636,517],[636,524],[620,524]]]
+  ]){
+    const parent='Cerro del Oeste · Basamento '+number+' de la plataforma de la cresta norte';
+    const name=parent+' · Contorno interior';
+    coreShape(name,ring.map(([x,y])=>hillToCore([230+x/2,85+y/2])),true);
+    add(name,{areaOf:parent,sector:'Cerro del Oeste',source:westPlan,
+      note:'Contorno interior visible en la planta de la cresta norte. Su encaje es aproximado. La clave del basamento, la función y la altura del cuerpo interior siguen pendientes.'});
+  }
+
   // Northwestern spur detail enlarged three times from (112, 20).
   const northwestHillTraces=[
     ['Recinto del extremo noroccidental',[[281,38],[296,40],[352,91],[424,143],[398,236],[287,234],[301,163]],true],
