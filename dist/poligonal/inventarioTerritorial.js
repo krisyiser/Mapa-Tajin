@@ -470,8 +470,15 @@ function buildTerritoryInventory(){
   add('Edificio Y',{source:liraPlan,note:'Huella orientativa en el borde de la terraza, detrás de la plaza del Juego de Pelota Norte. Alzado pendiente.'});
   const [yEast,yNorth]=records.get('Edificio Y').center;
   const [yAnchorX,yAnchorY]=fitFig29([182,942]);
-  const ySummit=[[157,907],[212,965],[204,972],[149,914]].map(fitFig29)
-    .map(([x,y])=>[yEast+x-yAnchorX,yNorth-y+yAnchorY]);
+  const fitBuildingY=point=>{
+    const [x,y]=fitFig29(point);
+    return [yEast+x-yAnchorX,yNorth-y+yAnchorY];
+  };
+  const ySummit=[[157,907],[212,965],[204,972],[149,914]].map(fitBuildingY);
+  const yTerrace=[[118,918],[135,897],[151,890],[132,912],[203,994],[227,973],[221,988],[198,1006]].map(fitBuildingY);
+  add('Edificio Y · Plataforma exterior',{center:[yEast,yNorth],polys:[yTerrace],
+    areaOf:'Edificio Y',underlay:true,approx:true,kind:'closed',sector:'Tajín Chico',source:chicoPlan,
+    note:'La figura 29 dibuja un borde exterior alrededor del cuerpo alargado de Y, en el encuentro con la terraza. El trazo se ajustó a la huella de Lira López. Su encaje es aproximado y queda por comprobar la continuidad y el alzado del borde.'});
   add('Edificio Y · Contorno superior',{center:[yEast,yNorth],polys:[ySummit],
     areaOf:'Edificio Y',approx:true,kind:'closed',sector:'Tajín Chico',source:chicoPlan,
     note:'La figura 29 rotula Y en el cuerpo alargado del extremo de la terraza. El contorno superior se leyó de ese plano y se centró sobre la huella de Lira López. El encaje entre ambas plantas es aproximado y la altura queda por verificar.'});
