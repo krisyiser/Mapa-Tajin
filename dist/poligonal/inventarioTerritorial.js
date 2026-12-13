@@ -1767,6 +1767,18 @@ function buildTerritoryInventory(){
       note:'Tramo con peldaños dibujado en la imagen 3. La proyección es aproximada y se ajustó a la huella del basamento. Altura, ancho real y número de peldaños por verificar.'});
   }
   const eastPlatform=records.get('Plataforma Oriente');
+  const morgadalBuilding9='Morgadal Grande · Edificio 9';
+  const [building9East,building9North]=records.get(morgadalBuilding9).center;
+  for(const [side,ring] of [
+    ['poniente',[[425,680],[452,679],[454,692],[426,694]]],
+    ['oriente',[[458,678],[485,677],[489,690],[459,692]]]
+  ]){
+    const poly=ring.map(([x,y])=>[building9East+(x-455)*.327,building9North-(y-685)*.327]);
+    const center=poly.reduce(([e,n],[x,y])=>[e+x/4,n+y/4],[0,0]);
+    add(morgadalBuilding9+' · Recinto '+side,{center,polys:[poly],areaOf:morgadalBuilding9,
+      region:true,kind:'closed',approx:true,sector:'Morgadal Grande',source:morgadalNumberedPlan,
+      note:'Uno de los dos rectángulos contiguos que la imagen 3 dibuja junto al tramo escalonado. Su posición relativa es legible en la planta. El encaje, la altura y la función quedan por verificar.'});
+  }
   add('Morgadal Grande · Plataforma E Oriente',{...eastPlatform,aliasOf:'Plataforma Oriente',source:morgadalNumberedPlan,
     note:'Rótulo del nivel donde el plano sitúa los edificios 44 a 47. La huella general de Plataforma Oriente ya representaba este sector; el límite entre niveles sigue por confirmar.'});
   for(const [label,point,note] of [
