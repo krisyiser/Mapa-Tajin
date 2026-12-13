@@ -2831,6 +2831,32 @@ function buildTerritoryInventory(){
     catalogOnly:true,note:'La plaza residencial descrita en el informe del INAH corresponde a la Plaza G del inventario de Hernández Libreros. El perímetro y las huellas de sus edificios siguen por georreferenciar.'});
   add('Conjunto D',{
     note:'El informe del INAH registra nueve edificios. Hernández Libreros distingue ocho en la figura 27, con claves 67 a 74. El conjunto aparece también en la lámina topográfica de la p. 14 del informe. Falta encajar ambas láminas y cotejar la estructura restante.'});
+  add('Santa Luisa',{catalogOnly:true,kind:'closed',sector:'Cuenca del río Tecolutla',source:librerosStudy,
+    note:'Sitio en la planicie aluvial de Gutiérrez Zamora. La referencia publicada es 97° 04′ 45″ O, 20° 28′ 16″ N, al oriente de la cobertura actual del relieve regional. La figura 127 reproduce el plano de Wilkerson.'});
+  const santaLuisaPlazas=[
+    ['A','ABCDEF'],['B','ABCHG'],['C','HINGU'],['D','LNMK'],['E','RQP']
+  ];
+  for(const [letter,buildings] of santaLuisaPlazas){
+    add('Santa Luisa · Plaza '+letter,{areaOf:'Santa Luisa',catalogOnly:true,kind:'closed',
+      sector:'Santa Luisa',source:librerosStudy,
+      note:'Espacio delimitado por los edificios '+[...buildings].join(', ')+', según la descripción de las pp. 212–213. Su huella sigue pendiente de transferir.'});
+  }
+  for(const letter of 'ABCDEFGHIJKLMNOPQRU'.replace('J','')){
+    const plazas=santaLuisaPlazas.filter(([,buildings])=>buildings.includes(letter)).map(([plaza])=>plaza);
+    const areaOf=plazas.length?'Santa Luisa · Plaza '+plazas[0]:'Santa Luisa';
+    add('Santa Luisa · Edificio '+letter,{areaOf,catalogOnly:true,kind:'closed',sector:'Santa Luisa',source:librerosStudy,
+      note:'Clave documentada en la figura 127. '+(plazas.length?'Delimita '+(plazas.length===1?'la plaza ':'las plazas ')+plazas.join(' y ')+'. ':'')+' Falta georreferenciar su huella.'});
+  }
+  for(const [phase,note] of [
+    [4,'Muros en talud y pisos documentados en excavación.'],
+    [3,'Cuerpo con taludes y restos de cornisa.'],
+    [2,'Se amplió el basamento y se añadió una escalinata de piedra.'],
+    [1,'Fase constructiva posterior a A-Sub 2.']
+  ]){
+    add('Santa Luisa · A-Sub '+phase,{areaOf:'Santa Luisa · Edificio A',catalogOnly:true,kind:'closed',
+      sector:'Santa Luisa',source:librerosStudy,note:note+' Es una etapa del Edificio A, descrita en las pp. 213–214.'});
+  }
+
   const naranjalStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
   for(const [name,note] of [
     ['El Naranjal','Pascual Soto sitúa el asentamiento arqueológico en la periferia inmediata de Morgadal Grande.'],
