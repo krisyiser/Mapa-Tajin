@@ -1145,6 +1145,15 @@ function buildTerritoryInventory(){
       note:'Ubicación general orientativa del sitio en el plano regional.'+
         (row?' Reconocimiento histórico: '+row.estructuras_mayores+' estructuras mayores.':'')});
   }
+  const peripheralReconnaissance='Reconocimiento periférico de Brüggemann · temporada 1997';
+  const reconnaissanceSource='https://www.uv.mx/iihs/files/2012/11/Cuaderno15.pdf#page=45';
+  add(peripheralReconnaissance,{catalogOnly:true,kind:'closed',sector:'Periferia de El Tajín',
+    source:reconnaissanceSource,
+    note:'El cuadro II reúne 151 estructuras mayores de 20 sitios levantados por Brüggemann. El total histórico de 356 incorpora además 105 edificios mayores y 100 estructuras menores de 1984–1985. Falta cotejar las plantas del reconocimiento de superficie de 1997 para individualizar los registros y revisar coincidencias.'});
+  add('Coralillo · Reconocimiento periférico de 1997',{catalogOnly:true,kind:'closed',
+    areaOf:peripheralReconnaissance,sector:'Periferia de El Tajín',
+    source:reconnaissanceSource.replace('#page=45','#page=43'),
+    note:'Jiménez Lara cita Coralillo entre los sitios reconocidos por Brüggemann. Falta comprobar si corresponde a los conjuntos de Corralillos documentados por el Proyecto Arqueológico Coatzintla.'});
   const tlahuanapaRegionalMap='https://tesiunamdocumentos.dgb.unam.mx/ptb2011/enero/0666045/0666045_A1.pdf#page=83';
   // Read from the symbols and degree ticks on the regional plan and
   // round to 100 m to reflect the precision of the printed map.
