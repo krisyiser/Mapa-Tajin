@@ -2841,21 +2841,33 @@ function buildTerritoryInventory(){
       sector:'Santa Luisa',source:librerosStudy,
       note:'Espacio delimitado por los edificios '+[...buildings].join(', ')+', según la descripción de las pp. 212–213. Su huella sigue pendiente de transferir.'});
   }
-  for(const letter of 'ABCDEFGHIJKLMNOPQRU'.replace('J','')){
+  for(const letter of 'ABCDEFGHIKLMNOPQRU'){
     const plazas=santaLuisaPlazas.filter(([,buildings])=>buildings.includes(letter)).map(([plaza])=>plaza);
     const areaOf=plazas.length?'Santa Luisa · Plaza '+plazas[0]:'Santa Luisa';
     add('Santa Luisa · Edificio '+letter,{areaOf,catalogOnly:true,kind:'closed',sector:'Santa Luisa',source:librerosStudy,
       note:'Clave documentada en la figura 127. '+(plazas.length?'Delimita '+(plazas.length===1?'la plaza ':'las plazas ')+plazas.join(' y ')+'. ':'')+' Falta georreferenciar su huella.'});
   }
   for(const [phase,note] of [
-    [4,'Muros en talud y pisos documentados en excavación.'],
-    [3,'Cuerpo con taludes y restos de cornisa.'],
-    [2,'Se amplió el basamento y se añadió una escalinata de piedra.'],
-    [1,'Fase constructiva posterior a A-Sub 2.']
+    [4,'Wilkerson registra una altura de 1.39 m, dos pisos y muros en talud con estuco pintado.'],
+    [3,'Cuerpo de 2 m de altura que engloba la fase anterior, con dos paredes en talud de 79° y restos de cornisa.'],
+    [2,'La ampliación rodeó los frentes norte, oriente y poniente. En el poniente se añadió una escalinata de piedra.'],
+    [1,'Última fase. La excavación documentó muros bajos en talud, pisos de piedra y fragmentos de estuco rojo oscuro.']
   ]){
     add('Santa Luisa · A-Sub '+phase,{areaOf:'Santa Luisa · Edificio A',catalogOnly:true,kind:'closed',
       sector:'Santa Luisa',source:librerosStudy,note:note+' Es una etapa del Edificio A, descrita en las pp. 213–214.'});
   }
+
+  for(const [label,areaOf,note] of [
+    ['Plataforma con escalón de A-Sub 4','A-Sub 4','La excavación documentó una pequeña plataforma añadida, con escalón revestido de estuco y arcilla quemada.'],
+    ['Posible altar frente a A-Sub 3','A-Sub 3','Wilkerson interpretó la estructura frontal como posible altar. Su función sigue por comprobar.'],
+    ['Escalinata poniente de A-Sub 2','A-Sub 2','Escalera de piedra documentada en la ampliación poniente y reproducida en la figura 126.']
+  ]){
+    add('Santa Luisa · '+label,{areaOf:'Santa Luisa · '+areaOf,catalogOnly:true,kind:'closed',
+      sector:'Santa Luisa',source:librerosStudy,note:note+' Su emplazamiento individual sigue pendiente.'});
+  }
+  add('Santa Luisa · Grupo de tres montículos de la margen sur',{areaOf:'Santa Luisa',
+    catalogOnly:true,kind:'closed',sector:'Santa Luisa',source:librerosStudy,
+    note:'Wilkerson (1989, p. 271) reporta tres montículos pequeños al sur del río Tecolutla, interpretados como templos. Queda por comprobar su relación con los edificios de la figura 127 y localizar sus huellas.'});
 
   const naranjalStudy='https://www.academia.edu/119559230/Manzanilla_ed_2020_Las_sedes_del_poder_en_Mesoam%C3%A9rica';
   for(const [name,note] of [
