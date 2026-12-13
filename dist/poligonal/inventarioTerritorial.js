@@ -2737,6 +2737,15 @@ function buildTerritoryInventory(){
     add(name+' · Contorno superior',{areaOf:name,surfaceRise:records.get(name).rise,
       note:'Contorno interior de línea continua en la figura 10. Encaje aproximado sobre el volumen del basamento. La cota propia de este contorno queda por comprobar.'});
   }
+  for(const [label,parent,ring,note] of [
+    ['Edificio 1 · Cuerpo de la cima','Edificio 1',[[247,104],[258,101],[263,128],[251,132]],
+      'El plano muestra una huella menor dentro del contorno superior del montículo principal. Encaje aproximado y altura propia por confirmar.'],
+    ['Edificio 3 · Prolongación discontinua','Edificio 3',[[137,282],[163,278],[178,365],[150,369]],
+      'Prolongación dibujada con línea discontinua más allá del cuerpo de trazo continuo. La huella aproxima el área indicada. Falta comprobar hasta dónde se conserva el basamento.']
+  ]){
+    traceUV('San Lorenzo',29,[568,1360],25/66,[[label,ring.map(([x,y])=>[x+319,y+1090])]]);
+    add('San Lorenzo · '+label,{areaOf:'San Lorenzo · '+parent,note});
+  }
   // Published site reference, Hernández Libreros p. 229.
   add('Tlahuanapa',{center:[671165.1,2259183.8],source:librerosStudy,
     note:'También denominado Tlahuanapa B. El punto se basa en la referencia publicada; el encaje de la figura 11 es aproximado.'});
