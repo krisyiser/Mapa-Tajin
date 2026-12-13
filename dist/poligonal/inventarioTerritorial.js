@@ -879,6 +879,10 @@ function buildTerritoryInventory(){
   }
 
   for(const [label,ring,note] of [
+    ['Borde poniente de la terraza alta del espolón sur',[[132,26],[143,25],[141,192],[151,204],[143,214],[130,206]],
+      'Franja de línea continua que baja por el costado poniente del basamento alargado, antes de llegar a la plaza alta.'],
+    ['Borde sur de la terraza alta del espolón sur',[[141,201],[206,201],[213,195],[218,207],[208,214],[143,214]],
+      'Tramo transversal que el plano dibuja al pie del basamento alargado, en el encuentro con la plaza alta.'],
     ['Plataforma central del espolón sur',[[159,391],[228,391],[229,438],[159,438]],
       'Rectángulo de línea continua dibujado entre los basamentos laterales del espolón, inmediatamente al sur de la franja escalonada.'],
     ['Cuerpo inferior del espolón sur',[[151,478],[225,478],[234,494],[234,555],
