@@ -1596,6 +1596,14 @@ function buildTerritoryInventory(){
       region:true,approx:true,sector:'Morgadal Grande',source:reportPage?morgadalReport+'#page='+reportPage:morgadalPlan,
       note:'Contorno aproximado transferido de la figura 4. El plano conserva la distribución local; su encaje absoluto parte de la referencia geográfica publicada por Hernández Libreros y queda por confirmar.'});
   }
+  for(const [code,position,areaOf,note] of [
+    ['EP2',[533,1032],undefined,'Punto de excavación rotulado al sur de la Plaza Sur, al oriente de los basamentos escalonados.'],
+    ['EP5',[714,907],'Morgadal Grande · Edificio 50','Punto de excavación rotulado en el lado poniente del Edificio 50.']
+  ]){
+    add('Morgadal Grande · '+code,{center:fromMorgadal(position),areaOf,region:true,kind:'closed',
+      approx:true,sector:'Morgadal Grande',source:morgadalPlan,
+      note:note+' El punto sigue el símbolo de la figura 4 en la misma escala que los basamentos. Falta verificar el perímetro excavado.'});
+  }
   for(const number of [1,3,5,16,17,18,19,20,24,27,37,38,39,40,42,44,45,46,47,48,50]){
     const name='Morgadal Grande · Edificio '+number;
     add(name+' · Contorno superior',{areaOf:name,
