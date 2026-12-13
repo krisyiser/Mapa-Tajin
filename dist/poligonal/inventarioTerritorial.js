@@ -1599,7 +1599,8 @@ function buildTerritoryInventory(){
   for(const [code,position,areaOf,note] of [
     ['EP2',[533,1032],undefined,'Punto de excavación rotulado al sur de la Plaza Sur, al oriente de los basamentos escalonados.'],
     ['EP5',[714,907],'Morgadal Grande · Edificio 50','Punto de excavación rotulado en el lado poniente del Edificio 50.'],
-    ['EP6',[202,1008],'Plataforma C-Sur','Sondeo señalado en el sector poniente de la plataforma. Sittón Moreno registra EP6 y EP6B como operaciones distintas. El emplazamiento relativo de los dos sondeos requiere una planta de excavación común.']
+    ['EP6',[202,1008],'Plataforma C-Sur','Sondeo señalado en el sector poniente de la plataforma. Sittón Moreno registra EP6 y EP6B como operaciones distintas. El emplazamiento relativo de los dos sondeos requiere una planta de excavación común.'],
+    ['EP9A',[440,834],'Morgadal Grande · Edificio 10','Sondeo junto al Edificio 10 de la Plaza Sur. La memoria documenta EP9A y EP9B como operaciones distintas. La posición se leyó del símbolo junto al rótulo 9A.']
   ]){
     add('Morgadal Grande · '+code,{center:fromMorgadal(position),areaOf,region:true,kind:'closed',
       approx:true,sector:'Morgadal Grande',source:morgadalPlan,
