@@ -985,6 +985,11 @@ function buildTerritoryInventory(){
     [148,479],[143,468]].map(columnsSurveyPoint),true);
   add(northForecourt,{underlay:true,sector:'Conjunto de las Columnas',source:palatialStudy,
     note:'El capítulo 7 documenta una pequeña plaza en el acceso norte y señala que el Edificio 43 estrechaba el paso. La envolvente aproxima el espacio abierto al noroeste del 42 en la topografía de 2019. Los bordes y el paso exacto requieren planta de excavación.'});
+  const southPlazaRise='Resalte en el borde sur de la Plaza de las Columnas';
+  coreShape(southPlazaRise,[[157,583],[166,583],[174,589],[178,598],[172,605],
+    [164,605],[156,600],[153,591]].map(columnsSurveyPoint),true);
+  add(southPlazaRise,{areaOf:plazaColumns,sector:'Conjunto de las Columnas',source:columnSurvey,
+    note:'Resalte delimitado por curvas de nivel concéntricas en el borde meridional, al poniente del Edificio 41. Se muestra la huella topográfica aproximada. Falta comprobar si corresponde a un basamento y si tiene una clave de inventario.'});
   const eastPass='Pasillo histórico entre los edificios 40 y 42';
   coreShape(eastPass,[[355,166],[361,167],[367,168.3],[371,169.5],
     [370,174],[360,171.5],[355,172]],true);
