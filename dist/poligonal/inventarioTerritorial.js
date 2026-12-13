@@ -2757,6 +2757,8 @@ function buildTerritoryInventory(){
     [5,[[354,544],[404,546],[398,622],[348,620]]],
     ['Edificio 1 · Plataforma superior',[[414,510],[505,480],[524,504],[431,535]]],
     ['Edificio 2 · Plataforma superior',[[407,774],[458,752],[474,767],[422,790]]],
+    ['Edificio 1 · Contorno intermedio',[[404,507],[511,468],[535,509],[425,549]]],
+    ['Edificio 2 · Contorno intermedio',[[392,770],[460,740],[489,773],[418,801]]],
     ['Edificio 3 · Contorno intermedio',[[433,676],[491,668],[505,717],[440,725]]],
     ['Edificio 4 · Contorno intermedio',[[581,666],[678,649],[702,722],[607,741]]],
     ['Edificio 3 · Núcleo superior',[[443,682],[486,675],[498,711],[451,720]]],
@@ -2772,10 +2774,13 @@ function buildTerritoryInventory(){
       surfaceRise:rise,note:'Contorno interior del basamento dibujado en la figura 11. Su posición relativa deriva del croquis; el perímetro y la cota sobre el basamento son aproximados.'
     });
   }
-  for(const number of [3,4]){
+  for(const number of [1,2,3,4]){
     const parent='Tlahuanapa · Edificio '+number;
     add(parent+' · Contorno intermedio',{areaOf:parent,
-      note:'Línea entre el perímetro basal y el núcleo superior en la figura 11. Se marca como aproximada. Falta un corte para comprobar a qué altura se encontraba.'});
+      note:'Línea entre el perímetro basal y el contorno superior en la figura 11. Se marca como aproximada. Falta un corte para comprobar a qué altura se encontraba.'});
+  }
+  for(const number of [3,4]){
+    const parent='Tlahuanapa · Edificio '+number;
     add(parent+' · Contorno de cima',{areaOf:parent,surfaceRise:6,
       note:'Línea más interior del basamento en la figura 11. El encaje sobre la cima es aproximado y queda por comprobar si el contorno delimita una construcción independiente.'});
   }
