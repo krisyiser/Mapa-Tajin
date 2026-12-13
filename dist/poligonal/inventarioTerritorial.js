@@ -2300,6 +2300,18 @@ function buildTerritoryInventory(){
   traceUV('Serafín',35,[900,1120],100/105,serafinFeatures.map(([label,ring,underlay])=>[
     label,ring.map(([x,y])=>[675+x/2,800+y/2]),underlay
   ]));
+  const serafinPlazaTraces=[
+    ['Rasgo cuadrangular de la Plaza Central',[[635,693],[651,702],[644,717],[626,708]],
+      'Rasgo sin clave al poniente del Edificio 21, dentro de la Plaza Central.'],
+    ['Rasgo cuadrangular al norte del Edificio 22',[[634,475],[652,476],[653,494],[634,493]],
+      'Símbolo cuadrangular sin clave al norte del Edificio 22, junto al camino dibujado en el plano.']
+  ];
+  traceUV('Serafín',35,[900,1120],100/105,serafinPlazaTraces.map(([name,ring])=>[
+    name,ring.map(([x,y])=>[675+x/2,800+y/2])
+  ]));
+  for(const [name,,note] of serafinPlazaTraces){
+    add('Serafín · '+name,{note:note+' Contorno provisional leído en la figura 13. Falta confirmar en campo la naturaleza del rasgo y su ubicación precisa.'});
+  }
   // Inner contours visible in the same crop used for the basements.
   const serafinSummits=[
     [2,[[231,664],[259,662],[265,732],[237,736]]],
