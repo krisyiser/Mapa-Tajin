@@ -531,6 +531,26 @@ function buildTerritoryInventory(){
       note:'Trazo del extremo noroccidental de la planta general, p. 127. Identificación provisional; contorno y encaje geográfico aproximados.'});
   }
 
+  for(const [number,ring] of [
+    [2,[[349,166],[364,172],[361,191],[343,187]]],
+    [4,[[447,164],[470,168],[468,176],[444,172]]],
+    [5,[[410,187],[427,188],[427,200],[408,200]]],
+    [7,[[439,231],[464,239],[462,245],[436,238]]],
+    [8,[[488,215],[503,205],[511,216],[498,228]]]
+  ]){
+    const parent='Cerro del Oeste · Basamento '+number+' del extremo noroccidental';
+    const name=parent+' · Contorno interior';
+    coreShape(name,ring.map(([x,y])=>hillToCore([112+x/3,20+y/3])),true);
+    add(name,{areaOf:parent,sector:'Cerro del Oeste',source:westPlan,
+      note:'Detalle interior visible en la planta general del extremo noroccidental. Ubicación aproximada. La identidad y altura del cuerpo interior quedan por comprobar.'});
+  }
+  const northwestEdge='Cerro del Oeste · Alineación oriental del recinto noroccidental';
+  coreShape(northwestEdge,[[412,143],[421,146],[398,230],[389,229]]
+    .map(([x,y])=>hillToCore([112+x/3,20+y/3])),true);
+  add(northwestEdge,{areaOf:'Cerro del Oeste · Recinto del extremo noroccidental',
+    sector:'Cerro del Oeste',source:westPlan,
+    note:'Alineación doble dibujada entre el recinto y los basamentos orientales. Contorno aproximado. Su altura y su identificación como muro construido quedan por verificar.'});
+
   const co14Plaza='Plaza de Co14';
   coreShape(co14Plaza,[[285,860],[346,873],[350,881],[334,943],[313,939],[301,935],[286,932],[276,931]].map(insetToHill).map(hillToCore),true);
   add(co14Plaza,{underlay:true,sector:'Cerro del Oeste',source:westPlan,
